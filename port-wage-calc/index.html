@@ -111,7 +111,8 @@ select:focus,input.txt:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgb
 .workers input{border:2px solid var(--line);border-radius:12px;padding:11px;text-align:center;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
 
 /* ── 단가표 ── */
-.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tblWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px}
+.tbl{width:100%;min-width:330px;border-collapse:collapse;font-size:13px}
 .tbl th{font-size:11px;color:var(--muted);font-weight:700;padding:0 2px 6px;text-align:center}
 .tbl th:first-child{text-align:left}
 .tbl td{padding:2px;border-top:1px solid #eef2f7}
@@ -128,8 +129,8 @@ select:focus,input.txt:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgb
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);
   background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);
   padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-.tabbar button{border:0;background:transparent;color:#8a99ad;font-size:11.5px;font-weight:700;padding:6px 2px;border-radius:12px;cursor:pointer;display:grid;gap:2px;justify-items:center}
-.tabbar button .ic{font-size:19px;line-height:1}
+.tabbar button{border:0;background:transparent;color:#8a99ad;font-size:11.5px;font-weight:700;padding:7px 2px 6px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.15}
+.tabbar button .ic{font-size:18px;line-height:1.2;flex:0 0 auto}
 .tabbar button.on{color:var(--brand2);background:#eef4fd}
 
 .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:#0f172a;color:#fff;font-size:13.5px;font-weight:600;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:88vw;text-align:center}
@@ -306,13 +307,21 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
   <!-- ══ 단가표 ══ -->
   <section id="tab-price" style="display:none">
     <div class="card">
-      <h2>품목별 단가표 <span class="hint">원/톤 · 일용 원/일</span></h2>
-      <table class="tbl">
-        <thead>
-          <tr><th>품목</th><th>선내</th><th>육상</th><th>입고</th><th>상차</th><th></th></tr>
-        </thead>
-        <tbody id="priceBody"></tbody>
-      </table>
+      <h2>중기·일용 기본 일당 <span class="hint">원/일 · 8시간</span></h2>
+      <div class="workers" style="grid-template-columns:1fr 150px">
+        <div class="lab">일당 <small>계산 탭 중기·일용의 기본값</small></div>
+        <input id="wageInput" inputmode="decimal" value="97,630">
+      </div>
+
+      <h2 style="margin-top:18px">품목별 단가표 <span class="hint">원/톤</span></h2>
+      <div class="tblWrap">
+        <table class="tbl">
+          <thead>
+            <tr><th>품목</th><th>선내</th><th>육상</th><th>입고</th><th>상차</th><th></th></tr>
+          </thead>
+          <tbody id="priceBody"></tbody>
+        </table>
+      </div>
       <div class="rowBtns">
         <button class="btn ghost sm" id="addItem">+ 품목 추가</button>
         <button class="btn ghost sm" id="exportPrices">단가 JSON 저장</button>
@@ -400,6 +409,7 @@ const LS_PRICES = 'pw_prices_v1';
 const LS_ENTRIES = 'pw_entries_v1';
 const LS_WORKERS = 'pw_workers_v1';
 const LS_DATE = 'pw_date_v1';
+const LS_WAGE = 'pw_wage_v1';
 
 /* ── 저장소 ── */
 function loadJSON(k, fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
@@ -415,6 +425,7 @@ let entries = loadJSON(LS_ENTRIES, []);
 if(!Array.isArray(entries)) entries = [];
 
 let workers = parseInt(loadJSON(LS_WORKERS, 114), 10) || 114;
+let defaultWage = parseNum(loadJSON(LS_WAGE, DEFAULT_LABOR_WAGE)) || DEFAULT_LABOR_WAGE;
 
 /* ── 유틸 ── */
 const $ = id => document.getElementById(id);
@@ -506,7 +517,8 @@ function applyItemRates(){
   $('r-shore').value = it.shore  == null ? '' : String(it.shore).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   $('r-in').value    = it.inbound== null ? '' : String(it.inbound).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   $('r-load').value  = it.load   == null ? '' : String(it.load).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  $('rateNote').textContent = it.src ? (it.src==='2026' ? '· 2026 최신 시트' : '· 2023 단가표 유지') : '';
+  const srcLabel = !it.src ? '' : (it.src==='2026' ? '· 2026 최신 시트' : it.src==='2023' ? '· 2023 단가표 유지' : '· 직접 수정');
+  $('rateNote').textContent = srcLabel;
   syncRateCells();
   updateBulkPreview();
 }
@@ -517,7 +529,6 @@ function syncRateCells(){
     const active = (kind==='both' && (k==='ship'||k==='shore')) || (kind===k);
     cell.classList.toggle('off', !active);
   });
-  $('c-in').style.display = kind==='both' ? '' : 'none';
 }
 
 function baseRate(){
@@ -671,7 +682,7 @@ $('addLabor').onclick = ()=>{
   });
   saveEntries();
   toast(nf(c.amount)+'원 추가했습니다');
-  $('laborName').value=''; $('laborPeople').value='1'; $('laborWage').value=fmtWage(DEFAULT_LABOR_WAGE);
+  $('laborName').value=''; $('laborPeople').value='1'; $('laborWage').value=fmtWage(defaultWage);
   $('h-day').value='8'; $('h-night').value=''; $('h-deep').value=''; $('h-hol').value='';
   updateLaborPreview(); renderSum();
 };
@@ -864,7 +875,7 @@ function renderPrices(){
     }
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td class="name">${escapeHtml(p.name)}<small>${p.src==='2023'?'2023':'2026'}</small></td>
+      <td class="name">${escapeHtml(p.name)}<small>${p.src==='2023'?'2023':p.src==='2026'?'2026':escapeHtml(p.src||'직접')}</small></td>
       <td><input data-i="${i}" data-f="ship"  value="${p.ship==null?'':p.ship}" inputmode="decimal"></td>
       <td><input data-i="${i}" data-f="shore" value="${p.shore==null?'':p.shore}" inputmode="decimal"></td>
       <td><input data-i="${i}" data-f="inbound" value="${p.inbound==null?'':p.inbound}" inputmode="decimal"></td>
@@ -931,12 +942,26 @@ $('priceFile').onchange = ev=>{
   r.readAsText(f,'utf-8');
 };
 $('resetPrices').onclick = ()=>{
-  if(!confirm('모든 단가를 기본값으로 되돌릴까요? (수정한 단가가 사라집니다)')) return;
+  if(!confirm('모든 단가와 일당을 기본값으로 되돌릴까요? (수정한 값이 사라집니다)')) return;
   prices = flattenBase();
   localStorage.removeItem(LS_PRICES);
+  defaultWage = DEFAULT_LABOR_WAGE;
+  localStorage.removeItem(LS_WAGE);
+  $('wageInput').value = fmtWage(defaultWage);
+  $('laborWage').value = fmtWage(defaultWage);
   renderPrices(); renderItemOptions();
   toast('기본 단가로 초기화했습니다');
 };
+
+$('wageInput').addEventListener('change', ()=>{
+  const v = parseNum($('wageInput').value) || DEFAULT_LABOR_WAGE;
+  defaultWage = v;
+  saveJSON(LS_WAGE, v);
+  $('wageInput').value = fmtWage(v);
+  $('laborWage').value = fmtWage(v);
+  updateLaborPreview();
+  toast('일당을 저장했습니다');
+});
 
 /* ══════════ 날짜 ══════════ */
 $('dateInput').value = currentDate;
@@ -948,7 +973,8 @@ $('dateInput').onchange = ()=>{
 
 /* ══════════ 시작 ══════════ */
 renderItemOptions();
-$('laborWage').value = fmtWage(DEFAULT_LABOR_WAGE);
+$('laborWage').value = fmtWage(defaultWage);
+$('wageInput').value = fmtWage(defaultWage);
 updateLaborPreview();
 updateBulkPreview();
 renderSum();
