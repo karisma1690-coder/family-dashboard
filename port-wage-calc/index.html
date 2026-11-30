@@ -838,12 +838,15 @@ function importCsv(txt){
     if(clean.length<5) return;
     const amount = parseNum(clean[4]);
     if(!amount) return;
+    const nm = (clean[2]||'').trim();
+    const ds = (clean[3]||'').trim();
+    if(!nm || nm==='합계' || ds==='합계') return;   // 합계·빈 행 제외
     entries.push({
       id:'e'+Date.now()+Math.random().toString(36).slice(2,8),
       date: clean[0] || currentDate,
       kind: /중기|일용/.test(clean[1]) ? 'labor' : 'bulk',
-      name: clean[2] || '불러온 작업',
-      desc: clean[3] || '',
+      name: nm,
+      desc: ds,
       amount: Math.round(amount), detail:null
     });
     n++;
