@@ -387,15 +387,15 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
       <div class="k">당일 본돈 합계</div>
       <div class="v" id="sumTotal">0원</div>
       <div class="split">
-        <div><span>출근 인원</span><b id="sumWorkers">110명</b></div>
+        <div><span>출근 인원</span><b id="sumWorkers">117명</b></div>
         <div class="per"><span>1인당 배분 (절사)</span><b id="sumPer">0원</b></div>
       </div>
     </div>
 
     <div class="card">
       <div class="workers">
-        <div class="lab">출근 인원 <small>기본 110명(우21·반89) · 출근 체크에서 자동 반영</small></div>
-        <input id="workersInput" inputmode="numeric" value="110">
+        <div class="lab">출근 인원 <small>기본 117명(우21·반89·임원반장7) · 출근 체크에서 자동 반영</small></div>
+        <input id="workersInput" inputmode="numeric" value="117">
       </div>
       <div style="font-size:12px;color:#64748b;margin-top:8px" id="perDetail"></div>
       <div class="rowBtns" style="margin-top:10px">
@@ -554,7 +554,7 @@ const BASE_PRICES = [
 ];
 
 const DEFAULT_LABOR_WAGE = 97630;
-const DEFAULT_WORKERS = 110;
+const DEFAULT_WORKERS = 117;   // 우21 · 반89 · 임원·반장(소장1·총무1·반장5)
 const LS_PRICES = 'pw_prices_v2_2026';   // 2026 공식 단가 — 옛 키(wp_prices_v1)는 더 이상 읽지 않습니다
 const LS_ENTRIES = 'pw_entries_v1';
 const LS_WORKERS = 'pw_workers_v1';
@@ -1380,7 +1380,14 @@ function updateAttHint(){
   if(!el) return;
   const a = attFor(currentDate);
   if(a){
-    el.textContent = `출근 체크 ${dateKo(currentDate)} — 우 ${a.presentU==null?'-':a.presentU}명 · 반 ${a.presentB==null?'-':a.presentB}명 · 총 ${a.total}명`;
+    const whyCnt = (a.r && typeof a.r === 'object')
+      ? [['inj','산재'],['ind','공상'],['sick','질병'],['away','해외휴가']]
+          .map(([k,label])=>[label, Array.isArray(a.r[k]) ? a.r[k].length : 0])
+          .filter(([,n])=>n>0).map(([label,n])=>`${label} ${n}`).join('·')
+      : '';
+    el.textContent = `출근 체크 ${dateKo(currentDate)} — 우 ${a.presentU==null?'-':a.presentU}명 · 반 ${a.presentB==null?'-':a.presentB}명`
+      + ` · 임원·반장 ${a.presentS==null?'-':a.presentS}명 · 총 ${a.total}명`
+      + (whyCnt ? ` (${whyCnt})` : '');
     el.style.color = '#0f7a4d';
   }else{
     el.textContent = '이 날짜 출근 체크 기록이 없습니다 — [출근 인원 체크 페이지]에서 번호로 체크하세요.';

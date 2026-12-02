@@ -45,9 +45,9 @@ input{font-family:inherit;font-size:16px;color:var(--ink)}
 .hero .v{display:flex;align-items:baseline;gap:4px;margin-top:1px}
 .hero .v span{font-size:40px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05}
 .hero .v small{font-size:15px;font-weight:700;color:#d9f5e6}
-.hero .split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.22)}
-.hero .split div span{display:block;font-size:11px;color:#c7f0da;font-weight:700}
-.hero .split div b{font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hero .split{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.22)}
+.hero .split div span{display:block;font-size:10.5px;color:#c7f0da;font-weight:700;white-space:nowrap}
+.hero .split div b{font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .hero .split div b i{font-style:normal;font-size:12px;font-weight:700;opacity:.75}
 
 main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
@@ -81,6 +81,24 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 }
 .tile.no{background:var(--nobg);border-color:var(--noline);color:var(--no);text-decoration:line-through;text-decoration-thickness:2px}
 .tile:active{transform:scale(.94)}
+.tile.st{font-size:12.5px;letter-spacing:-.04em}
+.tile.w-inj{background:#f6efff;border-color:#cdb0f5;color:#6b21a8}
+.tile.w-ind{background:#fff4e5;border-color:#f5c98a;color:#a1560a}
+.tile.w-sick{background:#eaf2ff;border-color:#a9c6f7;color:#1653a5}
+.tile.w-away{background:#e6f8f4;border-color:#8fd8c8;color:#0b6b58}
+.tile[data-why]::after{content:attr(data-why);position:absolute;top:2px;right:3px;font-size:8px;font-weight:800;opacity:.9}
+.w-inj{background:#f3e8ff;border-color:#cdb0f5;color:#6b21a8}
+.w-ind{background:#fff2e0;border-color:#f5c98a;color:#a1560a}
+.w-sick{background:#e6f0ff;border-color:#a9c6f7;color:#1653a5}
+.w-away{background:#e2f7f3;border-color:#8fd8c8;color:#0b6b58}
+.whyRow{display:grid;grid-template-columns:64px 1fr 60px;gap:7px;align-items:center;margin-bottom:7px}
+.whyRow .txt{padding:9px 10px;font-size:14px}
+.whyTag{display:grid;place-items:center;height:38px;border-radius:10px;font-weight:800;font-size:13px;border-style:solid;border-width:1.5px}
+.whyRow .whyAdd{padding:9px 2px;font-size:12.5px}
+.whyNow{margin-top:6px;border-top:1px dashed #dbe3ee;padding-top:9px;font-size:13px;line-height:1.55}
+.whyNow .whyItem{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.whyNow .nums{color:#334155;font-weight:700;word-break:break-all}
+.whyNow .whyDel{margin-left:auto;border:1px solid var(--line);background:#fff;color:#64748b;border-radius:8px;padding:3px 8px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 @media(min-width:640px){
   .grid.g7{grid-template-columns:repeat(11,1fr)}
   .grid.g10{grid-template-columns:repeat(15,1fr)}
@@ -148,6 +166,7 @@ details.help .body{margin-top:8px;line-height:1.7;background:#f8fafd;border-radi
   <div class="split">
     <div><span>신호수(우)</span><b><span id="uSum">0</span><i>/21</i></b></div>
     <div><span>반원(반)</span><b><span id="bSum">0</span><i>/89</i></b></div>
+    <div><span>임원·반장</span><b><span id="sSum">0</span><i>/7</i></b></div>
     <div><span>추가 인원</span><b><span id="xSum">0</span><i>명</i></b></div>
   </div>
 </div>
@@ -188,6 +207,36 @@ details.help .body{margin-top:8px;line-height:1.7;background:#f8fafd;border-radi
   </div>
 
   <div class="card">
+    <h2>임원·반장 <span class="hint" id="sHead">7명 중 7명 출근</span></h2>
+    <div class="grid g7" id="gridS"></div>
+  </div>
+
+  <div class="card">
+    <h2>산재·공상·질병·해외휴가 <span class="hint">번호·직책만 · 등록하면 열외</span></h2>
+    <div class="whyRow">
+      <span class="whyTag w-inj">산재</span>
+      <input class="txt whyIn" id="whyIn_inj" inputmode="text" autocomplete="off" placeholder="예) 우 3 / 반 66.71">
+      <button class="btn ghost sm whyAdd" type="button" id="whyAdd_inj">등록</button>
+    </div>
+    <div class="whyRow">
+      <span class="whyTag w-ind">공상</span>
+      <input class="txt whyIn" id="whyIn_ind" inputmode="text" autocomplete="off" placeholder="예) 반 12">
+      <button class="btn ghost sm whyAdd" type="button" id="whyAdd_ind">등록</button>
+    </div>
+    <div class="whyRow">
+      <span class="whyTag w-sick">질병</span>
+      <input class="txt whyIn" id="whyIn_sick" inputmode="text" autocomplete="off" placeholder="예) 반 5.6.7">
+      <button class="btn ghost sm whyAdd" type="button" id="whyAdd_sick">등록</button>
+    </div>
+    <div class="whyRow">
+      <span class="whyTag w-away">해외휴가</span>
+      <input class="txt whyIn" id="whyIn_away" inputmode="text" autocomplete="off" placeholder="예) 총무 / 반 44">
+      <button class="btn ghost sm whyAdd" type="button" id="whyAdd_away">등록</button>
+    </div>
+    <div class="whyNow" id="whyNow"></div>
+  </div>
+
+  <div class="card">
     <h2>추가·임시 인원</h2>
     <div class="extraRow">
       <div class="lab">추가 인원 <small>특수 상황에서만 ± (총 인원에 더해집니다)</small></div>
@@ -213,10 +262,11 @@ details.help .body{margin-top:8px;line-height:1.7;background:#f8fafd;border-radi
   <details class="help">
     <summary>이 페이지 사용법</summary>
     <div class="body">
-      1) 카페 공지 그대로 <b>우: 1~13 / 반: 59~5</b>를 넣고 <b>근무 범위로 적용</b>을 누르면 해당 번호가 출근이 되고 나머지는 열외가 됩니다.<br>
+      1) 카페 공지 그대로 <b>우: 1~13 / 반: 59~5</b>를 넣고 <b>근무 범위로 적용</b>을 누르면 해당 번호가 출근이 되고 나머지는 열외가 됩니다. (임원·반장 체크는 그대로 둡니다)<br>
       2) 공지에 적힌 열외 번호가 있으면 <b>반 66.71.73.74</b>처럼 적고 <b>열외로 적용</b>을 누릅니다.<br>
       3) 빠진 부분은 번호 타일을 직접 눌러 맞춥니다.<br>
-      4) 아래 <b>이 인원(N명)을 정산기에 적용</b>을 누르면 노임 정산기의 그 날짜 <b>출근 인원</b>으로 그대로 들어갑니다.<br>
+      4) <b>산재·공상·질병·해외휴가</b>는 번호(예: 반 66.71)나 직책(예: 총무)으로 등록하면 자동으로 <b>열외</b>로 잡히고 타일에 사유 글자가 표시됩니다. 타일을 누르면 그 사람의 사유가 풀리고 출근이 됩니다.<br>
+      5) 아래 <b>이 인원(N명)을 정산기에 적용</b>을 누르면 노임 정산기의 그 날짜 <b>출근 인원</b>으로 그대로 들어갑니다.<br>
       번호·인원만 저장하며 조합원 이름·연락처는 이 페이지에 없습니다(브라우저 저장소에만 저장).
     </div>
   </details>
@@ -233,11 +283,23 @@ details.help .body{margin-top:8px;line-height:1.7;background:#f8fafd;border-radi
 
 <script>
 /* ══════════════════════════════════════════════
-   출근 인원 체크 · 번호 체계만 사용 (우 1~21, 반 1~89)
+   출근 인원 체크 · 번호·직책만 사용 (우 1~21, 반 1~89, 임원·반장 7)
    저장: 같은 origin 의 localStorage 'pw_attendance_v1'
-   { "YYYY-MM-DD": {u:[열외번호], b:[열외번호], extra:0, total:110, at:"..."} }
+   { "YYYY-MM-DD": {u:[열외번호], b:[열외번호], s:[열외직책],
+                     r:{inj:[], ind:[], sick:[], away:[]},   // 산재·공상·질병·해외휴가 ("u3"·"b66"·"s:총무")
+                     extra:0, total:117, at:"..."} }
+   ※ s·r 필드가 없는 예전 기록은 "임원·반장 전원 출근·사유 없음"으로 읽는다(하위 호환).
 ══════════════════════════════════════════════ */
 const NU = 21, NB = 89;                 // 신호수 21명, 반원 89명
+const STAFF = ['소장', '총무', '반장1', '반장2', '반장3', '반장4', '반장5'];  // 직책만, 실명 없음
+const NS = STAFF.length;                // 임원·반장 7명
+const WHY = [                            // 열외 사유 (4가지)
+  {k:'inj',  label:'산재',     bs:'산', ch:'w-inj'},
+  {k:'ind',  label:'공상',     bs:'공', ch:'w-ind'},
+  {k:'sick', label:'질병',     bs:'질', ch:'w-sick'},
+  {k:'away', label:'해외휴가', bs:'해', ch:'w-away'}
+];
+const emptyReasons = () => ({ inj:[], ind:[], sick:[], away:[] });
 const LS_ATT  = 'pw_attendance_v1';
 const LS_DATE = 'pw_date_v1';           // 정산기와 같은 날짜 키 공유
 const $ = id => document.getElementById(id);
@@ -269,30 +331,89 @@ if(!/^\d{4}-\d{2}-\d{2}$/.test(currentDate)) currentDate = todayStr();
 /* 정산기에서 ?date= 로 넘어올 때 그 날짜로 맞춤 */
 (function(){ try{ const d = new URLSearchParams(location.search).get('date'); if(d && /^\d{4}-\d{2}-\d{2}$/.test(d)){ currentDate = d; saveJSON(LS_DATE, currentDate); } }catch(e){} })();
 
-function blankState(){ return {u:[], b:[], extra:0}; }
+/* ── 사유 항목: "u3" · "b66" · "s:총무" ── */
+function entryOf(g, n){ return g === 's' ? 's:' + n : g + n; }
+function parseEntry(e){
+  if(typeof e !== 'string') return null;
+  let m = /^s:(.+)$/.exec(e);
+  if(m) return STAFF.indexOf(m[1]) >= 0 ? {g:'s', n:m[1]} : null;
+  m = /^([ub])(\d{1,3})$/.exec(e);
+  if(!m) return null;
+  const g = m[1], n = +m[2], max = g === 'u' ? NU : NB;
+  return (n >= 1 && n <= max) ? {g:g, n:n} : null;
+}
+function labelOf(g, n){ return g === 's' ? n : (g === 'u' ? '우 ' : '반 ') + n; }
+function formatEntry(e){ const p = parseEntry(e); return p ? labelOf(p.g, p.n) : ''; }
+function whyOf(g, n){
+  const e = entryOf(g, n);
+  for(let i = 0; i < WHY.length; i++){
+    if((st.r[WHY[i].k] || []).indexOf(e) >= 0) return WHY[i];
+  }
+  return null;
+}
+
+function blankState(){ return {u:[], b:[], s:[], r:emptyReasons(), extra:0}; }
 function getState(date){
   const s = all[date];
   if(!s || typeof s !== 'object') return blankState();
+  const r = emptyReasons();
+  const seen = new Set();
+  if(s.r && typeof s.r === 'object'){
+    WHY.forEach(w=>{
+      const list = Array.isArray(s.r[w.k]) ? s.r[w.k] : [];
+      r[w.k] = list.filter(e=>{
+        const p = parseEntry(e);
+        if(!p || seen.has(entryOf(p.g, p.n))) return false;
+        seen.add(entryOf(p.g, p.n)); return true;
+      });
+    });
+  }
   return {
     u: Array.isArray(s.u) ? s.u.filter(n=>n>=1 && n<=NU) : [],
     b: Array.isArray(s.b) ? s.b.filter(n=>n>=1 && n<=NB) : [],
+    s: Array.isArray(s.s) ? Array.from(new Set(s.s.filter(k=>STAFF.indexOf(String(k)) >= 0))).map(String) : [],
+    r: r,
     extra: Number(s.extra) || 0
   };
 }
 let st = getState(currentDate);
 
-const presentU = () => NU - st.u.length;
-const presentB = () => NB - st.b.length;
-const totalNow = () => Math.max(0, presentU() + presentB() + st.extra);
+/* 열외 집합 = 일반 열외 + 사유 등록자 (같은 사람은 한 번만) */
+function absentSet(g){
+  const set = new Set(g === 'u' ? st.u : g === 'b' ? st.b : st.s);
+  WHY.forEach(w=>(st.r[w.k] || []).forEach(e=>{
+    const p = parseEntry(e);
+    if(p && p.g === g) set.add(p.n);
+  }));
+  return set;
+}
+const presentU = () => NU - absentSet('u').size;
+const presentB = () => NB - absentSet('b').size;
+const presentS = () => NS - absentSet('s').size;
+const totalNow = () => Math.max(0, presentU() + presentB() + presentS() + st.extra);
 
 /* ── 저장 ── */
 function save(){
   const uniq = a => Array.from(new Set(a)).filter(n=>Number.isFinite(n)).sort((x,y)=>x-y);
   st.u = uniq(st.u);
   st.b = uniq(st.b);
+  st.s = STAFF.filter(k => st.s.indexOf(k) >= 0);      // 직책 순서로 정리
+  /* 사유는 한 사람에 하나만: 순서대로 정리하며 중복 제거 */
+  const used = new Set();
+  const cleanR = emptyReasons();
+  WHY.forEach(w=>{
+    cleanR[w.k] = (st.r[w.k] || []).filter(e=>{
+      const p = parseEntry(e);
+      if(!p) return false;
+      const key = entryOf(p.g, p.n);
+      if(used.has(key)) return false;
+      used.add(key); return true;
+    });
+  });
+  st.r = cleanR;
   all[currentDate] = {
-    u: st.u, b: st.b, extra: st.extra,
-    presentU: presentU(), presentB: presentB(), total: totalNow(),
+    u: st.u, b: st.b, s: st.s, r: st.r, extra: st.extra,
+    presentU: presentU(), presentB: presentB(), presentS: presentS(), total: totalNow(),
     at: new Date().toISOString()
   };
   saveJSON(LS_ATT, all);
@@ -314,11 +435,89 @@ function buildGrid(boxId, count, which){
     box.appendChild(b);
   }
 }
+function buildStaffGrid(boxId){
+  const box = $(boxId);
+  box.innerHTML = '';
+  STAFF.forEach(k=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile st';
+    b.dataset.k = k;
+    b.dataset.g = 's';
+    b.textContent = k;
+    b.onclick = ()=>toggle('s', k);
+    box.appendChild(b);
+  });
+}
+function removeWhy(g, n){
+  const e = entryOf(g, n);
+  WHY.forEach(w=>{
+    const a = st.r[w.k] || [];
+    const i = a.indexOf(e);
+    if(i >= 0) a.splice(i, 1);
+  });
+}
 function toggle(which, n){
-  const arr = which === 'u' ? st.u : st.b;
+  const arr = which === 'u' ? st.u : which === 'b' ? st.b : st.s;
+  const w = whyOf(which, n);
+  if(w){                                    // 사유 등록자 → 사유를 풀고 출근으로
+    removeWhy(which, n);
+    const i = arr.indexOf(n);
+    if(i >= 0) arr.splice(i, 1);
+    save(); render();
+    toast(`${labelOf(which, n)} ${w.label} 사유를 해제했습니다 — 출근으로 두었습니다`);
+    return;
+  }
   const i = arr.indexOf(n);
   if(i >= 0) arr.splice(i,1); else arr.push(n);
   save(); render();
+}
+
+/* ── 사유 입력 해석: "우 3", "반 66.71", "반장2" ── */
+function parseWhyInput(text){
+  const out = [];
+  let t = String(text || '');
+  t = t.replace(/(소장|총무|반장\s*[1-5])/g, m=>{
+    const k = m.replace(/\s+/g, '');
+    if(STAFF.indexOf(k) >= 0 && !out.some(o=>o.g === 's' && o.n === k)) out.push({g:'s', n:k});
+    return ' ';
+  });
+  scanNotice(t).forEach(it=>{
+    const g = it.g || 'b';
+    const max = sizeOf(g);
+    const push = n => {
+      const v = Math.min(Math.max(1, Math.round(n)), max);
+      if(!out.some(o=>o.g === g && o.n === v)) out.push({g:g, n:v});
+    };
+    if(it.from != null){
+      if(it.from <= it.to){ for(let n = it.from; n <= it.to; n++) push(n); }
+      else { for(let n = it.from; n <= max; n++) push(n); for(let n = 1; n <= it.to; n++) push(n); }
+    }else if(it.num != null) push(it.num);
+  });
+  return out;
+}
+function applyWhy(k, text){
+  const items = parseWhyInput(text);
+  if(!items.length){ toast('번호나 직책을 찾지 못했습니다'); return; }
+  const list = st.r[k] || (st.r[k] = []);
+  const label = (WHY.find(w=>w.k === k) || {}).label || '사유';
+  let added = 0, moved = 0;
+  items.forEach(it=>{
+    const e = entryOf(it.g, it.n);
+    WHY.forEach(w=>{                        // 다른 사유에 있으면 옴겨 온다
+      if(w.k === k) return;
+      const a = st.r[w.k] || [];
+      const i = a.indexOf(e);
+      if(i >= 0){ a.splice(i, 1); moved++; }
+    });
+    if(list.indexOf(e) < 0){ list.push(e); added++; }
+    const arr = it.g === 'u' ? st.u : it.g === 'b' ? st.b : st.s;
+    const i = arr.indexOf(it.n);
+    if(i >= 0) arr.splice(i, 1);            // 일반 열외에서 빼고 사유로
+  });
+  save(); render();
+  toast(`${label} ${added}명 등록 — 열외(사유)로 두었습니다`);
+  return true;
 }
 
 function compress(nums, max){
@@ -336,45 +535,75 @@ function compress(nums, max){
 }
 
 function render(){
-  // 타일 색
-  const paint = (boxId, arr)=>{
-    const box = $(boxId);
-    box.querySelectorAll('.tile').forEach(t=>{
-      t.classList.toggle('no', arr.indexOf(+t.dataset.n) >= 0);
+  // 타일 색 (일반 열외 = 빨강 / 사유 = 사유 색 + 글자)
+  const paint = (boxId, g)=>{
+    $(boxId).querySelectorAll('.tile').forEach(t=>{
+      const n = g === 's' ? t.dataset.k : +t.dataset.n;
+      const arr = g === 'u' ? st.u : g === 'b' ? st.b : st.s;
+      const w = whyOf(g, n);
+      t.classList.remove('w-inj', 'w-ind', 'w-sick', 'w-away');
+      delete t.dataset.why;
+      t.classList.toggle('no', arr.indexOf(n) >= 0);
+      if(w){ t.classList.add('no', w.ch); t.dataset.why = w.bs; }
     });
   };
-  paint('gridU', st.u);
-  paint('gridB', st.b);
+  paint('gridU', 'u');
+  paint('gridB', 'b');
+  paint('gridS', 's');
 
-  const pu = presentU(), pb = presentB(), tot = totalNow();
+  const pu = presentU(), pb = presentB(), ps = presentS(), tot = totalNow();
   $('totalNum').textContent = tot;
   $('uSum').textContent = pu;
   $('bSum').textContent = pb;
+  $('sSum').textContent = ps;
   $('xSum').textContent = st.extra;
 
   $('uHead').textContent = `${NU}명 중 ${pu}명 출근`;
   $('uHead').className = 'hint ' + (pu === NU ? 'ok' : 'no');
   $('bHead').textContent = `${NB}명 중 ${pb}명 출근`;
   $('bHead').className = 'hint ' + (pb === NB ? 'ok' : 'no');
+  $('sHead').textContent = `${NS}명 중 ${ps}명 출근`;
+  $('sHead').className = 'hint ' + (ps === NS ? 'ok' : 'no');
 
   $('xInput').value = st.extra;
   $('btnApply').textContent = `이 인원(${tot}명)을 정산기에 적용`;
 
-  // 열외 요약
+  // 열외 요약 (일반 열외 + 사유 칩을 사유 색으로)
+  const chipsFor = g=>{
+    const arr = Array.from(absentSet(g)).sort((a,b)=>(typeof a === 'number' && typeof b === 'number') ? a-b : String(a).localeCompare(String(b), 'ko'));
+    if(!arr.length) return '<span class="none">없음</span>';
+    return arr.map(n=>{
+      const w = whyOf(g, n);
+      return `<span class="chip ${w ? w.ch : ''}">${n}</span>`;
+    }).join('');
+  };
   const lines = [];
-  lines.push(`<div class="line">신호수(우) <b>${pu}명 출근</b> · 열외 ${st.u.length}명 ${
-    st.u.length ? `<span class="chip">${compress(st.u, NU)}</span>` : '<span class="none">없음</span>'}</div>`);
-  lines.push(`<div class="line">반원(반) <b>${pb}명 출근</b> · 열외 ${st.b.length}명 ${
-    st.b.length ? `<span class="chip">${compress(st.b, NB)}</span>` : '<span class="none">없음</span>'}</div>`);
+  lines.push(`<div class="line">신호수(우) <b>${pu}명 출근</b> · 열외 ${absentSet('u').size}명 ${chipsFor('u')}</div>`);
+  lines.push(`<div class="line">반원(반) <b>${pb}명 출근</b> · 열외 ${absentSet('b').size}명 ${chipsFor('b')}</div>`);
+  lines.push(`<div class="line">임원·반장 <b>${ps}명 출근</b> · 열외 ${absentSet('s').size}명 ${chipsFor('s')}</div>`);
+  const whyLine = WHY.filter(w=>(st.r[w.k] || []).length).map(w=>`<b class="${w.ch}" style="border:0;background:none;padding:0;font-size:12.5px">${w.label}</b> ${st.r[w.k].length}명`).join(' · ');
+  if(whyLine) lines.push(`<div class="line" style="font-size:12.5px;color:#64748b;margin-top:2px">사유 — ${whyLine} (위 열외에 포함)</div>`);
+  else lines.push(`<div class="line" style="font-size:12.5px;color:#94a3b8;margin-top:2px">사유 — 산재·공상·질병·해외휴가 없음</div>`);
   if(st.extra) lines.push(`<div class="line">추가 인원 <b>${st.extra}명</b></div>`);
-  lines.push(`<div class="line" style="margin-top:6px;font-size:14.5px">총 출근 <b>${tot}명</b> <span style="color:#94a3b8">(기본 ${NU+NB}명 + 추가 ${st.extra}명)</span></div>`);
+  lines.push(`<div class="line" style="margin-top:6px;font-size:14.5px">총 출근 <b>${tot}명</b> <span style="color:#94a3b8">(기본 ${NU+NB+NS}명 + 추가 ${st.extra}명)</span></div>`);
   $('absentList').innerHTML = lines.join('');
+
+  // 사유별 등록 현황
+  $('whyNow').innerHTML = WHY.map(w=>{
+    const list = st.r[w.k] || [];
+    const nums = list.map(formatEntry).join(' · ');
+    return `<div class="whyItem"><span class="chip ${w.ch}">${w.label}</span> <b>${list.length}명</b>${
+      list.length ? ` <span class="nums">${nums}</span> <button class="whyDel" type="button" data-k="${w.k}">해제</button>`
+                  : ' <span class="none">없음</span>'}</div>`;
+  }).join('');
 
   // 카톡용 요약
   const txt = [
     `[${dateKo(currentDate)} 출근 인원]`,
-    `우 ${pu}명 출근 / 열외 ${st.u.length}명${st.u.length ? ' ('+compress(st.u, NU)+')' : ''}`,
-    `반 ${pb}명 출근 / 열외 ${st.b.length}명${st.b.length ? ' ('+compress(st.b, NB)+')' : ''}`,
+    `우 ${pu}명 출근 / 열외 ${absentSet('u').size}명${absentSet('u').size ? ' ('+Array.from(absentSet('u')).sort((a,b)=>a-b).join(',')+')' : ''}`,
+    `반 ${pb}명 출근 / 열외 ${absentSet('b').size}명${absentSet('b').size ? ' ('+Array.from(absentSet('b')).sort((a,b)=>a-b).join(',')+')' : ''}`,
+    `임원·반장 ${ps}명 출근 / 열외 ${absentSet('s').size}명${absentSet('s').size ? ' ('+STAFF.filter(k=>absentSet('s').has(k)).join('·')+')' : ''}`,
+    ...WHY.filter(w=>(st.r[w.k] || []).length).map(w=>`${w.label} ${st.r[w.k].length}명 (${st.r[w.k].map(formatEntry).join('·')})`),
     `추가 ${st.extra}명`,
     `▶ 총 출근 ${tot}명`
   ].join('\n');
@@ -431,8 +660,8 @@ function applyRange(text){
   });
   save(); render();
   const parts = [];
-  if(touched.u) parts.push(`우 ${presentU()}명 출근(열외 ${st.u.length})`);
-  if(touched.b) parts.push(`반 ${presentB()}명 출근(열외 ${st.b.length})`);
+  if(touched.u) parts.push(`우 ${presentU()}명 출근(열외 ${absentSet('u').size})`);
+  if(touched.b) parts.push(`반 ${presentB()}명 출근(열외 ${absentSet('b').size})`);
   toast(parts.join(' · ') + ' 적용');
 }
 
@@ -458,10 +687,12 @@ function applyAbsent(text){
 }
 
 /* ── 전체/전일 ── */
-function allIn(){ st.u = []; st.b = []; save(); render(); toast('전원 출근으로 두었습니다'); }
+function allIn(){ st.u = []; st.b = []; st.s = []; st.r = emptyReasons(); save(); render(); toast('전원 출근으로 두었습니다'); }
 function allOut(){
   st.u = Array.from({length:NU}, (_,i)=>i+1);
   st.b = Array.from({length:NB}, (_,i)=>i+1);
+  st.s = STAFF.slice();
+  st.r = emptyReasons();
   save(); render(); toast('전원 열외로 두었습니다');
 }
 function prevDayLoad(){
@@ -469,7 +700,7 @@ function prevDayLoad(){
   if(!dates.length){ toast('불러올 이전 날짜 기록이 없습니다'); return; }
   const d = dates[dates.length-1];
   const s = getState(d);
-  st = {u:s.u.slice(), b:s.b.slice(), extra:s.extra};
+  st = {u:s.u.slice(), b:s.b.slice(), s:s.s.slice(), r:{inj:s.r.inj.slice(), ind:s.r.ind.slice(), sick:s.r.sick.slice(), away:s.r.away.slice()}, extra:s.extra};
   save(); render();
   toast(`${dateKo(d)} 기록을 불러왔습니다`);
 }
@@ -495,6 +726,25 @@ $('btnAllIn').onclick = allIn;
 $('btnAllOut').onclick = allOut;
 $('btnPrevDay').onclick = prevDayLoad;
 $('topLoadPrev').onclick = prevDayLoad;
+
+/* ── 사유 입력·해제 ── */
+WHY.forEach(w=>{
+  const btn = $('whyAdd_' + w.k), inp = $('whyIn_' + w.k);
+  btn.onclick = ()=>{
+    if(applyWhy(w.k, inp.value)) inp.value = '';
+  };
+  inp.addEventListener('keydown', e=>{
+    if(e.key === 'Enter'){ e.preventDefault(); if(applyWhy(w.k, inp.value)) inp.value = ''; }
+  });
+});
+$('whyNow').addEventListener('click', e=>{
+  const b = e.target.closest ? e.target.closest('.whyDel') : null;
+  if(!b) return;
+  const w = WHY.find(x=>x.k === b.dataset.k);
+  st.r[b.dataset.k] = [];
+  save(); render();
+  toast((w ? w.label : '사유') + ' 등록을 모두 해제했습니다');
+});
 
 function setExtra(v){
   st.extra = Math.max(0, Math.min(99, Math.round(Number(v) || 0)));
@@ -526,6 +776,7 @@ $('btnApply').onclick = ()=>{
 /* ── 시작 ── */
 buildGrid('gridU', NU, 'u');
 buildGrid('gridB', NB, 'b');
+buildStaffGrid('gridS');
 render();
 </script>
 </body>
