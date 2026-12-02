@@ -33,6 +33,8 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .dateRow label{font-size:12px;color:#bcd3f0}
 .dateRow input{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:9px 12px;font-weight:600}
 .dateRow input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.85}
+.quickNav{display:flex;gap:8px;margin-top:10px}
+.quickNav a,.quickNav button{flex:1;text-align:center;text-decoration:none;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#fff;font-size:12.5px;font-weight:700;padding:9px 6px;border-radius:10px;cursor:pointer;font-family:inherit;line-height:1.25}
 
 .notice{margin:10px 12px 0;background:#fff7e6;border:1px solid #f5d9a8;color:#7c4a03;font-size:12.5px;padding:10px 12px;border-radius:12px;line-height:1.5}
 .notice b{color:#8a4b00}
@@ -85,6 +87,7 @@ select:focus,input.txt:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgb
 .btn.primary{background:linear-gradient(180deg,#1653a5,#10448a);color:#fff;box-shadow:0 4px 14px rgba(22,83,165,.28)}
 .btn.primary:active{transform:translateY(1px)}
 .btn.ghost{background:#fff;border:1.5px solid var(--line);color:#334155}
+.btn.blue{background:linear-gradient(180deg,#1653a5,#10448a);color:#fff;box-shadow:0 4px 14px rgba(22,83,165,.24)}
 .btn.danger{background:#fff;border:1.5px solid #f0c2c2;color:var(--danger)}
 .btn.sm{padding:11px;font-size:14px;border-radius:12px;margin-top:8px}
 
@@ -112,7 +115,13 @@ select:focus,input.txt:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgb
 
 /* ── 단가표 ── */
 .tblWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px}
-.tbl{width:100%;min-width:330px;border-collapse:collapse;font-size:13px}
+.tbl{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}
+.tbl tr.etcRow td{background:#f8fafd;border-top:0;padding:6px 6px 9px}
+.etcGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.etcGrid label{display:block;font-size:10px;font-weight:800;color:#94a3b8;text-align:center;margin-bottom:2px}
+.etcGrid input{width:100%;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 2px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.tbl .more{border:0;background:#f4f7fc;color:#64748b;border-radius:7px;width:26px;height:26px;font-size:13px;cursor:pointer;font-weight:800}
+.tbl .code{display:block;font-weight:600;color:#b6c2d2;font-size:9.5px;letter-spacing:.01em}
 .tbl th{font-size:11px;color:var(--muted);font-weight:700;padding:0 2px 6px;text-align:center}
 .tbl th:first-child{text-align:left}
 .tbl td{padding:2px;border-top:1px solid #eef2f7}
@@ -227,10 +236,14 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
     <label for="dateInput">작업일자</label>
     <input type="date" id="dateInput">
   </div>
+  <div class="quickNav">
+    <a href="attendance.html" id="attLink">👥 출근 인원 체크</a>
+    <button type="button" id="loadAttTop">↙ 출근 인원 불러오기</button>
+  </div>
 </header>
 
 <div class="notice">
-  <b>단가표</b>는 2026년 최신 시트 요율 기준이고, 시트에 요율이 없는 항목은 2023년 단가표를 그대로 두었습니다. <b>단가표</b> 탭에서 고친 단가는 이 브라우저에 저장되어 그대로 유지됩니다. <b>하역사·작업위치</b>는 선택 입력이고, 당일 작업 목록·인쇄·요약에 함께 저장됩니다. 추가한 작업은 목록의 <b>✎</b> 버튼으로 톤수·단가·인원·일당·할증까지 다시 고칠 수 있습니다.
+  <b>단가표</b>는 2026년 공식 단가표(2026-12-02 반영) 기준입니다 — 선내·선측·직하차·직상차·입고·상차를 시트 그대로 넣었고, 2026 시트에 요율이 없는 품목만 2023년 단가표를 남겨 두었습니다. <b>출근 인원</b>은 <b>출근 인원 체크</b> 페이지에서 번호로 체크해 바로 넘겨받을 수 있습니다. 단가표 탭에서 고친 단가는 이 브라우저에 저장되어 그대로 유지됩니다.
 </div>
 
 <main>
@@ -258,21 +271,29 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
         <label class="f" for="itemSel">품목</label>
         <select id="itemSel"></select>
 
-        <label class="f">작업 구분</label>
+        <label class="f">작업 구분 <span style="font-weight:600;color:#94a3b8">2026 단가표 구분</span></label>
         <div class="chips" id="kindChips">
           <button type="button" data-k="both" class="on">본선 양하·선적</button>
           <button type="button" data-k="ship">선내만</button>
-          <button type="button" data-k="shore">육상만</button>
-          <button type="button" data-k="in">입고</button>
-          <button type="button" data-k="load">상차</button>
+          <button type="button" data-k="shore">선측(육상)</button>
+          <button type="button" data-k="ud">직하차</button>
+          <button type="button" data-k="uu">직상차</button>
+          <button type="button" data-k="in">하차입고</button>
+          <button type="button" data-k="load">상차(출고)</button>
+          <button type="button" data-k="pick">적출</button>
+          <button type="button" data-k="pack">포장</button>
         </div>
 
         <label class="f">적용 단가 <span id="rateNote" style="font-weight:600;color:#94a3b8"></span></label>
         <div class="rateGrid">
           <div class="cell" id="c-ship"><span>선내</span><input id="r-ship" inputmode="decimal"></div>
-          <div class="cell" id="c-shore"><span>육상</span><input id="r-shore" inputmode="decimal"></div>
-          <div class="cell" id="c-in"><span>입고</span><input id="r-in" inputmode="decimal"></div>
-          <div class="cell" id="c-load"><span>상차</span><input id="r-load" inputmode="decimal"></div>
+          <div class="cell" id="c-shore"><span>선측(육상)</span><input id="r-shore" inputmode="decimal"></div>
+          <div class="cell" id="c-ud"><span>직하차</span><input id="r-ud" inputmode="decimal"></div>
+          <div class="cell" id="c-uu"><span>직상차</span><input id="r-uu" inputmode="decimal"></div>
+          <div class="cell" id="c-in"><span>하차입고</span><input id="r-in" inputmode="decimal"></div>
+          <div class="cell" id="c-load"><span>상차(출고)</span><input id="r-load" inputmode="decimal"></div>
+          <div class="cell" id="c-pick"><span>적출</span><input id="r-pick" inputmode="decimal"></div>
+          <div class="cell" id="c-pack"><span>포장</span><input id="r-pack" inputmode="decimal"></div>
         </div>
         <div style="font-size:11.5px;color:#94a3b8;margin-top:6px">단가를 직접 고쳐도 됩니다(그 작업에만 적용).</div>
 
@@ -350,7 +371,7 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
         <summary>계산 방식 보기</summary>
         <div class="body">
           <b>물량(본선 양하·선적)</b> = 톤 × <b>선내+육상</b> 합산단가. 야간 물량은 합산단가의 +50%, 심야 +60%, 휴일 +50%를 더하고, 혹서는 (주간물량÷2)×10%를 더합니다.<br>
-          <b>입고·상차</b> = 톤 × 입고단가 / 상차단가.<br>
+          <b>입고·상차·직하차·직상차</b> = 톤 × 해당 단가(하차입고 / 상차(출고) / 직하차 / 직상차).<br>
           <b>중기·일용</b> = 인원 × (일당÷8) × (주간시간 + 야간×1.5 + 심야×1.6 + 휴일×0.5).<br>
           <b>1/N 배분</b> = 당일 본돈 합계 ÷ 출근 인원 (원 단위 절사).<br>
           <b>하역사·작업위치</b> = 선택 입력. 넣으면 당일 작업 목록·텍스트 요약·인쇄(CSV·JSON)에 그대로 저장됩니다.<br>
@@ -366,17 +387,22 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
       <div class="k">당일 본돈 합계</div>
       <div class="v" id="sumTotal">0원</div>
       <div class="split">
-        <div><span>출근 인원</span><b id="sumWorkers">114명</b></div>
+        <div><span>출근 인원</span><b id="sumWorkers">110명</b></div>
         <div class="per"><span>1인당 배분 (절사)</span><b id="sumPer">0원</b></div>
       </div>
     </div>
 
     <div class="card">
       <div class="workers">
-        <div class="lab">출근 인원 <small>기본 114명 · 자유롭게 수정</small></div>
-        <input id="workersInput" inputmode="numeric" value="114">
+        <div class="lab">출근 인원 <small>기본 110명(우21·반89) · 출근 체크에서 자동 반영</small></div>
+        <input id="workersInput" inputmode="numeric" value="110">
       </div>
       <div style="font-size:12px;color:#64748b;margin-top:8px" id="perDetail"></div>
+      <div class="rowBtns" style="margin-top:10px">
+        <button class="btn ghost sm" id="openAtt" style="margin-top:0">👥 출근 인원 체크 페이지</button>
+        <button class="btn blue sm" id="loadAtt" style="margin-top:0">↙ 출근 체크 인원 불러오기</button>
+      </div>
+      <div id="attHint" style="font-size:12px;color:#0f7a4d;margin-top:7px;font-weight:700"></div>
     </div>
 
     <div class="card">
@@ -410,11 +436,11 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
         <input id="wageInput" inputmode="decimal" value="97,630">
       </div>
 
-      <h2 style="margin-top:18px">품목별 단가표 <span class="hint">원/톤</span></h2>
+      <h2 style="margin-top:18px">품목별 단가표 <span class="hint">원/톤 · 2026 공식</span></h2>
       <div class="tblWrap">
         <table class="tbl">
           <thead>
-            <tr><th>품목</th><th>선내</th><th>육상</th><th>입고</th><th>상차</th><th></th></tr>
+            <tr><th>품목</th><th>선내</th><th>선측</th><th>직하차</th><th>직상차</th><th>입고</th><th>상차</th><th></th><th></th></tr>
           </thead>
           <tbody id="priceBody"></tbody>
         </table>
@@ -425,13 +451,17 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
       </div>
       <div class="rowBtns">
         <button class="btn ghost sm" id="importPricesBtn">단가 JSON 불러오기</button>
-        <button class="btn danger sm" id="resetPrices">기본 단가로 초기화</button>
+        <button class="btn danger sm" id="resetPrices">2026 공식 단가로 초기화</button>
+      </div>
+      <div class="rowBtns">
+        <button class="btn ghost sm" id="openAtt2">👥 출근 인원 체크 페이지</button>
+        <button class="btn ghost sm" id="copyPricesTable">📋 단가표 텍스트 복사</button>
       </div>
       <input type="file" id="priceFile" accept=".json,application/json" style="display:none">
       <details class="help">
         <summary>단가 출처</summary>
         <div class="body">
-          2026년 최신 시트(소금·광석분·사료·원당·펄프·파이프·코일·우드칩·타이어칩 등)의 마지막 하역요율을 우선 적용했고, 최신 시트에 요율이 없는 품목(차량·중장비·드럼·기계류 등)은 2023년 단가표 값을 유지했습니다. 2026년 새 단가가 나오면 이 표에서 고치면 계산기 전체에 바로 적용됩니다.
+          2026년 공식 단가표(원/톤)를 시트 구분 그대로 넣었습니다 — 선내·선측·직하차·직상차·입고(하차입고)·상차(출고상차), 그리고 적출·적입·포장·이적·출고는 품목명 앞 <b>⋯</b> 버튼에서 고칩니다. 시트 하단에 같은 품목코드로 따로 적힌 <b>[별도]</b> 단가(사료부원료·육수수·암술·수입 DAP)는 이름에 <b>[별도]</b>를 붙여 따로 골라 쓸 수 있게 두었습니다. 2026 시트에 요율이 없는 품목은 2023년 단가표 값을 유지했고, 줄 앞 작은 글씨가 그 품목코드입니다.
         </div>
       </details>
     </div>
@@ -454,64 +484,83 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
 <div class="toast" id="toast"></div>
 
 <script>
-/* ════════════════════════════════════════════
-   기본 단가 (원/톤, 일용 원/일)
-   src: '2026' = 2026 최신 시트 요율, '2023' = 2023 단가표 유지
-════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════════════
+   기본 단가 (원/톤, 일용 원/일) — 2026년 공식 단가표 (2026-12-02 반영)
+   필드: ship=선내, shore=선측(육상), ud=직하차, uu=직상차,
+         inbound=입고(하차입고), load=상차(출고상차),
+         etc = {pick:적출, pickin:적입, pack:포장, transfer:이적, out:출고}
+   src: '2026' = 2026 공식 단가표, '2023' = 2026 시트에 요율 없어 2023 단가표 유지
+═════════════════════════════════════════════════════════════════ */
 const BASE_PRICES = [
-  {g:'2026년 최신 시트 요율', items:[
-    {name:'소금',               ship:1356, shore:453,   inbound:251.6, load:756, src:'2026'},
-    {name:'소금(백)',           ship:1835, shore:969.5, inbound:null,  load:null, src:'2026'},
-    {name:'광석(분)',           ship:1425, shore:410,   inbound:236.7, load:724, src:'2026'},
-    {name:'사료(통운·동원)',    ship:1641, shore:561,   inbound:null,  load:null, src:'2026'},
-    {name:'국내사료',           ship:1913, shore:561,   inbound:null,  load:764, src:'2026'},
-    {name:'단백피·대두박',      ship:1551, shore:531,   inbound:null,  load:null, src:'2023'},
-    {name:'원당',               ship:1810, shore:1253,  inbound:302,   load:null, src:'2026'},
-    {name:'펄프',               ship:1879, shore:2217,  inbound:null,  load:null, src:'2026'},
-    {name:'우드칩',             ship:1362, shore:552,   inbound:null,  load:null, src:'2026'},
-    {name:'타이어칩',           ship:1721, shore:1576,  inbound:null,  load:null, src:'2026'},
-    {name:'중화석고',           ship:1399, shore:875,   inbound:null,  load:null, src:'2026'},
-    {name:'형석',               ship:1271, shore:365,   inbound:null,  load:null, src:'2026'},
-    {name:'요소·유황·수알·석회석(백)', ship:1894, shore:1000.5, inbound:null, load:null, src:'2026'},
-    {name:'MOP·규사',           ship:1381, shore:397,   inbound:229.4, load:702, src:'2026'},
-    {name:'인코드·스라브',      ship:2447, shore:null,  inbound:null,  load:null, src:'2026'},
-    {name:'산물·암술',          ship:1754, shore:null,  inbound:null,  load:null, src:'2026'},
-    {name:'블루사이트(백)',     ship:1689, shore:892.5, inbound:null,  load:null, src:'2026'},
-    {name:'파이프(B/D)',        ship:1956, shore:2072.7,inbound:null,  load:null, src:'2026'},
-    {name:'파이프(PCS)',        ship:1730, shore:1771.2,inbound:null,  load:null, src:'2026'},
-    {name:'파이프(기타철재)',   ship:1956, shore:null,  inbound:null,  load:null, src:'2026'},
-    {name:'코일',               ship:1730, shore:null,  inbound:null,  load:null, src:'2026'},
-    {name:'코일·철판(대주)',    ship:1662, shore:null,  inbound:null,  load:null, src:'2026'},
-    {name:'RORO(중장비)',       ship:841,  shore:null,  inbound:null,  load:null, src:'2026'},
-    {name:'기타철제(5P·65P)',   ship:1895, shore:null,  inbound:null,  load:null, src:'2026'},
-    {name:'상자물(5P·65P)',     ship:2779, shore:null,  inbound:null,  load:null, src:'2026'},
-    {name:'PTA',                ship:null, shore:null,  inbound:null,  load:null, src:'2026'}
+  {g:'2026 공식 단가표', items:[
+    {code:'30000043', name:'백컨원면(백컨테이너)', ship:1951,  ud:1030.5, uu:1030.5, etc:{pick:1189, pack:4056}, src:'2026'},
+    {code:'30000075', name:'사료부원료(사료)',      ship:1690,  shore:578,  load:787,  etc:{transfer:236, out:753, pickin:1189, pick:1189, pack:5217}, src:'2026'},
+    {code:'40000267', name:'양곡류(옥수수)',        ship:1252,  shore:442,  load:771,  src:'2026'},
+    {code:'30000076', name:'원당',                  ship:3466,  src:'2026'},
+    {code:'40002628', name:'철관 12"이상(코일)',    ship:1782,  ud:1824.3,  src:'2026'},
+    {code:'40000225', name:'철관 12"미만',          ship:2015,  ud:2134.8,  src:'2026'},
+    {code:'30000066', name:'기타철제품',            ship:2015,  ud:2134.8,  uu:2134.8,  src:'2026'},
+    {code:'30000058', name:'비철금속',              ship:2520,  etc:{pick:1189}, src:'2026'},
+    {code:'40000312', name:'석고(중국산외)',        ship:1468,  shore:422,  load:746,  inbound:243.8, src:'2026'},
+    {code:'30000073', name:'소금',                  ship:1397,  shore:467,  load:779,  ud:371, inbound:259.1, etc:{transfer:1208.9}, memo:'직하차 371은 롯데 기준', src:'2026'},
+    {code:'40014579', name:'코우크스(괴)',          ship:1812,  shore:1097, load:766,  src:'2026'},
+    {code:'40005769', name:'인광석·유안비료·D.A.P·암술', ship:1468, shore:422, load:746, ud:574, inbound:243.8, memo:'직하차 574는 롯데 기준', src:'2026'},
+    {code:'40000315', name:'요소·MOP',              ship:1468,  shore:422,  load:746,  inbound:243.8, etc:{pick:1189, pack:4056}, src:'2026'},
+    {code:'40060930', name:'AMSUL[미국수출]',       ship:1514,  shore:1300, load:646,  src:'2026'},
+    {code:'40037339', name:'황산철',                ship:1864,  shore:746,  ud:746, memo:'하차 746', src:'2026'},
+    {code:'40014669', name:'NPK(수출)',             ship:1864,  load:746,  uu:1300, ud:1300, src:'2026'},
+    {code:'40015053', name:'광석류(분)·마그네사이트', ship:1468, shore:422, load:746, etc:{pickin:1189, pick:1189}, memo:'입고(공장) 미책정', src:'2026'},
+    {code:'40047435', name:'팔레트화물',            ship:1881,  uu:1846.3,  src:'2026'},
+    {code:'30000049', name:'포대물',                ship:3808,  uu:2583.2,  src:'2026'},
+    {code:'30000050', name:'상자물',                ship:3209,  uu:2395.8,  src:'2026'},
+    {code:'40005763', name:'물유리',                ship:2426,  ud:1686.1,  src:'2026'},
+    {code:'30000064', name:'기계류',                ship:2467,  uu:1379.5, ud:1379.5, src:'2026'},
+    {code:'30000060', name:'펄프·지류·케이블',      ship:1935,  ud:1142,    src:'2026'},
+    {code:'40005770', name:'우드칩',                ship:1518,  shore:616,  load:801,  src:'2026'},
+    {code:'30000055', name:'타이어칩(타이어)',      ship:1773,  ud:1623.2,  src:'2026'}
   ]},
-  {g:'2023년 단가표 유지 (최신 시트 요율 없음)', items:[
-    {name:'차량·오토바이',      ship:1994, shore:1302,  inbound:null,  load:null, src:'2023'},
-    {name:'중장비·주정',        ship:1688, shore:1001,  inbound:null,  load:null, src:'2023'},
+  {g:'2026 공식 단가표 · 별도(수입 등)', items:[
+    {code:'30000075', name:'사료부원료[별도]', ship:1970, shore:578, load:787, uu:1480, ud:1480, etc:{pick:1189}, src:'2026'},
+    {code:'40000267', name:'옥수수[별도]',     ship:1593, shore:1349.6, src:'2026'},
+    {code:'30067643', name:'암술[별도]',       ship:1864, ud:1300, load:746, src:'2026'},
+    {code:'40014670', name:'수입 DAP[별도]',   ship:1864, ud:1300, uu:1300, load:746, src:'2026'}
+  ]},
+  {g:'2023 단가표 유지 (2026 시트에 요율 없음)', items:[
+    {name:'차량·오토바이',      ship:1994, shore:1302,  src:'2023'},
+    {name:'중장비·주정',        ship:1688, shore:1001,  src:'2023'},
     {name:'광석(괴)',           ship:1905, shore:484,   inbound:290.5, load:907, src:'2023'},
     {name:'코크스(괴)·소다회',  ship:1662, shore:1007,  inbound:362.25,load:703, src:'2023'},
     {name:'수산화알미늄',       ship:1278, shore:565,   inbound:279.3, load:754, src:'2023'},
-    {name:'드럼',               ship:1777, shore:1048,  inbound:null,  load:null, src:'2023'},
-    {name:'비철금속',           ship:2313, shore:1364,  inbound:null,  load:null, src:'2023'},
-    {name:'기계류',             ship:2264, shore:1266.5,inbound:null,  load:null, src:'2023'},
-    {name:'백컨테이너',         ship:1790, shore:946,   inbound:null,  load:null, src:'2023'},
-    {name:'상자물',             ship:2945, shore:2188,  inbound:null,  load:null, src:'2023'},
-    {name:'파렛트화물',         ship:1726, shore:1075,  inbound:null,  load:null, src:'2023'},
-    {name:'석류·석재',          ship:2122, shore:1425,  inbound:null,  load:null, src:'2023'},
-    {name:'케이블·지류',        ship:1821, shore:null,  inbound:null,  load:null, src:'2023'},
-    {name:'무연탄',             ship:588,  shore:null,  inbound:null,  load:201,  src:'2023'},
-    {name:'모래',               ship:256,  shore:null,  inbound:null,  load:null, src:'2023'}
+    {name:'드럼',               ship:1777, shore:1048,  src:'2023'},
+    {name:'소금(백)',           ship:1835, shore:969.5, src:'2023'},
+    {name:'중화석고',           ship:1399, shore:875,   src:'2023'},
+    {name:'형석',               ship:1271, shore:365,   src:'2023'},
+    {name:'요소·유황·수알·석회석(백)', ship:1894, shore:1000.5, src:'2023'},
+    {name:'MOP·규사',           ship:1381, shore:397,   inbound:229.4, load:702, src:'2023'},
+    {name:'인코드·스라브',      ship:2447, src:'2023'},
+    {name:'산물·암술',          ship:1754, src:'2023'},
+    {name:'블루사이트(백)',     ship:1689, shore:892.5, src:'2023'},
+    {name:'코일·철판(대주)',    ship:1662, src:'2023'},
+    {name:'RORO(중장비)',       ship:841,  src:'2023'},
+    {name:'기타철제(5P·65P)',   ship:1895, src:'2023'},
+    {name:'상자물(5P·65P)',     ship:2779, src:'2023'},
+    {name:'PTA',                src:'2023'},
+    {name:'단백피·대두박',      ship:1551, shore:531,   src:'2023'},
+    {name:'국내사료',           ship:1913, shore:561,   load:764, src:'2023'},
+    {name:'석류·석재',          ship:2122, shore:1425,  src:'2023'},
+    {name:'무연탄',             ship:588,  load:201,    src:'2023'},
+    {name:'모래',               ship:256,  src:'2023'}
   ]}
 ];
 
 const DEFAULT_LABOR_WAGE = 97630;
-const LS_PRICES = 'pw_prices_v1';
+const DEFAULT_WORKERS = 110;
+const LS_PRICES = 'pw_prices_v2_2026';   // 2026 공식 단가 — 옛 키(wp_prices_v1)는 더 이상 읽지 않습니다
 const LS_ENTRIES = 'pw_entries_v1';
 const LS_WORKERS = 'pw_workers_v1';
 const LS_DATE = 'pw_date_v1';
 const LS_WAGE = 'pw_wage_v1';
+const LS_ATT   = 'pw_attendance_v1';     // 출근 인원 체크(attendance.html)와 공유
 
 /* ── 저장소 ── */
 function loadJSON(k, fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
@@ -520,13 +569,31 @@ function saveJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch
 function deepCopy(o){ return JSON.parse(JSON.stringify(o)); }
 function flattenBase(){ const out=[]; BASE_PRICES.forEach(g=>g.items.forEach(it=>out.push(Object.assign({group:g.g}, deepCopy(it))))); return out; }
 
+/* 단가 항목 모양 통일 (옛 저장값·불러온 JSON도 여기에 맞춰 넣습니다) */
+function normalizePrice(p){
+  p = p || {};
+  const num = v => (v==null || v==='' || isNaN(Number(v))) ? null : Number(v);
+  const e = (p.etc && typeof p.etc === 'object') ? p.etc : {};
+  return {
+    name: String(p.name || '품목'),
+    code: p.code ? String(p.code) : '',
+    group: p.group || '직접 추가',
+    ship: num(p.ship), shore: num(p.shore), ud: num(p.ud), uu: num(p.uu),
+    inbound: num(p.inbound), load: num(p.load),
+    etc: {pick:num(e.pick), pickin:num(e.pickin), pack:num(e.pack), transfer:num(e.transfer), out:num(e.out)},
+    memo: p.memo || '',
+    src: p.src || '직접'
+  };
+}
+
 let prices = loadJSON(LS_PRICES, null);
 if(!Array.isArray(prices) || !prices.length) prices = flattenBase();
+prices = prices.map(normalizePrice);
 
 let entries = loadJSON(LS_ENTRIES, []);
 if(!Array.isArray(entries)) entries = [];
 
-let workers = parseInt(loadJSON(LS_WORKERS, 114), 10) || 114;
+let workers = parseInt(loadJSON(LS_WORKERS, DEFAULT_WORKERS), 10) || DEFAULT_WORKERS;
 let defaultWage = parseNum(loadJSON(LS_WAGE, DEFAULT_LABOR_WAGE)) || DEFAULT_LABOR_WAGE;
 
 /* ── 하역사 · 작업위치 프리셋 (최근 입력한 값이 앞에 쌓입니다) ── */
@@ -630,7 +697,7 @@ function renderItemOptions(){
     g.items.forEach(p=>{
       const o = document.createElement('option');
       o.value = p.name;
-      o.textContent = p.name + (p.ship ? ' · ' + nf(p.ship + (p.shore||0)) + '원/톤' : '');
+      o.textContent = p.name + (priceRateFor(p,'both') ? ' · ' + nf(priceRateFor(p,'both')) + '원/톤' : '');
       og.appendChild(o);
     });
     sel.appendChild(og);
@@ -641,40 +708,56 @@ function renderItemOptions(){
 
 function currentItem(){ return prices.find(p=>p.name === $('itemSel').value) || prices[0] || {}; }
 
+function fmtRate(v){
+  return (v==null || v==='') ? '' : String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
 function applyItemRates(){
   const it = currentItem();
-  $('r-ship').value  = it.ship   == null ? '' : String(it.ship).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  $('r-shore').value = it.shore  == null ? '' : String(it.shore).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  $('r-in').value    = it.inbound== null ? '' : String(it.inbound).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  $('r-load').value  = it.load   == null ? '' : String(it.load).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  const srcLabel = !it.src ? '' : (it.src==='2026' ? '· 2026 최신 시트' : it.src==='2023' ? '· 2023 단가표 유지' : '· 직접 수정');
-  $('rateNote').textContent = srcLabel;
+  $('r-ship').value  = fmtRate(it.ship);
+  $('r-shore').value = fmtRate(it.shore);
+  $('r-ud').value    = fmtRate(it.ud);
+  $('r-uu').value    = fmtRate(it.uu);
+  $('r-in').value    = fmtRate(it.inbound);
+  $('r-load').value  = fmtRate(it.load);
+  $('r-pick').value  = fmtRate(it.etc && it.etc.pick);
+  $('r-pack').value  = fmtRate(it.etc && it.etc.pack);
+  const srcLabel = !it.src ? '' : (it.src==='2026' ? '· 2026 공식 단가' : it.src==='2023' ? '· 2023 단가표 유지' : '· 직접 수정');
+  $('rateNote').textContent = (it.code ? '['+it.code+'] ' : '') + srcLabel;
   syncRateCells();
   updateBulkPreview();
 }
 
 function syncRateCells(){
-  ['ship','shore','in','load'].forEach(k=>{
+  const activeMap = {
+    both: ['ship','shore','ud'], ship:['ship'], shore:['shore','ud'], ud:['ud'], uu:['uu'],
+    in:['in'], load:['load'], pick:['pick'], pack:['pack']
+  };
+  const on = activeMap[kind] || [];
+  ['ship','shore','ud','uu','in','load','pick','pack'].forEach(k=>{
     const cell = $('c-'+k);
-    const active = (kind==='both' && (k==='ship'||k==='shore')) || (kind===k);
-    cell.classList.toggle('off', !active);
+    if(cell) cell.classList.toggle('off', on.indexOf(k) < 0);
   });
 }
 
+/* 작업 구분별 1톤 단가 */
 function baseRate(){
-  const ship = parseNum($('r-ship').value);
-  const shore = parseNum($('r-shore').value);
-  const inb = parseNum($('r-in').value);
-  const load = parseNum($('r-load').value);
-  if(kind==='both') return ship + shore;
-  if(kind==='ship') return ship;
-  if(kind==='shore') return shore;
-  if(kind==='in') return inb;
-  if(kind==='load') return load;
+  const v = k => parseNum($('r-'+k).value);
+  const ship = v('ship'), shore = v('shore'), ud = v('ud'), uu = v('uu');
+  const inb = v('in'), load = v('load'), pick = v('pick'), pack = v('pack');
+  if(kind==='both')  return ship + (shore || ud || uu);
+  if(kind==='ship')  return ship;
+  if(kind==='shore') return shore || ud || uu;
+  if(kind==='ud')    return ud;
+  if(kind==='uu')    return uu;
+  if(kind==='in')    return inb;
+  if(kind==='load')  return load;
+  if(kind==='pick')  return pick;
+  if(kind==='pack')  return pack;
   return 0;
 }
 function kindLabel(){
-  return {both:'본선 양하·선적', ship:'선내', shore:'육상', in:'입고', load:'상차'}[kind];
+  return {both:'본선 양하·선적', ship:'선내', shore:'선측(육상)', ud:'직하차', uu:'직상차',
+          in:'하차입고', load:'상차(출고)', pick:'적출', pack:'포장'}[kind] || kind;
 }
 
 $('itemSel').onchange = applyItemRates;
@@ -696,7 +779,7 @@ document.querySelectorAll('#timeChips button').forEach(b=>{
   };
 });
 
-['r-ship','r-shore','r-in','r-load','tonsDay','tonsNight','tonsDeep','tonsHol'].forEach(id=>{
+['r-ship','r-shore','r-ud','r-uu','r-in','r-load','r-pick','r-pack','tonsDay','tonsNight','tonsDeep','tonsHol'].forEach(id=>{
   $(id).addEventListener('input', ()=>updateBulkPreview());
   $(id).addEventListener('blur', ()=>fmtInp($(id)));
 });
@@ -725,6 +808,11 @@ function updateBulkPreview(){
   const r = c.rate;
   const rows = [];
   rows.push(`<div class="row"><span>기본단가 (${kindLabel()})</span><b>${nf(r)}원/톤</b></div>`);
+  if(kind==='both'){
+    const sh = parseNum($('r-ship').value), sd = parseNum($('r-shore').value), ud = parseNum($('r-ud').value);
+    const comp = [sh ? '선내 '+nf(sh) : '', sd ? '선측 '+nf(sd) : (!sd && ud ? '직하차 '+nf(ud) : '')].filter(Boolean).join(' + ');
+    if(comp) rows.push(`<div class="row"><span>단가 구성</span><b>${comp} = ${nf(r)}</b></div>`);
+  }
   if(c.day) rows.push(`<div class="row"><span>주간 ${nf(c.day)}톤 × 1.0</span><b>${nf(c.dayAmt)}원</b></div>`);
   if(c.night) rows.push(`<div class="row"><span>야간 ${nf(c.night)}톤 × 1.5</span><b>${nf(c.nightAmt)}원</b></div>`);
   if(c.deep) rows.push(`<div class="row"><span>심야 ${nf(c.deep)}톤 × 1.6</span><b>${nf(c.deepAmt)}원</b></div>`);
@@ -831,8 +919,9 @@ $('addLabor').onclick = ()=>{
 function fmtWage(n){ return Number(n).toLocaleString('ko-KR'); }
 
 /* ══════════ 작업 표시 도우미 ══════════ */
-const KIND_TXT = {both:'본선 양하·선적', ship:'선내', shore:'육상', in:'입고', load:'상차'};
-const JOB_KINDS = ['both','ship','shore','in','load'];
+const KIND_TXT = {both:'본선 양하·선적', ship:'선내', shore:'선측(육상)', ud:'직하차', uu:'직상차',
+                  in:'하차입고', load:'상차(출고)', pick:'적출', pack:'포장'};
+const JOB_KINDS = ['both','ship','shore','ud','uu','in','load','pick','pack'];
 
 function entryJobText(e){
   if(e.kind==='labor') return '중기·일용';
@@ -934,6 +1023,8 @@ function renderSum(){
     `<div class="srow per"><span>1인당 배분 (절사)</span><b>${nf(per)}원</b></div>`;
 
   renderPrint();
+  updateAttHint();
+  updateAttLink();
 }
 
 function entryRowHtml(e){
@@ -979,11 +1070,16 @@ function hasDetailFields(e){
 function priceRateFor(p, k){
   if(!p) return 0;
   const v = x => (x==null ? 0 : parseNum(x));
-  if(k==='both') return v(p.ship) + v(p.shore);
-  if(k==='ship') return v(p.ship);
-  if(k==='shore') return v(p.shore);
-  if(k==='in') return v(p.inbound);
-  if(k==='load') return v(p.load);
+  const e = p.etc || {};
+  if(k==='both')  return v(p.ship) + (v(p.shore) || v(p.ud) || v(p.uu));
+  if(k==='ship')  return v(p.ship);
+  if(k==='shore') return v(p.shore) || v(p.ud) || v(p.uu);
+  if(k==='ud')    return v(p.ud);
+  if(k==='uu')    return v(p.uu);
+  if(k==='in')    return v(p.inbound);
+  if(k==='load')  return v(p.load);
+  if(k==='pick')  return v(e.pick);
+  if(k==='pack')  return v(e.pack);
   return 0;
 }
 function jobKindFromText(t){
@@ -1263,7 +1359,50 @@ $('workersInput').addEventListener('input', ()=>{
   const v = parseInt(String($('workersInput').value).replace(/[^0-9]/g,''),10);
   if(!isNaN(v) && v>0){ workers = v; saveJSON(LS_WORKERS, workers); renderSum(); }
 });
-$('workersInput').addEventListener('blur', ()=>{ if(!workers) workers=114; $('workersInput').value = workers; });
+$('workersInput').addEventListener('blur', ()=>{ if(!workers) workers=DEFAULT_WORKERS; $('workersInput').value = workers; });
+
+/* ══════════ 출근 인원 체크 연동 (attendance.html) ══════════ */
+function attData(){
+  const d = loadJSON(LS_ATT, {});
+  return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+}
+function attFor(date){
+  const a = attData()[date];
+  return (a && typeof a === 'object' && typeof a.total === 'number') ? a : null;
+}
+function attUrl(){ return 'attendance.html?date=' + encodeURIComponent(currentDate); }
+function updateAttLink(){
+  const a = $('attLink');
+  if(a) a.href = attUrl();
+}
+function updateAttHint(){
+  const el = $('attHint');
+  if(!el) return;
+  const a = attFor(currentDate);
+  if(a){
+    el.textContent = `출근 체크 ${dateKo(currentDate)} — 우 ${a.presentU==null?'-':a.presentU}명 · 반 ${a.presentB==null?'-':a.presentB}명 · 총 ${a.total}명`;
+    el.style.color = '#0f7a4d';
+  }else{
+    el.textContent = '이 날짜 출근 체크 기록이 없습니다 — [출근 인원 체크 페이지]에서 번호로 체크하세요.';
+    el.style.color = '#94a3b8';
+  }
+}
+function loadAttendanceWorkers(silent){
+  const a = attFor(currentDate);
+  if(!a){
+    if(!silent) toast(dateKo(currentDate) + ' 출근 체크 기록이 없습니다');
+    return false;
+  }
+  workers = Math.max(1, Math.round(a.total));
+  saveJSON(LS_WORKERS, workers);
+  renderSum();
+  if(!silent) toast(`출근 체크 인원 ${workers}명을 불러왔습니다`);
+  return true;
+}
+$('openAtt').onclick = ()=>{ location.href = attUrl(); };
+$('openAtt2').onclick = ()=>{ location.href = attUrl(); };
+$('loadAtt').onclick = ()=>loadAttendanceWorkers(false);
+$('loadAttTop').onclick = ()=>loadAttendanceWorkers(false);
 
 /* ══════════ 요약 텍스트 ══════════ */
 function summaryText(){
@@ -1289,20 +1428,20 @@ function summaryText(){
   return lines.join('\n');
 }
 
-$('copySummary').onclick = async ()=>{
-  const txt = summaryText();
+async function copyText(txt, okMsg){
   try{
     await navigator.clipboard.writeText(txt);
-    toast('요약을 복사했습니다');
+    toast(okMsg || '복사했습니다');
   }catch(e){
     const ta = document.createElement('textarea');
     ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
     document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); toast('요약을 복사했습니다'); }
+    try{ document.execCommand('copy'); toast(okMsg || '복사했습니다'); }
     catch(err){ toast('복사할 수 없습니다'); }
     document.body.removeChild(ta);
   }
-};
+}
+$('copySummary').onclick = ()=>copyText(summaryText(), '요약을 복사했습니다');
 
 /* ══════════ 내보내기 / 불러오기 ══════════ */
 function download(name, text, type){
@@ -1495,26 +1634,35 @@ function renderPrices(){
   const tbody = $('priceBody');
   tbody.innerHTML = '';
   let lastGroup = null;
+  const MAIN = [['ship','선내'],['shore','선측'],['ud','직하차'],['uu','직상차'],['inbound','입고'],['load','상차']];
+  const ETC  = [['pick','적출'],['pickin','적입'],['pack','포장'],['transfer','이적'],['out','출고']];
   prices.forEach((p, i)=>{
     const g = p.group || '직접 추가';
     if(g !== lastGroup){
       lastGroup = g;
       const tr = document.createElement('tr');
       tr.className = 'grpRow';
-      tr.innerHTML = `<td colspan="6">${escapeHtml(g)}</td>`;
+      tr.innerHTML = `<td colspan="9">${escapeHtml(g)}</td>`;
       tbody.appendChild(tr);
     }
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td class="name">${escapeHtml(p.name)}<small>${p.src==='2023'?'2023':p.src==='2026'?'2026':escapeHtml(p.src||'직접')}</small></td>
-      <td><input data-i="${i}" data-f="ship"  value="${p.ship==null?'':p.ship}" inputmode="decimal"></td>
-      <td><input data-i="${i}" data-f="shore" value="${p.shore==null?'':p.shore}" inputmode="decimal"></td>
-      <td><input data-i="${i}" data-f="inbound" value="${p.inbound==null?'':p.inbound}" inputmode="decimal"></td>
-      <td><input data-i="${i}" data-f="load"  value="${p.load==null?'':p.load}" inputmode="decimal"></td>
+      <td class="name">${escapeHtml(p.name)}<small>${p.src==='2023'?'2023':p.src==='2026'?'2026':escapeHtml(p.src||'직접')}</small>${p.code ? `<span class="code">${escapeHtml(p.code)}</span>` : ''}</td>
+      ${MAIN.map(([f])=>`<td><input data-i="${i}" data-f="${f}" value="${p[f]==null?'':p[f]}" inputmode="decimal"></td>`).join('')}
+      <td><button class="more" data-more="${i}" title="적출·적입·포장·이적·출고 단가">⋯</button></td>
       <td><button class="delr" data-rm="${i}" title="삭제">✕</button></td>`;
     tbody.appendChild(tr);
+
+    const sub = document.createElement('tr');
+    sub.className = 'etcRow';
+    sub.style.display = 'none';
+    sub.innerHTML = `<td colspan="9"><div class="etcGrid">${
+      ETC.map(([k,label])=>`<div><label>${label}</label><input data-i="${i}" data-etc="${k}" value="${(p.etc && p.etc[k]!=null) ? p.etc[k] : ''}" inputmode="decimal"></div>`).join('')
+    }</div></td>`;
+    tbody.appendChild(sub);
   });
-  tbody.querySelectorAll('input').forEach(inp=>{
+
+  tbody.querySelectorAll('input[data-f]').forEach(inp=>{
     inp.addEventListener('change', ()=>{
       const i = +inp.dataset.i, f = inp.dataset.f;
       const v = inp.value.trim();
@@ -1525,6 +1673,25 @@ function renderPrices(){
       renderItemOptions();
       toast('단가를 저장했습니다');
     });
+  });
+  tbody.querySelectorAll('input[data-etc]').forEach(inp=>{
+    inp.addEventListener('change', ()=>{
+      const i = +inp.dataset.i, k = inp.dataset.etc;
+      const v = inp.value.trim();
+      if(!prices[i].etc) prices[i].etc = {};
+      prices[i].etc[k] = v==='' ? null : parseNum(v);
+      if(prices[i].src) prices[i].src = '수정';
+      saveJSON(LS_PRICES, prices);
+      inp.value = (prices[i].etc[k]==null) ? '' : prices[i].etc[k];
+      renderItemOptions();
+      toast('단가를 저장했습니다');
+    });
+  });
+  tbody.querySelectorAll('[data-more]').forEach(b=>{
+    b.onclick = ()=>{
+      const sub = b.closest('tr').nextElementSibling;
+      if(sub) sub.style.display = (sub.style.display === 'none') ? '' : 'none';
+    };
   });
   tbody.querySelectorAll('[data-rm]').forEach(b=>{
     b.onclick = ()=>{
@@ -1540,13 +1707,27 @@ function renderPrices(){
 $('addItem').onclick = ()=>{
   const name = prompt('추가할 품목 이름을 입력하세요');
   if(!name || !name.trim()) return;
-  prices.push({name:name.trim(), ship:null, shore:null, inbound:null, load:null, src:'직접', group:'직접 추가'});
+  prices.push(normalizePrice({name:name.trim(), src:'직접', group:'직접 추가'}));
   saveJSON(LS_PRICES, prices);
   renderPrices(); renderItemOptions();
   toast('품목을 추가했습니다');
 };
 $('exportPrices').onclick = ()=>{
-  download(`단가표_${todayStr()}.json`, JSON.stringify(prices.map(p=>({name:p.name, ship:p.ship, shore:p.shore, inbound:p.inbound, load:p.load})), null, 2), 'application/json');
+  download(`단가표_2026_${todayStr()}.json`,
+    JSON.stringify(prices.map(p=>({
+      name:p.name, code:p.code, ship:p.ship, shore:p.shore, ud:p.ud, uu:p.uu,
+      inbound:p.inbound, load:p.load, etc:p.etc, memo:p.memo
+    })), null, 2), 'application/json');
+};
+$('copyPricesTable').onclick = ()=>{
+  const hd = ['품목','품목코드','선내','선 측','직하차','직상차','입고','상차','적출','적입','포장','이적','출고'];
+  const lines = [hd.join('\t')];
+  prices.forEach(p=>{
+    const e = p.etc || {};
+    lines.push([p.name, p.code||'', p.ship, p.shore, p.ud, p.uu, p.inbound, p.load, e.pick, e.pickin, e.pack, e.transfer, e.out]
+      .map(v=>v==null?'':v).join('\t'));
+  });
+  copyText(lines.join('\n'), '단가표를 복사했습니다(엑셀에 바로 붙여넣기)');
 };
 $('importPricesBtn').onclick = ()=>$('priceFile').click();
 $('priceFile').onchange = ev=>{
@@ -1560,9 +1741,17 @@ $('priceFile').onchange = ev=>{
       arr.forEach(it=>{
         if(!it.name) return;
         const ex = prices.find(p=>p.name===it.name);
-        const val = {ship:it.ship==null?null:parseNum(it.ship), shore:it.shore==null?null:parseNum(it.shore), inbound:it.inbound==null?null:parseNum(it.inbound), load:it.load==null?null:parseNum(it.load)};
-        if(ex){ Object.assign(ex, val, {src:'수정'}); }
-        else prices.push(Object.assign({name:it.name, src:'수정', group:'불러온 단가'}, val));
+        const val = {
+          ship: it.ship==null?null:parseNum(it.ship), shore: it.shore==null?null:parseNum(it.shore),
+          ud: it.ud==null?null:parseNum(it.ud), uu: it.uu==null?null:parseNum(it.uu),
+          inbound: it.inbound==null?null:parseNum(it.inbound), load: it.load==null?null:parseNum(it.load)
+        };
+        if(it.etc && typeof it.etc==='object'){
+          val.etc = {};
+          ['pick','pickin','pack','transfer','out'].forEach(k=>{ val.etc[k] = it.etc[k]==null?null:parseNum(it.etc[k]); });
+        }
+        if(ex){ Object.assign(ex, val, {src:'수정'}); if(!ex.etc) ex.etc = {pick:null,pickin:null,pack:null,transfer:null,out:null}; }
+        else prices.push(normalizePrice(Object.assign({name:it.name, code:it.code, src:'수정', group:'불러온 단가'}, val)));
       });
       saveJSON(LS_PRICES, prices);
       renderPrices(); renderItemOptions();
@@ -1573,15 +1762,15 @@ $('priceFile').onchange = ev=>{
   r.readAsText(f,'utf-8');
 };
 $('resetPrices').onclick = ()=>{
-  if(!confirm('모든 단가와 일당을 기본값으로 되돌릴까요? (수정한 값이 사라집니다)')) return;
-  prices = flattenBase();
+  if(!confirm('단가와 일당을 2026 공식 단가·기본 일당으로 되돌릴까요? (이 브라우저에서 고친 값이 사라집니다. 저장해 둔 당일 작업 내역은 그대로 남습니다)')) return;
+  prices = flattenBase().map(normalizePrice);
   localStorage.removeItem(LS_PRICES);
   defaultWage = DEFAULT_LABOR_WAGE;
   localStorage.removeItem(LS_WAGE);
   $('wageInput').value = fmtWage(defaultWage);
   $('laborWage').value = fmtWage(defaultWage);
   renderPrices(); renderItemOptions();
-  toast('기본 단가로 초기화했습니다');
+  toast('2026 공식 단가로 초기화했습니다');
 };
 
 $('wageInput').addEventListener('change', ()=>{
@@ -1601,6 +1790,28 @@ $('dateInput').onchange = ()=>{
   saveJSON(LS_DATE, currentDate);
   renderSum();
 };
+
+/* ══════════ 주소 파라미터 (?date=YYYY-MM-DD&workers=N) ══════════ */
+(function applyUrlParams(){
+  let q;
+  try{ q = new URLSearchParams(location.search); }catch(e){ return; }
+  let touched = false, appliedW = 0;
+  const d = q.get('date');
+  if(d && /^\d{4}-\d{2}-\d{2}$/.test(d)){
+    currentDate = d;
+    saveJSON(LS_DATE, currentDate);
+    $('dateInput').value = currentDate;
+    touched = true;
+  }
+  const w = parseInt(q.get('workers'), 10);
+  if(w > 0){ workers = w; saveJSON(LS_WORKERS, workers); appliedW = w; touched = true; }
+  if(touched){
+    try{ history.replaceState(null, '', location.pathname); }catch(e){}
+    setTimeout(()=>{
+      toast(appliedW ? `출근 체크 ${appliedW}명 · ${dateKo(currentDate)} 적용` : `${dateKo(currentDate)} 작업으로 이동`);
+    }, 350);
+  }
+})();
 
 /* ══════════ 시작 ══════════ */
 renderPresets();

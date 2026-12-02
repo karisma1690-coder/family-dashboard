@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2545">
+<title>출근 인원 체크 · 울산항운노조 일반연락소</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👥</text></svg>">
+<style>
+:root{
+  --bg:#eef2f7; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#dbe3ee;
+  --brand:#0b2545; --brand2:#1653a5; --ok:#0f7a4d; --okbg:#e7f7ee; --okline:#a9e0bf;
+  --no:#c02b2b; --nobg:#fdecec; --noline:#f1b9b9;
+  --r:16px; --sh:0 1px 2px rgba(15,23,42,.06),0 6px 20px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.45;
+  padding-bottom:calc(150px + env(safe-area-inset-bottom));
+}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em}
+button{font-family:inherit}
+input{font-family:inherit;font-size:16px;color:var(--ink)}
+
+.topbar{background:linear-gradient(160deg,#0b2545,#123a6b 60%,#1653a5);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+.brand{display:flex;gap:10px;align-items:center}
+.brand .logo{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:20px}
+.brand h1{font-size:18px}
+.brand .sub{font-size:12px;color:#bcd3f0;margin:2px 0 0}
+.dateRow{margin-top:12px;display:flex;gap:8px;align-items:center}
+.dateRow label{font-size:12px;color:#bcd3f0}
+.dateRow input{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:9px 12px;font-weight:600}
+.dateRow input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.85}
+.topnav{display:flex;gap:8px;margin-top:10px}
+.topnav a,.topnav button{
+  flex:1;text-align:center;text-decoration:none;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.10);color:#fff;font-size:13px;font-weight:700;
+  padding:9px 6px;border-radius:10px;cursor:pointer
+}
+
+.hero{margin:12px 12px 0;background:linear-gradient(160deg,#0f7a4d,#0b6a43);color:#fff;border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
+.hero .k{font-size:12.5px;color:#c7f0da;font-weight:700}
+.hero .v{display:flex;align-items:baseline;gap:4px;margin-top:1px}
+.hero .v span{font-size:40px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05}
+.hero .v small{font-size:15px;font-weight:700;color:#d9f5e6}
+.hero .split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.22)}
+.hero .split div span{display:block;font-size:11px;color:#c7f0da;font-weight:700}
+.hero .split div b{font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hero .split div b i{font-style:normal;font-size:12px;font-weight:700;opacity:.75}
+
+main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;color:#475569;font-weight:800;letter-spacing:.01em;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h2 .hint{font-size:12px;font-weight:700;color:#94a3b8;white-space:nowrap}
+.card h2 .hint.ok{color:var(--ok)}
+.card h2 .hint.no{color:var(--no)}
+
+.txt{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff;outline:none;font-weight:600}
+.txt:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(22,83,165,.12)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.btn{border:0;border-radius:12px;font-weight:800;cursor:pointer;padding:12px 8px;font-size:14px}
+.btn.primary{background:linear-gradient(180deg,#0f7a4d,#0b6a43);color:#fff;box-shadow:0 4px 14px rgba(15,122,77,.26)}
+.btn.blue{background:linear-gradient(180deg,#1653a5,#10448a);color:#fff;box-shadow:0 4px 14px rgba(22,83,165,.26)}
+.btn.ghost{background:#fff;border:1.5px solid var(--line);color:#334155}
+.btn.ghost:active,.btn.primary:active,.btn.blue:active{transform:translateY(1px)}
+.btn.sm{padding:10px 6px;font-size:13px}
+.hintline{font-size:12px;color:#64748b;margin-top:9px;line-height:1.5;background:#f7fafd;border-radius:10px;padding:9px 10px;word-break:keep-all}
+.hintline b{color:var(--brand2)}
+
+.grid{display:grid;gap:5px}
+.grid.g7{grid-template-columns:repeat(7,1fr)}
+.grid.g10{grid-template-columns:repeat(10,1fr)}
+.tile{
+  border:1.5px solid var(--okline);background:var(--okbg);color:var(--ok);
+  border-radius:9px;padding:0;height:38px;font-size:14.5px;font-weight:800;
+  font-variant-numeric:tabular-nums;cursor:pointer;position:relative;line-height:1;
+  display:flex;align-items:center;justify-content:center;transition:.08s
+}
+.tile.no{background:var(--nobg);border-color:var(--noline);color:var(--no);text-decoration:line-through;text-decoration-thickness:2px}
+.tile:active{transform:scale(.94)}
+@media(min-width:640px){
+  .grid.g7{grid-template-columns:repeat(11,1fr)}
+  .grid.g10{grid-template-columns:repeat(15,1fr)}
+  .tile{height:42px;font-size:15px}
+}
+.legend{display:flex;gap:12px;align-items:center;font-size:12px;color:#64748b;margin-bottom:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:4px;vertical-align:-2px;border:1.5px solid}
+.legend .i1{background:var(--okbg);border-color:var(--okline)}
+.legend .i2{background:var(--nobg);border-color:var(--noline)}
+
+.extraRow{display:flex;align-items:center;gap:10px}
+.extraRow .lab{flex:1;font-size:14px;font-weight:700}
+.extraRow .lab small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:42px;height:42px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:20px;font-weight:800;color:#334155;cursor:pointer}
+.stepper input{width:64px;height:42px;border:1.5px solid var(--line);border-radius:12px;text-align:center;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+
+.absent{font-size:13.5px;color:#334155;line-height:1.7;word-break:keep-all}
+.absent .line{margin-bottom:3px}
+.absent .chip{display:inline-block;background:var(--nobg);color:var(--no);border:1px solid var(--noline);border-radius:7px;padding:1px 7px;font-weight:800;font-size:12.5px;margin-right:4px}
+.absent .none{color:var(--ok);font-weight:800}
+pre.sum{margin:8px 0 0;white-space:pre-wrap;word-break:break-all;background:#f7fafd;border:1px dashed #cfdcee;border-radius:12px;padding:11px;font-size:13px;line-height:1.6;color:#1e293b;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+.bottomBar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+  display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;
+  box-shadow:0 -6px 18px rgba(15,23,42,.06)
+}
+.bottomBar a{border:1.5px solid var(--line);background:#fff;color:#334155;border-radius:12px;text-decoration:none;text-align:center;font-size:12.5px;font-weight:800;padding:12px 4px;line-height:1.2}
+.bottomBar .apply{font-size:15px;padding:14px 8px;border-radius:13px}
+
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:#0f172a;color:#fff;font-size:13.5px;font-weight:600;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;color:#9aa8bb;font-size:11px;padding:4px 0 14px;line-height:1.6}
+details.help{margin-top:10px;font-size:12.5px;color:#54637a}
+details.help summary{cursor:pointer;font-weight:700;color:var(--brand2);font-size:12.5px}
+details.help .body{margin-top:8px;line-height:1.7;background:#f8fafd;border-radius:10px;padding:10px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">👥</div>
+    <div>
+      <h1>출근 인원 체크</h1>
+      <p class="sub">울산항운노조 일반연락소 · 번호로만 인원 계산</p>
+    </div>
+  </div>
+  <div class="dateRow">
+    <label for="dateInput">작업일자</label>
+    <input type="date" id="dateInput">
+  </div>
+  <div class="topnav">
+    <a href="index.html" id="topBack">⚓ 노임 정산기</a>
+    <button type="button" id="topLoadPrev">↩ 전일 불러오기</button>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="k">총 출근 인원</div>
+  <div class="v"><span id="totalNum">0</span><small>명</small></div>
+  <div class="split">
+    <div><span>신호수(우)</span><b><span id="uSum">0</span><i>/21</i></b></div>
+    <div><span>반원(반)</span><b><span id="bSum">0</span><i>/89</i></b></div>
+    <div><span>추가 인원</span><b><span id="xSum">0</span><i>명</i></b></div>
+  </div>
+</div>
+
+<main>
+  <div class="card">
+    <h2>빠른 입력 <span class="hint">카페 공지 형식 그대로</span></h2>
+    <input class="txt" id="quickInput" inputmode="text" autocomplete="off"
+           placeholder="예) 우: 1~13  반: 59~5  열외 66.71.73.74">
+    <div class="row2">
+      <button class="btn ghost sm" id="btnRange">① 근무 범위로 적용</button>
+      <button class="btn ghost sm" id="btnAbsent">② 열외로 적용</button>
+    </div>
+    <div class="row3">
+      <button class="btn ghost sm" id="btnAllIn">전체 출근</button>
+      <button class="btn ghost sm" id="btnAllOut">전체 해제</button>
+      <button class="btn ghost sm" id="btnPrevDay">전일 불러오기</button>
+    </div>
+    <div class="hintline" id="quickHint">
+      <b>근무 범위</b>는 "우: 1~13 / 반: 59~5"처럼 시작~끝을 적으면 그 안의 번호만 출근으로 바꿉니다(끝 번호가 작으면 순환).<br>
+      <b>열외</b>는 "열외 66.71.73.74"처럼 빼는 번호만 적으면 그 번호만 결근으로 바꿉니다.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="legend">
+      <span><i class="i1"></i>출근</span>
+      <span><i class="i2"></i>결근·열외</span>
+      <span style="margin-left:auto;color:#94a3b8">번호를 누를 때마다 바뀝니다</span>
+    </div>
+    <h2>신호수(우) 1~21 <span class="hint" id="uHead">21명 중 21명 출근</span></h2>
+    <div class="grid g7" id="gridU"></div>
+  </div>
+
+  <div class="card">
+    <h2>반원(반) 1~89 <span class="hint" id="bHead">89명 중 89명 출근</span></h2>
+    <div class="grid g10" id="gridB"></div>
+  </div>
+
+  <div class="card">
+    <h2>추가·임시 인원</h2>
+    <div class="extraRow">
+      <div class="lab">추가 인원 <small>특수 상황에서만 ± (총 인원에 더해집니다)</small></div>
+      <div class="stepper">
+        <button type="button" id="xMinus">−</button>
+        <input id="xInput" inputmode="numeric" value="0">
+        <button type="button" id="xPlus">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>결근·열외 요약</h2>
+    <div class="absent" id="absentList"></div>
+  </div>
+
+  <div class="card">
+    <h2>카톡용 인원 요약</h2>
+    <pre class="sum" id="summaryBox"></pre>
+    <button class="btn blue" id="btnCopy" style="width:100%;margin-top:10px">📋 카톡용 인원 요약 복사</button>
+  </div>
+
+  <details class="help">
+    <summary>이 페이지 사용법</summary>
+    <div class="body">
+      1) 카페 공지 그대로 <b>우: 1~13 / 반: 59~5</b>를 넣고 <b>근무 범위로 적용</b>을 누르면 해당 번호가 출근이 되고 나머지는 열외가 됩니다.<br>
+      2) 공지에 적힌 열외 번호가 있으면 <b>반 66.71.73.74</b>처럼 적고 <b>열외로 적용</b>을 누릅니다.<br>
+      3) 빠진 부분은 번호 타일을 직접 눌러 맞춥니다.<br>
+      4) 아래 <b>이 인원(N명)을 정산기에 적용</b>을 누르면 노임 정산기의 그 날짜 <b>출근 인원</b>으로 그대로 들어갑니다.<br>
+      번호·인원만 저장하며 조합원 이름·연락처는 이 페이지에 없습니다(브라우저 저장소에만 저장).
+    </div>
+  </details>
+
+  <div class="foot">기록은 이 브라우저에만 저장됩니다 · 서버 전송 없음</div>
+</main>
+
+<div class="bottomBar">
+  <a href="index.html" id="botBack">← 정산기</a>
+  <button class="btn primary apply" id="btnApply">이 인원을 정산기에 적용</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════
+   출근 인원 체크 · 번호 체계만 사용 (우 1~21, 반 1~89)
+   저장: 같은 origin 의 localStorage 'pw_attendance_v1'
+   { "YYYY-MM-DD": {u:[열외번호], b:[열외번호], extra:0, total:110, at:"..."} }
+══════════════════════════════════════════════ */
+const NU = 21, NB = 89;                 // 신호수 21명, 반원 89명
+const LS_ATT  = 'pw_attendance_v1';
+const LS_DATE = 'pw_date_v1';           // 정산기와 같은 날짜 키 공유
+const $ = id => document.getElementById(id);
+
+function loadJSON(k, fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
+function saveJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function todayStr(){
+  const d = new Date(); const off = d.getTimezoneOffset();
+  return new Date(d.getTime() - off*60000).toISOString().slice(0,10);
+}
+function dateKo(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');
+  if(!m) return s || '';
+  const d = new Date(+m[1], +m[2]-1, +m[3]);
+  const wd = ['일','월','화','수','목','금','토'][d.getDay()];
+  return `${m[1]}-${m[2]}-${m[3]}(${wd})`;
+}
+let toastTm;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTm); toastTm = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ── 상태 ── */
+let all = loadJSON(LS_ATT, {});
+if(!all || typeof all !== 'object' || Array.isArray(all)) all = {};
+let currentDate = loadJSON(LS_DATE, todayStr());
+if(!/^\d{4}-\d{2}-\d{2}$/.test(currentDate)) currentDate = todayStr();
+/* 정산기에서 ?date= 로 넘어올 때 그 날짜로 맞춤 */
+(function(){ try{ const d = new URLSearchParams(location.search).get('date'); if(d && /^\d{4}-\d{2}-\d{2}$/.test(d)){ currentDate = d; saveJSON(LS_DATE, currentDate); } }catch(e){} })();
+
+function blankState(){ return {u:[], b:[], extra:0}; }
+function getState(date){
+  const s = all[date];
+  if(!s || typeof s !== 'object') return blankState();
+  return {
+    u: Array.isArray(s.u) ? s.u.filter(n=>n>=1 && n<=NU) : [],
+    b: Array.isArray(s.b) ? s.b.filter(n=>n>=1 && n<=NB) : [],
+    extra: Number(s.extra) || 0
+  };
+}
+let st = getState(currentDate);
+
+const presentU = () => NU - st.u.length;
+const presentB = () => NB - st.b.length;
+const totalNow = () => Math.max(0, presentU() + presentB() + st.extra);
+
+/* ── 저장 ── */
+function save(){
+  const uniq = a => Array.from(new Set(a)).filter(n=>Number.isFinite(n)).sort((x,y)=>x-y);
+  st.u = uniq(st.u);
+  st.b = uniq(st.b);
+  all[currentDate] = {
+    u: st.u, b: st.b, extra: st.extra,
+    presentU: presentU(), presentB: presentB(), total: totalNow(),
+    at: new Date().toISOString()
+  };
+  saveJSON(LS_ATT, all);
+  saveJSON(LS_DATE, currentDate);
+}
+
+/* ── 화면 ── */
+function buildGrid(boxId, count, which){
+  const box = $(boxId);
+  box.innerHTML = '';
+  for(let n=1; n<=count; n++){
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile';
+    b.dataset.n = n;
+    b.dataset.g = which;
+    b.textContent = n;
+    b.onclick = ()=>toggle(which, n);
+    box.appendChild(b);
+  }
+}
+function toggle(which, n){
+  const arr = which === 'u' ? st.u : st.b;
+  const i = arr.indexOf(n);
+  if(i >= 0) arr.splice(i,1); else arr.push(n);
+  save(); render();
+}
+
+function compress(nums, max){
+  const list = Array.from(new Set(nums)).filter(n=>n>=1 && n<=max).sort((a,b)=>a-b);
+  const out = [];
+  let i = 0;
+  while(i < list.length){
+    let j = i;
+    while(j+1 < list.length && list[j+1] === list[j]+1) j++;
+    if(j - i >= 2) out.push(list[i]+'~'+list[j]);
+    else for(let k=i; k<=j; k++) out.push(String(list[k]));
+    i = j+1;
+  }
+  return out.join(',');
+}
+
+function render(){
+  // 타일 색
+  const paint = (boxId, arr)=>{
+    const box = $(boxId);
+    box.querySelectorAll('.tile').forEach(t=>{
+      t.classList.toggle('no', arr.indexOf(+t.dataset.n) >= 0);
+    });
+  };
+  paint('gridU', st.u);
+  paint('gridB', st.b);
+
+  const pu = presentU(), pb = presentB(), tot = totalNow();
+  $('totalNum').textContent = tot;
+  $('uSum').textContent = pu;
+  $('bSum').textContent = pb;
+  $('xSum').textContent = st.extra;
+
+  $('uHead').textContent = `${NU}명 중 ${pu}명 출근`;
+  $('uHead').className = 'hint ' + (pu === NU ? 'ok' : 'no');
+  $('bHead').textContent = `${NB}명 중 ${pb}명 출근`;
+  $('bHead').className = 'hint ' + (pb === NB ? 'ok' : 'no');
+
+  $('xInput').value = st.extra;
+  $('btnApply').textContent = `이 인원(${tot}명)을 정산기에 적용`;
+
+  // 열외 요약
+  const lines = [];
+  lines.push(`<div class="line">신호수(우) <b>${pu}명 출근</b> · 열외 ${st.u.length}명 ${
+    st.u.length ? `<span class="chip">${compress(st.u, NU)}</span>` : '<span class="none">없음</span>'}</div>`);
+  lines.push(`<div class="line">반원(반) <b>${pb}명 출근</b> · 열외 ${st.b.length}명 ${
+    st.b.length ? `<span class="chip">${compress(st.b, NB)}</span>` : '<span class="none">없음</span>'}</div>`);
+  if(st.extra) lines.push(`<div class="line">추가 인원 <b>${st.extra}명</b></div>`);
+  lines.push(`<div class="line" style="margin-top:6px;font-size:14.5px">총 출근 <b>${tot}명</b> <span style="color:#94a3b8">(기본 ${NU+NB}명 + 추가 ${st.extra}명)</span></div>`);
+  $('absentList').innerHTML = lines.join('');
+
+  // 카톡용 요약
+  const txt = [
+    `[${dateKo(currentDate)} 출근 인원]`,
+    `우 ${pu}명 출근 / 열외 ${st.u.length}명${st.u.length ? ' ('+compress(st.u, NU)+')' : ''}`,
+    `반 ${pb}명 출근 / 열외 ${st.b.length}명${st.b.length ? ' ('+compress(st.b, NB)+')' : ''}`,
+    `추가 ${st.extra}명`,
+    `▶ 총 출근 ${tot}명`
+  ].join('\n');
+  $('summaryBox').textContent = txt;
+
+  // 링크에 날짜 유지
+  const q = '?date=' + encodeURIComponent(currentDate);
+  $('topBack').href = 'index.html' + q;
+  $('botBack').href = 'index.html' + q;
+}
+
+/* ── 카페 공지 형식 해석 ── */
+function scanNotice(text){
+  const out = [];
+  let g = null;
+  const re = /(우|반)\s*[:：]?\s*|(\d{1,2})\s*[~\-–]\s*(\d{1,2})|(\d{1,2})/g;
+  let m;
+  while((m = re.exec(String(text||''))) !== null){
+    if(m[1]){ g = (m[1] === '우') ? 'u' : 'b'; continue; }
+    if(m[2] != null && m[3] != null) out.push({g:g, from:+m[2], to:+m[3]});
+    else if(m[4] != null) out.push({g:g, num:+m[4]});
+    if(m.index === re.lastIndex) re.lastIndex++;
+  }
+  return out;
+}
+const sizeOf = g => (g === 'u' ? NU : NB);
+
+function applyRange(text){
+  const items = scanNotice(text);
+  if(!items.length){ toast('번호를 찾지 못했습니다'); return; }
+  const touched = {};
+  items.forEach(it=>{
+    const g = it.g || 'b';
+    const max = sizeOf(g);
+    const arr = g === 'u' ? st.u : st.b;
+    const inSet = new Set();
+    if(it.from != null){
+      let a = Math.min(it.from, max), b = Math.min(it.to, max);
+      if(it.from <= it.to){
+        for(let n = a; n <= b; n++) inSet.add(n);
+      }else{
+        for(let n = a; n <= max; n++) inSet.add(n);
+        for(let n = 1; n <= b; n++) inSet.add(n);
+      }
+    }else if(it.num != null){
+      inSet.add(Math.min(it.num, max));
+    }
+    touched[g] = true;
+    for(let n = 1; n <= max; n++){
+      const i = arr.indexOf(n);
+      if(inSet.has(n)){ if(i >= 0) arr.splice(i,1); }        // 범위 안 → 출근
+      else if(i < 0) arr.push(n);                             // 범위 밖 → 열외
+    }
+  });
+  save(); render();
+  const parts = [];
+  if(touched.u) parts.push(`우 ${presentU()}명 출근(열외 ${st.u.length})`);
+  if(touched.b) parts.push(`반 ${presentB()}명 출근(열외 ${st.b.length})`);
+  toast(parts.join(' · ') + ' 적용');
+}
+
+function applyAbsent(text){
+  const items = scanNotice(text);
+  if(!items.length){ toast('번호를 찾지 못했습니다'); return; }
+  let changed = 0;
+  items.forEach(it=>{
+    const g = it.g || 'b';
+    const max = sizeOf(g);
+    const arr = g === 'u' ? st.u : st.b;
+    const add = n => {
+      const v = Math.min(Math.max(1, n), max);
+      if(arr.indexOf(v) < 0){ arr.push(v); changed++; }
+    };
+    if(it.from != null){
+      if(it.from <= it.to){ for(let n = it.from; n <= it.to; n++) add(n); }
+      else{ for(let n = it.from; n <= max; n++) add(n); for(let n = 1; n <= it.to; n++) add(n); }
+    }else if(it.num != null) add(it.num);
+  });
+  save(); render();
+  toast(changed ? changed + '명을 열외로 두었습니다' : '이미 열외입니다');
+}
+
+/* ── 전체/전일 ── */
+function allIn(){ st.u = []; st.b = []; save(); render(); toast('전원 출근으로 두었습니다'); }
+function allOut(){
+  st.u = Array.from({length:NU}, (_,i)=>i+1);
+  st.b = Array.from({length:NB}, (_,i)=>i+1);
+  save(); render(); toast('전원 열외로 두었습니다');
+}
+function prevDayLoad(){
+  const dates = Object.keys(all).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d) && d < currentDate).sort();
+  if(!dates.length){ toast('불러올 이전 날짜 기록이 없습니다'); return; }
+  const d = dates[dates.length-1];
+  const s = getState(d);
+  st = {u:s.u.slice(), b:s.b.slice(), extra:s.extra};
+  save(); render();
+  toast(`${dateKo(d)} 기록을 불러왔습니다`);
+}
+
+/* ── 이벤트 ── */
+$('dateInput').value = currentDate;
+$('dateInput').onchange = ()=>{
+  const v = $('dateInput').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+  save();                        // 이전 날짜 저장
+  currentDate = v;
+  st = getState(currentDate);
+  saveJSON(LS_DATE, currentDate);
+  render();
+  toast(dateKo(currentDate) + ' 기록');
+};
+$('btnRange').onclick = ()=>applyRange($('quickInput').value);
+$('btnAbsent').onclick = ()=>applyAbsent($('quickInput').value);
+$('quickInput').addEventListener('keydown', e=>{
+  if(e.key === 'Enter'){ e.preventDefault(); applyRange($('quickInput').value); }
+});
+$('btnAllIn').onclick = allIn;
+$('btnAllOut').onclick = allOut;
+$('btnPrevDay').onclick = prevDayLoad;
+$('topLoadPrev').onclick = prevDayLoad;
+
+function setExtra(v){
+  st.extra = Math.max(0, Math.min(99, Math.round(Number(v) || 0)));
+  save(); render();
+}
+$('xPlus').onclick = ()=>setExtra(st.extra + 1);
+$('xMinus').onclick = ()=>setExtra(st.extra - 1);
+$('xInput').addEventListener('change', ()=>setExtra($('xInput').value));
+
+$('btnCopy').onclick = async ()=>{
+  const txt = $('summaryBox').textContent;
+  try{
+    await navigator.clipboard.writeText(txt);
+    toast('요약을 복사했습니다');
+  }catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('요약을 복사했습니다'); }
+    catch(err){ toast('복사할 수 없습니다'); }
+    document.body.removeChild(ta);
+  }
+};
+$('btnApply').onclick = ()=>{
+  save();
+  location.href = 'index.html?date=' + encodeURIComponent(currentDate) + '&workers=' + totalNow();
+};
+
+/* ── 시작 ── */
+buildGrid('gridU', NU, 'u');
+buildGrid('gridB', NB, 'b');
+render();
+</script>
+</body>
+</html>
