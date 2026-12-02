@@ -72,6 +72,7 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 
 .grid{display:grid;gap:5px}
 .grid.g7{grid-template-columns:repeat(7,1fr)}
+.grid.gs{grid-template-columns:repeat(4,1fr)}
 .grid.g10{grid-template-columns:repeat(8,1fr)}
 .tile{
   border:1.5px solid var(--okline);background:var(--okbg);color:var(--ok);
@@ -81,7 +82,7 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 }
 .tile.no{background:var(--nobg);border-color:var(--noline);color:var(--no);text-decoration:line-through;text-decoration-thickness:2px}
 .tile:active{transform:scale(.94)}
-.tile.st{font-size:12.5px;letter-spacing:-.04em}
+.tile.st{font-size:14px;letter-spacing:-.04em;height:44px}
 .tile.w-inj{background:#f6efff;border-color:#cdb0f5;color:#6b21a8}
 .tile.w-ind{background:#fff4e5;border-color:#f5c98a;color:#a1560a}
 .tile.w-sick{background:#eaf2ff;border-color:#a9c6f7;color:#1653a5}
@@ -101,6 +102,7 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .whyNow .whyDel{margin-left:auto;border:1px solid var(--line);background:#fff;color:#64748b;border-radius:8px;padding:3px 8px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 @media(min-width:640px){
   .grid.g7{grid-template-columns:repeat(11,1fr)}
+  .grid.gs{grid-template-columns:repeat(7,1fr)}
   .grid.g10{grid-template-columns:repeat(15,1fr)}
   .tile{height:42px;font-size:15px}
 }
@@ -208,7 +210,7 @@ details.help .body{margin-top:8px;line-height:1.7;background:#f8fafd;border-radi
 
   <div class="card">
     <h2>임원·반장 <span class="hint" id="sHead">7명 중 7명 출근</span></h2>
-    <div class="grid g7" id="gridS"></div>
+    <div class="grid gs" id="gridS"></div>
   </div>
 
   <div class="card">
@@ -570,12 +572,21 @@ function render(){
 
   // 열외 요약 (일반 열외 + 사유 칩을 사유 색으로)
   const chipsFor = g=>{
-    const arr = Array.from(absentSet(g)).sort((a,b)=>(typeof a === 'number' && typeof b === 'number') ? a-b : String(a).localeCompare(String(b), 'ko'));
-    if(!arr.length) return '<span class="none">없음</span>';
-    return arr.map(n=>{
+    const base = g === 'u' ? st.u : g === 'b' ? st.b : st.s;
+    const norm = Array.from(new Set(base)).filter(n=>!whyOf(g, n));
+    const why = Array.from(absentSet(g)).filter(n=>whyOf(g, n))
+      .sort((a,b)=>(typeof a === 'number' && typeof b === 'number') ? a-b : 0);
+    const out = [];
+    if(norm.length){
+      out.push(g === 's'
+        ? `<span class="chip">${STAFF.filter(k=>norm.indexOf(k) >= 0).join('·')}</span>`
+        : `<span class="chip">${compress(norm, g === 'u' ? NU : NB)}</span>`);
+    }
+    why.forEach(n=>{
       const w = whyOf(g, n);
-      return `<span class="chip ${w ? w.ch : ''}">${n}</span>`;
-    }).join('');
+      out.push(`<span class="chip ${w ? w.ch : ''}">${n}</span>`);
+    });
+    return out.length ? out.join('') : '<span class="none">없음</span>';
   };
   const lines = [];
   lines.push(`<div class="line">신호수(우) <b>${pu}명 출근</b> · 열외 ${absentSet('u').size}명 ${chipsFor('u')}</div>`);
@@ -600,8 +611,8 @@ function render(){
   // 카톡용 요약
   const txt = [
     `[${dateKo(currentDate)} 출근 인원]`,
-    `우 ${pu}명 출근 / 열외 ${absentSet('u').size}명${absentSet('u').size ? ' ('+Array.from(absentSet('u')).sort((a,b)=>a-b).join(',')+')' : ''}`,
-    `반 ${pb}명 출근 / 열외 ${absentSet('b').size}명${absentSet('b').size ? ' ('+Array.from(absentSet('b')).sort((a,b)=>a-b).join(',')+')' : ''}`,
+    `우 ${pu}명 출근 / 열외 ${absentSet('u').size}명${absentSet('u').size ? ' ('+compress(Array.from(absentSet('u')), NU)+')' : ''}`,
+    `반 ${pb}명 출근 / 열외 ${absentSet('b').size}명${absentSet('b').size ? ' ('+compress(Array.from(absentSet('b')), NB)+')' : ''}`,
     `임원·반장 ${ps}명 출근 / 열외 ${absentSet('s').size}명${absentSet('s').size ? ' ('+STAFF.filter(k=>absentSet('s').has(k)).join('·')+')' : ''}`,
     ...WHY.filter(w=>(st.r[w.k] || []).length).map(w=>`${w.label} ${st.r[w.k].length}명 (${st.r[w.k].map(formatEntry).join('·')})`),
     `추가 ${st.extra}명`,
