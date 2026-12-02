@@ -243,7 +243,7 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
 </header>
 
 <div class="notice">
-  <b>단가표</b>는 2026년 공식 단가표(2026-12-02 반영) 기준입니다 — 선내·선측·직하차·직상차·입고·상차를 시트 그대로 넣었고, 2026 시트에 요율이 없는 품목만 2023년 단가표를 남겨 두었습니다. <b>출근 인원</b>은 <b>출근 인원 체크</b> 페이지에서 번호로 체크해 바로 넘겨받을 수 있습니다. 단가표 탭에서 고친 단가는 이 브라우저에 저장되어 그대로 유지됩니다.
+  <b>단가표</b>는 2026년 공식 단가표(2026-12-02 반영) 기준입니다 — 선내·선측·직하차·직상차·입고·상차를 시트 그대로 넣었고, 2026 시트에 요율이 없는 품목만 2023년 단가표를 남겨 두었습니다. <b>임금 계산 인원</b>은 <b>출근 인원 체크</b> 페이지에서 번호로 체크해 바로 넘겨받을 수 있고, <b>해외휴가는 유급</b>이라 현장 출근에 더해져 1/N 배분 인원에 들어갑니다(산재·공상·질병·일반 열외는 제외). 단가표 탭에서 고친 단가는 이 브라우저에 저장되어 그대로 유지됩니다.
 </div>
 
 <main>
@@ -373,7 +373,7 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
           <b>물량(본선 양하·선적)</b> = 톤 × <b>선내+육상</b> 합산단가. 야간 물량은 합산단가의 +50%, 심야 +60%, 휴일 +50%를 더하고, 혹서는 (주간물량÷2)×10%를 더합니다.<br>
           <b>입고·상차·직하차·직상차</b> = 톤 × 해당 단가(하차입고 / 상차(출고) / 직하차 / 직상차).<br>
           <b>중기·일용</b> = 인원 × (일당÷8) × (주간시간 + 야간×1.5 + 심야×1.6 + 휴일×0.5).<br>
-          <b>1/N 배분</b> = 당일 본돈 합계 ÷ 출근 인원 (원 단위 절사).<br>
+          <b>1/N 배분</b> = 당일 본돈 합계 ÷ 임금 계산 인원 (원 단위 절사). 임금 계산 인원 = 현장 출근 + 해외휴가(유급)이며, 산재·공상·질병·일반 열외는 빠집니다.<br>
           <b>하역사·작업위치</b> = 선택 입력. 넣으면 당일 작업 목록·텍스트 요약·인쇄(CSV·JSON)에 그대로 저장됩니다.<br>
           <b>작업 수정</b> = 당일 작업 목록의 ✎ 버튼을 누르면 그 작업의 하역사·작업위치·품목명과 물량(톤)·단가·할증(야간·심야·휴일·혹서), 또는 인원·일당·시간(주·야·심야·휴일)을 모두 바꾸고 금액을 바로 다시 계산합니다. 저장하면 합계·1인당 배분·텍스트 요약·인쇄·저장에 그대로 반영됩니다.
         </div>
@@ -387,14 +387,14 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
       <div class="k">당일 본돈 합계</div>
       <div class="v" id="sumTotal">0원</div>
       <div class="split">
-        <div><span>출근 인원</span><b id="sumWorkers">117명</b></div>
+        <div><span>임금 계산 인원</span><b id="sumWorkers">117명</b></div>
         <div class="per"><span>1인당 배분 (절사)</span><b id="sumPer">0원</b></div>
       </div>
     </div>
 
     <div class="card">
       <div class="workers">
-        <div class="lab">출근 인원 <small>기본 117명(우21·반89·임원반장7) · 출근 체크에서 자동 반영</small></div>
+        <div class="lab">임금 계산 인원 <small>현장 출근 + 해외휴가(유급) · 출근 체크에서 자동 반영</small></div>
         <input id="workersInput" inputmode="numeric" value="117">
       </div>
       <div style="font-size:12px;color:#64748b;margin-top:8px" id="perDetail"></div>
@@ -1019,7 +1019,7 @@ function renderSum(){
   $('sumFoot').innerHTML =
     `<div class="srow"><span>작업 건수</span><b>${nf(list.length)}건</b></div>`+
     `<div class="srow sum"><span>본돈 합계</span><b>${nf(total)}원</b></div>`+
-    `<div class="srow"><span>출근 인원</span><b>${nf(w)}명</b></div>`+
+    `<div class="srow"><span>임금 계산 인원</span><b>${nf(w)}명</b></div>`+
     `<div class="srow per"><span>1인당 배분 (절사)</span><b>${nf(per)}원</b></div>`;
 
   renderPrint();
@@ -1346,7 +1346,7 @@ function renderPrint(){
     </table>
     <div class="psum">
       <span>본돈 합계 <b>${nf(total)}원</b></span>
-      <span>출근 인원 <b>${nf(w)}명</b></span>
+      <span>임금 계산 인원 <b>${nf(w)}명</b></span>
       <span>1인당 배분(절사) <b>${nf(per)}원</b></span>
     </div>
     <div class="pnote">작업위치·하역사·물량·단가 기준의 당일 정산 요약입니다. 조합원 실명·개인정보는 포함하지 않습니다.</div>`;
@@ -1370,6 +1370,15 @@ function attFor(date){
   const a = attData()[date];
   return (a && typeof a === 'object' && typeof a.total === 'number') ? a : null;
 }
+/* 해외휴가는 유급 — 현장 출근(total)과 따로 세어 임금 계산 인원에 더한다 */
+function attAway(a){
+  return (a && a.r && Array.isArray(a.r.away)) ? a.r.away.length : 0;
+}
+function attField(a){
+  if(!a) return 0;
+  return typeof a.field === 'number' ? a.field : (typeof a.total === 'number' ? a.total : 0);
+}
+function attPay(a){ return attField(a) + attAway(a); }
 function attUrl(){ return 'attendance.html?date=' + encodeURIComponent(currentDate); }
 function updateAttLink(){
   const a = $('attLink');
@@ -1385,8 +1394,10 @@ function updateAttHint(){
           .map(([k,label])=>[label, Array.isArray(a.r[k]) ? a.r[k].length : 0])
           .filter(([,n])=>n>0).map(([label,n])=>`${label} ${n}`).join('·')
       : '';
-    el.textContent = `출근 체크 ${dateKo(currentDate)} — 우 ${a.presentU==null?'-':a.presentU}명 · 반 ${a.presentB==null?'-':a.presentB}명`
-      + ` · 임원·반장 ${a.presentS==null?'-':a.presentS}명 · 총 ${a.total}명`
+    const away = attAway(a), field = attField(a), pay = attPay(a);
+    el.textContent = `출근 체크 ${dateKo(currentDate)} — 현장 ${field}명`
+      + (away > 0 ? ` + 해외휴가 ${away}명(유급)` : '')
+      + ` = 임금계산 ${pay}명`
       + (whyCnt ? ` (${whyCnt})` : '');
     el.style.color = '#0f7a4d';
   }else{
@@ -1400,10 +1411,13 @@ function loadAttendanceWorkers(silent){
     if(!silent) toast(dateKo(currentDate) + ' 출근 체크 기록이 없습니다');
     return false;
   }
-  workers = Math.max(1, Math.round(a.total));
+  const away = attAway(a);
+  workers = Math.max(1, Math.round(attPay(a)));
   saveJSON(LS_WORKERS, workers);
   renderSum();
-  if(!silent) toast(`출근 체크 인원 ${workers}명을 불러왔습니다`);
+  if(!silent) toast(away
+    ? `임금 계산 인원 ${workers}명(현장 ${attField(a)} + 해외휴가 ${away}명 유급)을 불러왔습니다`
+    : `출근 체크 인원 ${workers}명을 불러왔습니다`);
   return true;
 }
 $('openAtt').onclick = ()=>{ location.href = attUrl(); };
@@ -1431,7 +1445,12 @@ function summaryText(){
   });
   lines.push(`────────────────`);
   lines.push(`작업 ${list.length}건 · 합계 ${nf(total)}원`);
-  lines.push(`출근 ${nf(w)}명 → 1인당 ${nf(per)}원 (절사)`);
+  const attA = attFor(currentDate);
+  if(attA && attAway(attA) > 0){
+    lines.push(`임금 계산 ${nf(w)}명 (현장 ${nf(attField(attA))} + 해외휴가 ${attAway(attA)}명 유급) → 1인당 ${nf(per)}원 (절사)`);
+  }else{
+    lines.push(`임금 계산 ${nf(w)}명 → 1인당 ${nf(per)}원 (절사)`);
+  }
   return lines.join('\n');
 }
 
@@ -1802,7 +1821,7 @@ $('dateInput').onchange = ()=>{
 (function applyUrlParams(){
   let q;
   try{ q = new URLSearchParams(location.search); }catch(e){ return; }
-  let touched = false, appliedW = 0;
+  let touched = false, appliedW = 0, appliedAway = 0, appliedField = 0;
   const d = q.get('date');
   if(d && /^\d{4}-\d{2}-\d{2}$/.test(d)){
     currentDate = d;
@@ -1812,10 +1831,22 @@ $('dateInput').onchange = ()=>{
   }
   const w = parseInt(q.get('workers'), 10);
   if(w > 0){ workers = w; saveJSON(LS_WORKERS, workers); appliedW = w; touched = true; }
+  const fld = parseInt(q.get('field'), 10), aw = parseInt(q.get('away'), 10);
+  if(aw > 0) appliedAway = aw;
+  else if(w > 0){
+    const a = attFor(currentDate);
+    if(a){ appliedAway = attAway(a); appliedField = attField(a); }
+  }
+  if(fld > 0) appliedField = fld;
   if(touched){
     try{ history.replaceState(null, '', location.pathname); }catch(e){}
     setTimeout(()=>{
-      toast(appliedW ? `출근 체크 ${appliedW}명 · ${dateKo(currentDate)} 적용` : `${dateKo(currentDate)} 작업으로 이동`);
+      const f = appliedField > 0 ? appliedField : (appliedW - appliedAway);
+      toast(appliedW
+        ? (appliedAway > 0
+            ? `임금 계산 ${appliedW}명 (현장 ${f} + 해외휴가 ${appliedAway}명 유급) · ${dateKo(currentDate)} 적용`
+            : `출근 체크 ${appliedW}명 · ${dateKo(currentDate)} 적용`)
+        : `${dateKo(currentDate)} 작업으로 이동`);
     }, 350);
   }
 })();
