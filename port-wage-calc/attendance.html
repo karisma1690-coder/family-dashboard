@@ -798,7 +798,7 @@ function render(){
       const p = parseEntry(e);
       if(!p) return '';
       const per = periodText(e);
-      return per ? `${labelOf(p.g, p.n)}(${per})` : labelOf(p.g, p.n);
+      return per ? `${labelOf(p.g, p.n)} ${per}` : labelOf(p.g, p.n);
     }).filter(Boolean).join('·');
     return `${w.label} ${st.r[w.k].length}명 (${items})${w.k === 'away' ? ' — 유급' : ''}`;
   });
