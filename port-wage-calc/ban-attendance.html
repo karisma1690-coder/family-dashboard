@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2545">
+<meta name="robots" content="noindex,nofollow">
+<title>반별 출근 입력 · 울산항운노조 일반연락소</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+<style>
+:root{
+  --bg:#eef2f7; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#dbe3ee;
+  --brand:#0b2545; --brand2:#1653a5; --ok:#0f7a4d; --okbg:#e7f7ee; --okline:#a9e0bf;
+  --r:16px; --sh:0 1px 2px rgba(15,23,42,.06),0 6px 20px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.45;
+  padding-bottom:calc(100px + env(safe-area-inset-bottom));
+}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em}
+button{font-family:inherit}
+input,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+
+/* ── 상단 ── */
+.topbar{background:linear-gradient(160deg,#0b2545,#123a6b 60%,#1653a5);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+.brand{display:flex;gap:10px;align-items:center}
+.brand .logo{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:20px}
+.brand h1{font-size:18px}
+.brand .sub{font-size:12px;color:#bcd3f0;margin:2px 0 0}
+.dateRow{margin-top:12px;display:flex;gap:8px;align-items:center}
+.dateRow label{font-size:12px;color:#bcd3f0;white-space:nowrap}
+.dateRow input{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:9px 12px;font-weight:600}
+.dateRow input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.85}
+.dateRow .todayBtn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#fff;border-radius:10px;padding:9px 10px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.banRow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.banRow button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#fff;border-radius:10px;padding:11px 0;font-size:14px;font-weight:800;cursor:pointer}
+.banRow button.on{background:#fff;color:#0b2545;border-color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+
+/* ── 요약 ── */
+.hero{margin:12px 12px 0;background:linear-gradient(160deg,#0f7a4d,#0b6a43);color:#fff;border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
+.hero .who{font-size:12.5px;font-weight:800;color:#c7f0da;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.hero .who b{color:#fff;font-size:14px}
+.hero .cols{display:grid;grid-template-columns:1fr 1.08fr;gap:9px;align-items:end;margin-top:3px}
+.hero .k{font-size:12.5px;color:#c7f0da;font-weight:700;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.hero .cols .k em{font-style:normal;font-size:10.5px;font-weight:800;color:#0b3b2a;background:#bff0d4;border-radius:20px;padding:1px 7px;white-space:nowrap}
+.hero .v{display:flex;align-items:baseline;gap:4px;margin-top:1px}
+.hero .v span{font-size:40px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05}
+.hero .v small{font-size:15px;font-weight:700;color:#d9f5e6}
+.hero .pay{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.26);border-radius:12px;padding:7px 10px 5px}
+.hero .pay .k{color:#eafcf1}
+.hero .pay .v span{font-size:35px}
+.hero .payline{margin-top:9px;font-size:12.5px;font-weight:700;color:#d9f5e6;background:rgba(0,0,0,.14);border-radius:9px;padding:7px 10px;line-height:1.45;word-break:keep-all}
+.hero .payline b{color:#fff;font-size:13.5px;font-variant-numeric:tabular-nums}
+.hero .split{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:11px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22)}
+.hero .split div span{display:block;font-size:10.5px;color:#c7f0da;font-weight:700;white-space:nowrap}
+.hero .split div b{font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hero .split div b i{font-style:normal;font-size:12px;font-weight:700;opacity:.75}
+
+main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;color:#475569;font-weight:800;letter-spacing:.01em;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h2 .hint{font-size:12px;font-weight:700;color:#94a3b8;white-space:nowrap}
+
+/* ── 반 선택 ── */
+.pickGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.pickGrid button{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:16px 8px;font-size:16px;font-weight:800;color:#1e293b;cursor:pointer;text-align:center}
+.pickGrid button small{display:block;font-size:11.5px;font-weight:700;color:#94a3b8;margin-top:3px}
+.pickGrid button:active{transform:scale(.98)}
+
+/* ── 명단 ── */
+.legend{display:flex;gap:10px;align-items:center;font-size:11.5px;color:#64748b;margin-bottom:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:3px;vertical-align:-2px;border:1.5px solid}
+.legend .c-in{background:#e7f7ee;border-color:#a9e0bf}
+.legend .c-away{background:#e2f7f3;border-color:#8fd8c8}
+.legend .c-inj{background:#f3e8ff;border-color:#cdb0f5}
+.legend .c-ind{background:#fff2e0;border-color:#f5c98a}
+.legend .c-sick{background:#e6f0ff;border-color:#a9c6f7}
+.legend .c-out{background:#fdecec;border-color:#f1b9b9}
+.grp{font-size:13px;color:#334155;font-weight:800;margin:14px 0 7px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.grp:first-of-type{margin-top:0}
+.grp span{font-size:11.5px;color:#94a3b8;font-weight:700}
+.grid{display:grid;gap:5px}
+.grid.gu{grid-template-columns:repeat(5,1fr)}
+.grid.gb{grid-template-columns:repeat(7,1fr)}
+.grid.gs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+.tile{position:relative;height:44px;border-radius:10px;border:1.5px solid var(--b,#a9e0bf);background:var(--bg2,#e7f7ee);color:var(--c,#0f7a4d);font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .08s;padding:0}
+.tile:active{transform:scale(.93)}
+.tile.staff{font-size:13px;letter-spacing:-.04em}
+.tile[data-badge]::after{content:attr(data-badge);position:absolute;top:1px;right:4px;font-size:9px;font-weight:900;opacity:.95;letter-spacing:0}
+.tile.st-out{text-decoration:line-through;text-decoration-thickness:2px}
+.st-in{--c:#0f7a4d;--b:#a9e0bf;--bg2:#e7f7ee}
+.st-away{--c:#0b6b58;--b:#8fd8c8;--bg2:#e2f7f3}
+.st-inj{--c:#6b21a8;--b:#cdb0f5;--bg2:#f3e8ff}
+.st-ind{--c:#a1560a;--b:#f5c98a;--bg2:#fff2e0}
+.st-sick{--c:#1653a5;--b:#a9c6f7;--bg2:#e6f0ff}
+.st-out{--c:#c02b2b;--b:#f1b9b9;--bg2:#fdecec}
+@media(min-width:640px){
+  .grid.gb{grid-template-columns:repeat(10,1fr)}
+  .tile{height:46px}
+}
+
+/* ── 어제 안내 ── */
+.banner{display:flex;gap:8px;align-items:center;background:#f2f8ff;border:1px solid #cddff7;border-radius:11px;padding:9px 11px;margin-bottom:10px;font-size:12.5px;color:#1e3a5f;font-weight:700;flex-wrap:wrap}
+.banner b{color:#1653a5}
+.banner button{margin-left:auto;border:1.5px solid #a9c6f7;background:#fff;color:#1653a5;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+
+/* ── 요약 칩 ── */
+.srow{display:flex;gap:7px;align-items:flex-start;font-size:13.5px;padding:5px 0;border-bottom:1px dashed #edf2f8}
+.srow:last-child{border-bottom:0}
+.srow .tag{flex:0 0 auto;border-radius:7px;padding:1px 7px;font-size:12px;font-weight:800;border:1.5px solid var(--b);background:var(--bg2);color:var(--c)}
+.srow b{flex:0 0 auto;font-variant-numeric:tabular-nums;color:#334155;min-width:38px}
+.srow .nums{flex:1;color:#334155;word-break:break-all;line-height:1.6}
+.srow .none{color:#9aa8bb;font-weight:700}
+.totalRow{margin-top:10px;background:#f7fafd;border-radius:11px;padding:10px 11px;font-size:13px;line-height:1.65;color:#334155;word-break:keep-all}
+.totalRow b{color:#0b2545;font-variant-numeric:tabular-nums}
+.totalRow .big{font-size:15px}
+
+/* ── 보고 ── */
+pre.report{margin:0 0 10px;white-space:pre-wrap;word-break:break-all;background:#f7fafd;border:1px dashed #cfdcee;border-radius:12px;padding:12px;font-size:13px;line-height:1.65;color:#1e293b;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.btn{border:0;border-radius:12px;font-weight:800;cursor:pointer;padding:13px 10px;font-size:14px}
+.btn.primary{background:linear-gradient(180deg,#0f7a4d,#0b6a43);color:#fff;box-shadow:0 4px 14px rgba(15,122,77,.26)}
+.btn.blue{background:linear-gradient(180deg,#1653a5,#10448a);color:#fff;box-shadow:0 4px 14px rgba(22,83,165,.26)}
+.btn.ghost{background:#fff;border:1.5px solid var(--line);color:#334155}
+.btn.ghost:active,.btn.primary:active,.btn.blue:active{transform:translateY(1px)}
+.btn.sm{padding:11px 8px;font-size:13px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.hintline{font-size:12px;color:#64748b;margin-top:10px;line-height:1.55;background:#f7fafd;border-radius:10px;padding:9px 10px;word-break:keep-all}
+.hintline b{color:var(--brand2)}
+
+/* ── 하단 고정 바 ── */
+.bottomBar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+  display:grid;grid-template-columns:104px 1fr;gap:8px;align-items:center;
+  box-shadow:0 -6px 18px rgba(15,23,42,.06)
+}
+.bottomBar .reset{border:1.5px solid var(--line);background:#fff;color:#334155;border-radius:12px;font-size:12.5px;font-weight:800;padding:14px 4px;line-height:1.2;cursor:pointer}
+.bottomBar .copy{font-size:15px;padding:14px 8px;border-radius:13px}
+
+/* ── 상태 선택 시트 ── */
+.sheetWrap{position:fixed;inset:0;z-index:60}
+.sheetWrap[hidden]{display:none}
+.sheetBg{position:absolute;inset:0;background:rgba(15,23,42,.42)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(15,23,42,.18);animation:up .18s ease-out;max-width:640px;margin:0 auto}
+@keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+.sheet .top{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.sheet .top b{font-size:17px}
+.sheet .top .cur{font-size:12px;font-weight:800;color:#64748b}
+.sheet .top .x{margin-left:auto;border:1.5px solid var(--line);background:#fff;color:#475569;border-radius:10px;padding:7px 13px;font-size:13px;font-weight:800;cursor:pointer}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt button{border:1.5px solid var(--b);background:var(--bg2);color:var(--c);border-radius:13px;padding:12px 10px;text-align:left;cursor:pointer;font-weight:800}
+.opt button small{display:block;font-size:10.5px;font-weight:700;opacity:.8;margin-top:2px;line-height:1.35}
+.opt button.on{box-shadow:0 0 0 2.5px #0b2545 inset;border-color:#0b2545}
+
+/* ── 직접 복사 모달 ── */
+.modalWrap{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.5)}
+.modalWrap[hidden]{display:none}
+.modal{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:520px;box-shadow:0 16px 40px rgba(15,23,42,.25)}
+.modal h3{font-size:15px;margin-bottom:6px}
+.modal p{font-size:12.5px;color:#64748b;margin:0 0 10px;line-height:1.5}
+.modal textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:11px;padding:11px;font-size:13px;line-height:1.6;resize:none;background:#f9fbfe}
+.modal .mbtn{margin-top:10px;width:100%}
+
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:#0f172a;color:#fff;font-size:13.5px;font-weight:600;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.foot{text-align:center;color:#9aa8bb;font-size:11px;padding:4px 0 14px;line-height:1.7}
+.foot a{color:#7b8ca1;font-weight:700}
+details.help{margin-top:10px;font-size:12.5px;color:#54637a}
+details.help summary{cursor:pointer;font-weight:700;color:var(--brand2);font-size:12.5px}
+details.help .body{margin-top:8px;line-height:1.75;background:#f8fafd;border-radius:10px;padding:10px}
+details.help .body b{color:#0b2545}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">📋</div>
+    <div>
+      <h1>반별 출근 입력</h1>
+      <p class="sub">울산항운노조 일반연락소 · 번호로만 쓰는 반장님 화면</p>
+    </div>
+  </div>
+  <div class="dateRow">
+    <label for="dateInput">작업일자</label>
+    <input type="date" id="dateInput">
+    <button type="button" class="todayBtn" id="btnToday">오늘</button>
+  </div>
+  <div class="banRow" id="banRow"></div>
+</header>
+
+<div class="hero" id="hero" hidden>
+  <div class="who">
+    <span id="heroBan">1반</span>
+    <span id="heroDate">2026-12-04</span>
+  </div>
+  <div class="cols">
+    <div>
+      <div class="k">현장 출근</div>
+      <div class="v"><span id="fieldNum">0</span><small>명</small></div>
+    </div>
+    <div class="pay">
+      <div class="k">임금 계산 <em id="awayNote">해외휴가 +0</em></div>
+      <div class="v"><span id="payNum">0</span><small>명</small></div>
+    </div>
+  </div>
+  <div class="payline" id="payLine">현장 출근 0명 = 임금 계산 0명</div>
+  <div class="split">
+    <div><span>신호수(우)</span><b><span id="uSum">0</span><i id="uAll">/5</i></b></div>
+    <div><span>반원(반)</span><b><span id="bSum">0</span><i id="bAll">/17</i></b></div>
+    <div><span>임원</span><b><span id="sSum">0</span><i id="sAll">/1</i></b></div>
+  </div>
+</div>
+
+<main>
+  <div class="card" id="pickCard">
+    <h2>반을 골라 주세요 <span class="hint">링크에 반이 들어 있으면 자동으로 열립니다</span></h2>
+    <div class="pickGrid" id="pickGrid"></div>
+  </div>
+
+  <div class="card" id="rosterCard" hidden>
+    <h2>명단 <span class="hint" id="rosterHint">번호를 누르면 상태를 고릅니다</span></h2>
+    <div class="legend">
+      <span><i class="c-in"></i>출근</span>
+      <span><i class="c-away"></i>해외휴가</span>
+      <span><i class="c-inj"></i>산재</span>
+      <span><i class="c-ind"></i>공상</span>
+      <span><i class="c-sick"></i>질병</span>
+      <span><i class="c-out"></i>일반 열외</span>
+    </div>
+    <div class="banner" id="prevBanner" hidden>
+      <span>어제(<b id="prevDate"></b>) 입력이 있습니다.</span>
+      <button type="button" id="prevApply">어제와 동일</button>
+    </div>
+    <div id="rosterBox"></div>
+  </div>
+
+  <div class="card" id="sumCard" hidden>
+    <h2>상태별 정리 <span class="hint" id="sumHint"></span></h2>
+    <div id="sumBox"></div>
+    <div class="totalRow" id="totalBox"></div>
+  </div>
+
+  <div class="card" id="reportCard" hidden>
+    <h2>카톡 보고용 <span class="hint">총무에게 그대로 붙여넣기</span></h2>
+    <pre class="report" id="reportBox"></pre>
+    <div class="row2">
+      <button class="btn blue sm" id="btnShare" type="button">📤 카톡 등으로 보내기</button>
+      <button class="btn ghost sm" id="btnPrev2" type="button">↩ 어제와 동일</button>
+    </div>
+    <div class="hintline">
+      <b>복사</b>를 누른 뒤 카톡 대화창에 붙여넣고 총무에게 보내면 됩니다. 붙여넣기가 안 되면 이 글을 길게 눌러 복사하세요.
+    </div>
+  </div>
+
+  <details class="help" id="helpCard" hidden>
+    <summary>이 화면 사용법</summary>
+    <div class="body">
+      1) 위에서 <b>반</b>을 고르면 그 반 명단만 나옵니다. 반장님 링크(<b>?ban=1</b> ~ <b>?ban=5</b>)로 열면 바로 그 반이 열립니다.<br>
+      2) <b>번호를 누르면</b> 상태를 고를 수 있습니다. 처음에는 <b>전부 출근</b>입니다.<br>
+      3) <b>해외휴가</b>는 유급이라 <b>현장 출근에서는 빠지지만 임금 계산 인원에는 들어갑니다</b>. 산재·공상·질병·일반 열외는 현장 출근과 임금 계산 <b>둘 다에서 빠집니다</b>.<br>
+      4) <b>📋 카톡 보고용 복사</b>를 누르면 <b>[2026-12-04 1반 출근] 현장 22명 / 임금 23명 / 해외휴가: 반3</b> 같은 한 줄이 복사됩니다. 카톡에 붙여넣어 총무에게 보내면 됩니다.<br>
+      5) 입력은 <b>이 폰에만</b> 저장됩니다(서버로 보내지 않음). 이름·연락처는 없고 <b>번호와 직책만</b> 씁니다.<br>
+      6) 다음 날 다시 열면 <b>어제와 동일</b>을 눌러 그대로 불러올 수 있습니다.
+    </div>
+  </details>
+
+  <div class="foot">
+    기록은 이 브라우저에만 저장됩니다 · 서버 전송 없음<br>
+    전체 인원 확인은 <a href="attendance.html" id="linkAll">총무용 출근 체크</a>
+  </div>
+</main>
+
+<div class="bottomBar" id="bottomBar" hidden>
+  <button class="reset" id="btnAllIn" type="button">전체 출근</button>
+  <button class="btn primary copy" id="btnCopy" type="button">📋 카톡 보고용 복사</button>
+</div>
+
+<div class="sheetWrap" id="sheetWrap" hidden>
+  <div class="sheetBg" id="sheetBg"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="top">
+      <b id="sheetTitle">반 1</b>
+      <span class="cur" id="sheetCur"></span>
+      <button class="x" id="sheetClose" type="button">닫기</button>
+    </div>
+    <div class="opt" id="sheetOpt"></div>
+  </div>
+</div>
+
+<div class="modalWrap" id="manualWrap" hidden>
+  <div class="modal">
+    <h3>복사가 막힌 브라우저입니다</h3>
+    <p>아래 글을 길게 눌러 <b>전체 선택 → 복사</b>한 뒤 카톡에 붙여넣어 주세요.</p>
+    <textarea id="manualText" readonly></textarea>
+    <button class="btn ghost mbtn" id="manualClose" type="button">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   반별 출근 입력 (반장님용)
+   - 번호·직책만 사용 (실명·연락처 없음)
+   - 1반: 연락원, 우1~5,  반1~17
+     2반: 연락원, 우6~9,  반18~34
+     3반: 연락원, 총무,   우10~13, 반35~52
+     4반: 연락원, 소장,   우14~17, 반53~71
+     5반: 연락원, 우18~21, 반72~89
+   - 상태: 출근(기본) · 해외휴가(유급) · 산재 · 공상 · 질병 · 일반 열외
+   - 현장 출근 = 출근 / 임금 계산 = 출근 + 해외휴가
+   저장: localStorage 'pw_ban_att_v1'
+     { "YYYY-MM-DD": { "1": { "u3":"away", "b12":"inj" } } }   (출근은 저장하지 않음)
+══════════════════════════════════════════════════════════════ */
+(function(){
+'use strict';
+
+const BD = {
+  1:{ staff:['연락원'],        u:[1,5],   b:[1,17] },
+  2:{ staff:['연락원'],        u:[6,9],   b:[18,34] },
+  3:{ staff:['연락원','총무'], u:[10,13], b:[35,52] },
+  4:{ staff:['연락원','소장'], u:[14,17], b:[53,71] },
+  5:{ staff:['연락원'],        u:[18,21], b:[72,89] }
+};
+const BANS = [1,2,3,4,5];
+
+const ST = [
+  {k:'in',   label:'출근',      short:'',   cls:'st-in',   desc:'정상 출근'},
+  {k:'away', label:'해외휴가',  short:'해', cls:'st-away', desc:'유급 · 임금 계산 포함'},
+  {k:'inj',  label:'산재',      short:'산', cls:'st-inj',  desc:'현장·임금 모두 제외'},
+  {k:'ind',  label:'공상',      short:'공', cls:'st-ind',  desc:'현장·임금 모두 제외'},
+  {k:'sick', label:'질병',      short:'질', cls:'st-sick', desc:'현장·임금 모두 제외'},
+  {k:'out',  label:'일반 열외', short:'열', cls:'st-out',  desc:'현장·임금 모두 제외'}
+];
+const ST_BY = {};
+ST.forEach(s=>{ ST_BY[s.k] = s; });
+const REPORT_ORDER = ['away','inj','ind','sick','out'];
+
+const LS_DB   = 'pw_ban_att_v1';
+const LS_LAST = 'pw_ban_last_v1';
+
+const $ = id => document.getElementById(id);
+
+/* ── 저장 ── */
+function loadJSON(k, fb){
+  try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }
+  catch(e){ return fb; }
+}
+function saveJSON(k, v){
+  try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){}
+}
+let db = loadJSON(LS_DB, {});
+if(!db || typeof db !== 'object' || Array.isArray(db)) db = {};
+
+/* ── 날짜 ── */
+function todayStr(){
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+function dateKo(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  if(!m) return s || '';
+  const d = new Date(+m[1], +m[2]-1, +m[3]);
+  return `${m[1]}-${m[2]}-${m[3]}(${['일','월','화','수','목','금','토'][d.getDay()]})`;
+}
+let currentDate = todayStr();
+(function(){
+  const q = new URLSearchParams(location.search).get('date');
+  if(q && /^\d{4}-\d{2}-\d{2}$/.test(q)) currentDate = q;
+})();
+
+/* ── 토스트 ── */
+let toastTm;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTm);
+  toastTm = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+/* ── 반 명단 ── */
+const rosterCache = {};
+function rosterOf(ban){
+  if(rosterCache[ban]) return rosterCache[ban];
+  const d = BD[ban];
+  const staff = d.staff.map(l => ({k:'s:'+l, g:'s', label:l}));
+  const u = [];
+  for(let n=d.u[0]; n<=d.u[1]; n++) u.push({k:'u'+n, g:'u', n:n, label:'우 '+n});
+  const b = [];
+  for(let n=d.b[0]; n<=d.b[1]; n++) b.push({k:'b'+n, g:'b', n:n, label:'반 '+n});
+  const r = {staff:staff, u:u, b:b, all:staff.concat(u, b), ranges:d};
+  rosterCache[ban] = r;
+  return r;
+}
+function personOf(key){
+  if(!ban) return null;
+  return rosterOf(ban).all.find(p => p.k === key) || null;
+}
+
+/* ── 상태 읽기/쓰기 ── */
+function dayMap(date, banNo){
+  const d = db[date];
+  if(!d || typeof d !== 'object') return null;
+  const m = d[banNo];
+  return (m && typeof m === 'object' && !Array.isArray(m)) ? m : null;
+}
+function getMap(){
+  return dayMap(currentDate, ban) || {};
+}
+function statusOf(key){
+  const m = dayMap(currentDate, ban);
+  const v = m ? m[key] : null;
+  return ST_BY[v] ? v : 'in';
+}
+function setStatus(key, st){
+  if(!db[currentDate] || typeof db[currentDate] !== 'object') db[currentDate] = {};
+  if(!db[currentDate][ban] || typeof db[currentDate][ban] !== 'object') db[currentDate][ban] = {};
+  const m = db[currentDate][ban];
+  if(st === 'in') delete m[key];
+  else m[key] = st;
+  if(!Object.keys(m).length) delete db[currentDate][ban];
+  if(!Object.keys(db[currentDate]).length) delete db[currentDate];
+  saveJSON(LS_DB, db);
+  saveJSON(LS_LAST, ban);
+}
+
+/* ── 집계 ── */
+function stats(){
+  const r = rosterOf(ban);
+  const m = getMap();
+  const by = {in:[], away:[], inj:[], ind:[], sick:[], out:[]};
+  r.all.forEach(p=>{
+    const s = ST_BY[m[p.k]] ? m[p.k] : 'in';
+    by[s].push(p);
+  });
+  const field = by.in.length;
+  const away  = by.away.length;
+  const other = by.inj.length + by.ind.length + by.sick.length + by.out.length;
+  const per = {s:0, u:0, b:0};
+  by.in.forEach(p=>{ per[p.g]++; });
+  return {by:by, field:field, away:away, pay:field + away, other:other, per:per, total:r.all.length};
+}
+
+/* ── 복사 문구 ── */
+function numbersText(prefix, nums){
+  const list = Array.from(new Set(nums)).sort((a,b)=>a-b);
+  const out = [];
+  let i = 0;
+  while(i < list.length){
+    let j = i;
+    while(j+1 < list.length && list[j+1] === list[j]+1) j++;
+    if(j - i >= 2) out.push(prefix + list[i] + '~' + list[j]);
+    else for(let k=i; k<=j; k++) out.push(prefix + list[k]);
+    i = j+1;
+  }
+  return out;
+}
+function itemsText(items){
+  const staff = items.filter(p=>p.g==='s').map(p=>p.label);
+  const u = numbersText('우', items.filter(p=>p.g==='u').map(p=>p.n));
+  const b = numbersText('반', items.filter(p=>p.g==='b').map(p=>p.n));
+  return staff.concat(u, b);
+}
+function reportText(){
+  if(!ban) return '';
+  const s = stats();
+  const parts = [`현장 ${s.field}명 / 임금 ${s.pay}명`];
+  REPORT_ORDER.forEach(k=>{
+    const items = s.by[k];
+    if(items.length) parts.push(`${ST_BY[k].label}: ${itemsText(items).join(',')}`);
+  });
+  return `[${currentDate} ${ban}반 출근] ` + parts.join(' / ');
+}
+
+/* ── 화면 ── */
+let ban = 0;
+let builtBan = 0;
+
+function paint(){
+  if(!ban) return;
+  const s = stats();
+  // 타일
+  const box = $('rosterBox');
+  box.querySelectorAll('.tile').forEach(t=>{
+    const st = statusOf(t.dataset.k);
+    t.className = 'tile ' + ST_BY[st].cls + (t.dataset.g === 's' ? ' staff' : '');
+    if(ST_BY[st].short) t.dataset.badge = ST_BY[st].short;
+    else delete t.dataset.badge;
+    t.setAttribute('aria-label', (personOf(t.dataset.k) || {}).label + ' ' + ST_BY[st].label);
+  });
+  // 그룹별 출근 수
+  const r = rosterOf(ban);
+  const gcnt = g => s.by.in.filter(p=>p.g===g).length;
+  [['gs','s'],['gu','u'],['gb','b']].forEach(([id,g])=>{
+    const el = document.querySelector('[data-cnt="'+g+'"]');
+    if(el) el.textContent = gcnt(g) + '/' + (r[g] || []).length + ' 출근';
+  });
+  // 히어로
+  $('heroBan').textContent = ban + '반 · ' + s.total + '명';
+  $('heroDate').textContent = dateKo(currentDate);
+  $('fieldNum').textContent = s.field;
+  $('payNum').textContent = s.pay;
+  $('awayNote').textContent = s.away ? '해외휴가 +' + s.away : '해외휴가 0';
+  $('payLine').innerHTML = s.away
+    ? `현장 출근 <b>${s.field}명</b> + 해외휴가 <b>${s.away}명</b>(유급) = 임금 계산 <b>${s.pay}명</b>`
+    : `현장 출근 <b>${s.field}명</b> = 임금 계산 <b>${s.pay}명</b> · 해외휴가 없음`;
+  $('uSum').textContent = gcnt('u');
+  $('bSum').textContent = gcnt('b');
+  $('sSum').textContent = gcnt('s');
+  $('uAll').textContent = '/' + r.u.length;
+  $('bAll').textContent = '/' + r.b.length;
+  $('sAll').textContent = '/' + r.staff.length;
+
+  // 상태별 정리
+  $('sumBox').innerHTML = ST.map(st=>{
+    const items = s.by[st.k];
+    const txt = items.length ? itemsText(items).join(' · ') : '<span class="none">없음</span>';
+    return `<div class="srow"><span class="tag ${st.cls}">${st.label}</span><b>${items.length}명</b><span class="nums">${txt}</span></div>`;
+  }).join('');
+  $('sumHint').textContent = s.other ? `열외 ${s.other}명 포함` : '전원 출근';
+  const otherTxt = [
+    s.by.inj.length ? '산재 ' + s.by.inj.length : '',
+    s.by.ind.length ? '공상 ' + s.by.ind.length : '',
+    s.by.sick.length ? '질병 ' + s.by.sick.length : '',
+    s.by.out.length ? '일반 열외 ' + s.by.out.length : ''
+  ].filter(Boolean).join(' · ');
+  $('totalBox').innerHTML =
+    `<div class="big">${ban}반 <b>${s.total}명</b> = 출근 <b>${s.field}</b> + 해외휴가 <b>${s.away}</b> + 기타 <b>${s.other}</b></div>` +
+    `<div>현장 출근 <b>${s.field}명</b> · 임금 계산 <b>${s.pay}명</b>${otherTxt ? ' (' + otherTxt + ' 제외)' : ''}</div>`;
+
+  // 카톡 문구
+  $('reportBox').textContent = reportText();
+
+  // 링크에 날짜 넘기기
+  $('linkAll').href = 'attendance.html?date=' + encodeURIComponent(currentDate);
+
+  // 어제 안내
+  const prev = prevRecord();
+  if(prev && !dayMap(currentDate, ban)){
+    $('prevDate').textContent = dateKo(prev.date);
+    $('prevBanner').hidden = false;
+  }else{
+    $('prevBanner').hidden = true;
+  }
+}
+
+function buildRoster(){
+  const r = rosterOf(ban);
+  const box = $('rosterBox');
+  box.innerHTML = '';
+
+  const section = (title, hint, g, items, gridCls, staffCls)=>{
+    if(!items.length) return;
+    const h = document.createElement('div');
+    h.className = 'grp';
+    h.innerHTML = `<span style="font-size:13px;color:#334155;font-weight:800">${title}</span><span data-cnt="${g}">${items.length}/${items.length} 출근</span>`;
+    box.appendChild(h);
+    const grid = document.createElement('div');
+    grid.className = 'grid ' + gridCls;
+    items.forEach(p=>{
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tile' + (staffCls ? ' ' + staffCls : '');
+      b.dataset.k = p.k;
+      b.dataset.g = p.g;
+      b.textContent = p.g === 's' ? p.label : String(p.n);
+      b.addEventListener('click', ()=>openSheet(p.k));
+      grid.appendChild(b);
+    });
+    box.appendChild(grid);
+  };
+
+  section('임원', '', 's', r.staff, 'gs', 'staff');
+  section('신호수(우) ' + r.ranges.u[0] + '~' + r.ranges.u[1], '', 'u', r.u, 'gu', '');
+  section('반원(반) ' + r.ranges.b[0] + '~' + r.ranges.b[1], '', 'b', r.b, 'gb', '');
+
+  builtBan = ban;
+  $('rosterHint').textContent = `${ban}반 ${r.all.length}명 · 번호를 누르면 상태를 고릅니다`;
+}
+
+/* ── 상태 선택 시트 ── */
+let sheetKey = null;
+function openSheet(key){
+  const p = personOf(key);
+  if(!p) return;
+  sheetKey = key;
+  const cur = statusOf(key);
+  $('sheetTitle').textContent = p.g === 's' ? p.label : (p.g === 'u' ? '우 ' : '반 ') + p.n;
+  $('sheetCur').textContent = '지금: ' + ST_BY[cur].label;
+  $('sheetOpt').innerHTML = ST.map(st=>
+    `<button type="button" class="${st.cls}${st.k === cur ? ' on' : ''}" data-k="${st.k}">
+       ${st.label}
+       <small>${st.desc}</small>
+     </button>`
+  ).join('');
+  $('sheetWrap').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet(){
+  $('sheetWrap').hidden = true;
+  sheetKey = null;
+  document.body.style.overflow = '';
+}
+$('sheetOpt').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-k]');
+  if(!b || !sheetKey) return;
+  const key = sheetKey, st = b.dataset.k;
+  const p = personOf(key);
+  setStatus(key, st);
+  closeSheet();
+  paint();
+  toast(`${p ? p.label : ''} → ${ST_BY[st].label}` + (st === 'away' ? ' (유급, 임금 포함)' : ''));
+});
+$('sheetBg').addEventListener('click', closeSheet);
+$('sheetClose').addEventListener('click', closeSheet);
+
+/* ── 전날 기록 ── */
+function prevRecord(){
+  const dates = Object.keys(db)
+    .filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d) && d < currentDate)
+    .filter(d=>dayMap(d, ban))
+    .sort();
+  if(!dates.length) return null;
+  const d = dates[dates.length-1];
+  return {date:d, map:dayMap(d, ban)};
+}
+function applyPrev(){
+  const prev = prevRecord();
+  if(!prev){ toast('불러올 이전 기록이 없습니다 — 전원 출근으로 시작합니다'); return; }
+  if(!confirm(dateKo(prev.date) + ' 기록으로 채울까요?\n지금 ' + dateKo(currentDate) + ' 입력은 이 기록으로 바뀝니다.')) return;
+  if(!db[currentDate] || typeof db[currentDate] !== 'object') db[currentDate] = {};
+  db[currentDate][ban] = JSON.parse(JSON.stringify(prev.map));
+  saveJSON(LS_DB, db);
+  paint();
+  toast(dateKo(prev.date) + ' 기록을 그대로 불러왔습니다');
+}
+$('prevApply').addEventListener('click', applyPrev);
+$('btnPrev2').addEventListener('click', applyPrev);
+
+/* ── 전체 출근 ── */
+$('btnAllIn').addEventListener('click', ()=>{
+  const s = stats();
+  if(s.other || s.away){
+    if(!confirm('모두 출근으로 되돌릴까요? (해외휴가·산재·공상·질병·열외 입력이 지워집니다)')) return;
+  }
+  if(db[currentDate]) delete db[currentDate][ban];
+  if(db[currentDate] && !Object.keys(db[currentDate]).length) delete db[currentDate];
+  saveJSON(LS_DB, db);
+  paint();
+  toast(ban + '반 전원 출근으로 두었습니다');
+});
+
+/* ── 복사 ── */
+function legacyCopy(txt){
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+async function doCopy(){
+  const txt = reportText();
+  let ok = false;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(txt);
+      ok = true;
+    }
+  }catch(e){ ok = false; }
+  if(!ok) ok = legacyCopy(txt);
+  if(ok){ toast('복사했습니다 — 카톡에 붙여넣으세요'); }
+  else{
+    $('manualText').value = txt;
+    $('manualWrap').hidden = false;
+    const ta = $('manualText');
+    setTimeout(()=>{ ta.focus(); ta.select(); }, 60);
+  }
+}
+$('btnCopy').addEventListener('click', doCopy);
+$('manualClose').addEventListener('click', ()=>{ $('manualWrap').hidden = true; });
+$('manualWrap').addEventListener('click', e=>{ if(e.target === $('manualWrap')) $('manualWrap').hidden = true; });
+
+$('btnShare').addEventListener('click', async ()=>{
+  const txt = reportText();
+  if(navigator.share){
+    try{ await navigator.share({text: txt}); return; }
+    catch(e){ if(e && e.name === 'AbortError') return; }
+  }
+  doCopy();
+});
+
+/* ── 날짜 ── */
+$('dateInput').value = currentDate;
+$('dateInput').addEventListener('change', ()=>{
+  const v = $('dateInput').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+  currentDate = v;
+  paint();
+  toast(dateKo(currentDate) + ' 기준');
+});
+$('btnToday').addEventListener('click', ()=>{
+  currentDate = todayStr();
+  $('dateInput').value = currentDate;
+  paint();
+  toast('오늘(' + dateKo(currentDate) + ') 기준');
+});
+
+/* ── 반 선택 ── */
+function selectBan(b, updateUrl){
+  ban = b;
+  saveJSON(LS_LAST, b);
+  $('banRow').querySelectorAll('button').forEach(el=>el.classList.toggle('on', +el.dataset.ban === b));
+  $('pickCard').hidden = true;
+  $('hero').hidden = false;
+  $('rosterCard').hidden = false;
+  $('sumCard').hidden = false;
+  $('reportCard').hidden = false;
+  $('helpCard').hidden = false;
+  $('bottomBar').hidden = false;
+  if(builtBan !== b) buildRoster();
+  if(updateUrl){
+    try{ history.replaceState(null, '', '?ban=' + b); }catch(e){}
+  }
+  document.title = b + '반 출근 입력 · 울산항운노조';
+  paint();
+}
+
+(function initBanRow(){
+  const row = $('banRow');
+  BANS.forEach(b=>{
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.ban = b;
+    btn.textContent = b + '반';
+    btn.addEventListener('click', ()=>selectBan(b, true));
+    row.appendChild(btn);
+  });
+  const pick = $('pickGrid');
+  BANS.forEach(b=>{
+    const r = rosterOf(b);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = `${b}반<small>${r.all.length}명</small>`;
+    btn.addEventListener('click', ()=>selectBan(b, true));
+    pick.appendChild(btn);
+  });
+})();
+
+(function init(){
+  const q = new URLSearchParams(location.search);
+  const fromUrl = parseInt(q.get('ban') || q.get('b') || '', 10);
+  if(BD[fromUrl]){ selectBan(fromUrl, true); return; }
+  const last = parseInt(loadJSON(LS_LAST, 0), 10);
+  if(BD[last]){ selectBan(last, true); return; }
+})();
+
+})();
+</script>
+</body>
+</html>
