@@ -887,7 +887,7 @@ $('btnPrev2').addEventListener('click', applyPrev);
 /* ── 전체 출근 ── */
 $('btnAllIn').addEventListener('click', ()=>{
   const s = stats();
-  if(s.other || s.away){
+  if(s.other || s.away || s.duty){
     if(!confirm('모두 출근으로 되돌릴까요? (해외휴가·당직·부당직·외부당직·산재·공상·질병·열외 입력이 지워집니다)')) return;
   }
   if(db[currentDate]) delete db[currentDate][ban];
