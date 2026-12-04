@@ -787,6 +787,7 @@ function syncMark(date, banNo, ok){
   renderSyncLine();
 }
 function renderSyncLine(){
+  paintDirty();                       /* 버튼 위 안내(변경됨 / 반영 완료) 먼저 갱신 */
   const box = $('syncLine');
   if(!box || !ban) return;
   const rec = (syncDb[currentDate] || {})[ban];
@@ -1197,8 +1198,7 @@ $('pAdd').addEventListener('click', ()=>{
   savePeriods();
   renderPeriods();
   paint();
-  toast(`${label} · ${ST_BY[st].label} ${dateKo(s)}~${dateKo(e)} (${n}일) 등록 — 구글 시트로 보냅니다`);
-  syncToSheet();
+  toast(`${label} · ${ST_BY[st].label} ${dateKo(s)}~${dateKo(e)} (${n}일) 등록 — 💾 저장하기를 누르면 시트에 반영됩니다`);
 });
 $('pList').addEventListener('click', e=>{
   const b = e.target.closest('button[data-del]');
@@ -1212,8 +1212,7 @@ $('pList').addEventListener('click', e=>{
   savePeriods();
   renderPeriods();
   paint();
-  toast('기간 등록을 삭제했습니다 — 구글 시트로 보냅니다');
-  syncToSheet();
+  toast('기간 등록을 삭제했습니다 — 💾 저장하기를 누르면 시트에 반영됩니다');
 });
 
 /* ── 저장 (이 폰 + 구글 시트) ── */
