@@ -85,7 +85,7 @@ function periodText(start, end){
 
 /* ── 시트 읽기 ── */
 function fetchAll(timeoutMs){
-  var url = APPS_SCRIPT_URL + '_=' + Date.now();
+  var url = APPS_SCRIPT_URL + (APPS_SCRIPT_URL.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now();
   var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   var timer = null;
   if(ctl) timer = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, timeoutMs || 9000);
