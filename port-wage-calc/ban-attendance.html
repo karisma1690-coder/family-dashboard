@@ -19,7 +19,7 @@ html,body{margin:0;padding:0}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
   background:var(--bg); color:var(--ink); font-size:16px; line-height:1.45;
-  padding-bottom:calc(100px + env(safe-area-inset-bottom));
+  padding-bottom:calc(150px + env(safe-area-inset-bottom));
 }
 h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em}
 button{font-family:inherit}
@@ -182,6 +182,7 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 
 /* ── 보고 ── */
 pre.report{margin:0 0 10px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;background:#f7fafd;border:1px dashed #cfdcee;border-radius:12px;padding:12px;font-size:13px;line-height:1.65;color:#1e293b;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.saveLine{display:flex;gap:6px;align-items:center;font-size:11.5px;font-weight:800;color:#0b6f47;background:#eefaf3;border:1px solid #b9e5ca;border-radius:10px;padding:7px 10px;margin:0 0 9px;line-height:1.4}
 .btn{border:0;border-radius:12px;font-weight:800;cursor:pointer;padding:13px 10px;font-size:14px}
 .btn.primary{background:linear-gradient(180deg,#0f7a4d,#0b6a43);color:#fff;box-shadow:0 4px 14px rgba(15,122,77,.26)}
 .btn.blue{background:linear-gradient(180deg,#1653a5,#10448a);color:#fff;box-shadow:0 4px 14px rgba(22,83,165,.26)}
@@ -197,12 +198,14 @@ pre.report{margin:0 0 10px;white-space:pre-wrap;word-break:keep-all;overflow-wra
 .bottomBar{
   position:fixed;left:0;right:0;bottom:0;z-index:30;
   background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);
-  padding:9px 12px calc(9px + env(safe-area-inset-bottom));
-  display:grid;grid-template-columns:104px 1fr;gap:8px;align-items:center;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
   box-shadow:0 -6px 18px rgba(15,23,42,.06)
 }
-.bottomBar .reset{border:1.5px solid var(--line);background:#fff;color:#334155;border-radius:12px;font-size:12.5px;font-weight:800;padding:14px 4px;line-height:1.2;cursor:pointer}
-.bottomBar .copy{font-size:15px;padding:14px 8px;border-radius:13px}
+.bottomBar .bbTop{max-width:760px;margin:0 auto}
+.bottomBar .bbSub{max-width:760px;margin:6px auto 0;display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:7px}
+.bottomBar .reset{border:1.5px solid var(--line);background:#fff;color:#334155;border-radius:11px;font-size:12px;font-weight:800;padding:10px 4px;line-height:1.2;cursor:pointer;white-space:nowrap}
+.bottomBar .copy{font-size:16px;padding:15px 8px;border-radius:13px;width:100%}
+.bottomBar .bbSub .btn{padding:10px 4px;font-size:12px;border-radius:11px;white-space:nowrap}
 
 /* ── 상태 선택 시트 ── */
 .sheetWrap{position:fixed;inset:0;z-index:60}
@@ -354,6 +357,7 @@ details.help .body b{color:#0b2545}
   <div class="card" id="reportCard" hidden>
     <h2>카톡 보고용 <span class="hint">총무에게 그대로 붙여넣기</span></h2>
     <pre class="report" id="reportBox"></pre>
+    <div class="saveLine" id="saveLine" hidden>✔ <span id="saveState">저장 완료</span></div>
     <div class="row2">
       <button class="btn blue sm" id="btnShare" type="button">📤 카톡 등으로 보내기</button>
       <button class="btn ghost sm" id="btnPrev2" type="button">↩ 어제와 동일</button>
@@ -374,7 +378,8 @@ details.help .body b{color:#0b2545}
       5) <b>📋 카톡 보고용 복사</b>를 누르면 <b>[2026-12-04 1반 출근] 현장 20명 / 임금 22명 / 해외휴가: 반3 / 교육: 반5 / 징계: 반9</b> 같은 한 줄이 복사되고, 공수를 체크했으면 뒤에 <b>| [공수] 주간 4 · 철야 2 · 계 6 (주간: 우1~2,반1~2 / 철야: 반3~4)</b>가 붙습니다. 카톡에 붙여넣어 총무에게 보내면 됩니다.<br>
       6) 입력은 <b>이 폰에만</b> 저장됩니다(서버로 보내지 않음). 이름·연락처는 없고 <b>번호와 직책만</b> 씁니다.<br>
       7) 다음 날 다시 열면 <b>어제와 동일</b>을 눌러 출근 상태를 그대로 불러올 수 있습니다(공수는 따로 체크).<br>
-      8) <b>기간 등록</b> — 여러 날 계속되는 사유(해외휴가·교육·산재·공상·질병·징계·일반 열외)는 <b>기간 등록</b> 카드에서 <b>번호·사유·시작일·종료일</b>을 넣고 <b>기간 등록</b>을 누르면, 그 기간의 날짜마다 같은 상태가 <b>자동으로 반영</b>됩니다(현장·임금 집계와 카톡 문구에 그대로 들어감). 등록한 기간은 목록에서 <b>삭제</b>할 수 있고, 하루만 다르게 하려면 그 날짜에서 번호를 눌러 상태를 바꾸면 됩니다(기간은 그대로 남습니다). 타일 왼쪽 위 <b>점</b>이 기간으로 반영된 표시입니다.
+      8) <b>기간 등록</b> — 여러 날 계속되는 사유(해외휴가·교육·산재·공상·질병·징계·일반 열외)는 <b>기간 등록</b> 카드에서 <b>번호·사유·시작일·종료일</b>을 넣고 <b>기간 등록</b>을 누르면, 그 기간의 날짜마다 같은 상태가 <b>자동으로 반영</b>됩니다(현장·임금 집계와 카톡 문구에 그대로 들어감). 등록한 기간은 목록에서 <b>삭제</b>할 수 있고, 하루만 다르게 하려면 그 날짜에서 번호를 눌러 상태를 바꾸면 됩니다(기간은 그대로 남습니다). 타일 왼쪽 위 <b>점</b>이 기간으로 반영된 표시입니다.<br>
+      9) <b>💾 저장 후 카톡 전달</b> — 맨 아래 큰 버튼을 누르면 출근·공수 입력을 <b>이 폰에 확실히 저장</b>한 뒤 바로 카톡 공유(또는 복사)로 이어집니다. 입력은 누를 때마다 자동 저장되지만, 마친 뒤 한 번 눌러 두면 확실합니다. 옆에 <b>저장만</b>·<b>📋 복사만</b> 버튼도 있습니다.
     </div>
   </details>
 
@@ -385,8 +390,14 @@ details.help .body b{color:#0b2545}
 </main>
 
 <div class="bottomBar" id="bottomBar" hidden>
-  <button class="reset" id="btnAllIn" type="button">전체 출근</button>
-  <button class="btn primary copy" id="btnCopy" type="button">📋 카톡 보고용 복사</button>
+  <div class="bbTop">
+    <button class="btn primary copy" id="btnSaveSend" type="button">💾 저장 후 카톡 전달</button>
+  </div>
+  <div class="bbSub">
+    <button class="reset" id="btnAllIn" type="button">전체 출근</button>
+    <button class="btn ghost" id="btnSaveOnly" type="button">저장만</button>
+    <button class="btn ghost" id="btnCopy" type="button">📋 복사만</button>
+  </div>
 </div>
 
 <div class="sheetWrap" id="sheetWrap" hidden>
@@ -1108,8 +1119,7 @@ function legacyCopy(txt){
   document.body.removeChild(ta);
   return ok;
 }
-async function doCopy(){
-  const txt = reportText();
+async function copyText(txt){
   let ok = false;
   try{
     if(navigator.clipboard && navigator.clipboard.writeText){
@@ -1118,15 +1128,56 @@ async function doCopy(){
     }
   }catch(e){ ok = false; }
   if(!ok) ok = legacyCopy(txt);
-  if(ok){ toast('복사했습니다 — 카톡에 붙여넣으세요'); }
-  else{
+  if(!ok){
     $('manualText').value = txt;
     $('manualWrap').hidden = false;
     const ta = $('manualText');
     setTimeout(()=>{ ta.focus(); ta.select(); }, 60);
   }
+  return ok;
+}
+async function doCopy(){
+  const ok = await copyText(reportText());
+  toast(ok ? '복사했습니다 — 카톡에 붙여넣으세요' : '복사가 막혀 있습니다 — 화면의 글을 길게 눌러 복사해 주세요');
 }
 $('btnCopy').addEventListener('click', doCopy);
+
+/* ── 저장 후 카톡 전달 ── */
+function saveNow(){
+  saveJSON(LS_DB, db);
+  saveJSON(LS_GS, gsDb);
+  savePeriods();
+  saveJSON(LS_LAST, ban);
+}
+function markSaved(){
+  const t = new Date();
+  const hh = String(t.getHours()).padStart(2, '0');
+  const mm = String(t.getMinutes()).padStart(2, '0');
+  $('saveLine').hidden = false;
+  $('saveState').textContent = `${dateKo(currentDate)} ${ban}반 저장 완료 (${hh}:${mm}) · 이 폰에만 저장`;
+}
+async function shareOrCopy(){
+  const txt = reportText();
+  if(navigator.share){
+    try{ await navigator.share({text: txt}); return 'share'; }
+    catch(e){ if(e && e.name === 'AbortError') return 'cancel'; }
+  }
+  return (await copyText(txt)) ? 'copy' : 'manual';
+}
+$('btnSaveSend').addEventListener('click', async ()=>{
+  saveNow();
+  markSaved();
+  toast('저장 완료! 카톡으로 전달합니다');
+  const res = await shareOrCopy();
+  if(res === 'copy') toast('저장 완료 · 복사했습니다 — 카톡에 붙여넣으세요');
+  else if(res === 'cancel') toast('저장 완료 · 전달을 취소했습니다');
+  else if(res === 'manual') toast('저장 완료 · 복사가 막혀 있어 긴 글을 직접 복사해 주세요');
+});
+$('btnSaveOnly').addEventListener('click', ()=>{
+  saveNow();
+  markSaved();
+  toast(`${dateKo(currentDate)} ${ban}반 저장 완료`);
+});
 $('manualClose').addEventListener('click', ()=>{ $('manualWrap').hidden = true; });
 $('manualWrap').addEventListener('click', e=>{ if(e.target === $('manualWrap')) $('manualWrap').hidden = true; });
 
