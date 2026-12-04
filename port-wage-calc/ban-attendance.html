@@ -80,6 +80,9 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .legend .c-ind{background:#fff2e0;border-color:#f5c98a}
 .legend .c-sick{background:#e6f0ff;border-color:#a9c6f7}
 .legend .c-out{background:#fdecec;border-color:#f1b9b9}
+.legend .c-dang{background:#e7edff;border-color:#a9bdf7}
+.legend .c-budang{background:#e0f4f9;border-color:#8fd0e0}
+.legend .c-oehang{background:#e4e6f7;border-color:#a8acdf}
 .grp{font-size:13px;color:#334155;font-weight:800;margin:14px 0 7px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .grp:first-of-type{margin-top:0}
 .grp span{font-size:11.5px;color:#94a3b8;font-weight:700}
@@ -98,6 +101,10 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .st-ind{--c:#a1560a;--b:#f5c98a;--bg2:#fff2e0}
 .st-sick{--c:#1653a5;--b:#a9c6f7;--bg2:#e6f0ff}
 .st-out{--c:#c02b2b;--b:#f1b9b9;--bg2:#fdecec}
+/* 당직 계열 — 근무 상태(현장·임금 모두 포함). 색은 파랑·남색 계열로 구분 */
+.st-dang{--c:#1d4ed8;--b:#a9bdf7;--bg2:#e7edff}
+.st-budang{--c:#0e7490;--b:#8fd0e0;--bg2:#e0f4f9}
+.st-oehang{--c:#312e81;--b:#a8acdf;--bg2:#e4e6f7}
 @media(min-width:640px){
   .grid.gb{grid-template-columns:repeat(10,1fr)}
   .tile{height:46px}
@@ -147,7 +154,7 @@ pre.report{margin:0 0 10px;white-space:pre-wrap;word-break:keep-all;overflow-wra
 .sheetWrap{position:fixed;inset:0;z-index:60}
 .sheetWrap[hidden]{display:none}
 .sheetBg{position:absolute;inset:0;background:rgba(15,23,42,.42)}
-.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(15,23,42,.18);animation:up .18s ease-out;max-width:640px;margin:0 auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(15,23,42,.18);animation:up .18s ease-out;max-width:640px;margin:0 auto;max-height:90vh;overflow:auto}
 @keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
 .sheet .top{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
 .sheet .top b{font-size:17px}
@@ -229,6 +236,9 @@ details.help .body b{color:#0b2545}
     <h2>명단 <span class="hint" id="rosterHint">번호를 누르면 상태를 고릅니다</span></h2>
     <div class="legend">
       <span><i class="c-in"></i>출근</span>
+      <span><i class="c-dang"></i>당직</span>
+      <span><i class="c-budang"></i>부당직</span>
+      <span><i class="c-oehang"></i>외항당직</span>
       <span><i class="c-away"></i>해외휴가</span>
       <span><i class="c-inj"></i>산재</span>
       <span><i class="c-ind"></i>공상</span>
@@ -265,7 +275,8 @@ details.help .body b{color:#0b2545}
     <div class="body">
       1) 위에서 <b>반</b>을 고르면 그 반 명단만 나옵니다. 반장님 링크(<b>?ban=1</b> ~ <b>?ban=5</b>)로 열면 바로 그 반이 열립니다.<br>
       2) <b>번호를 누르면</b> 상태를 고를 수 있습니다. 처음에는 <b>전부 출근</b>입니다.<br>
-      3) <b>해외휴가</b>는 유급이라 <b>현장 출근에서는 빠지지만 임금 계산 인원에는 들어갑니다</b>. 산재·공상·질병·일반 열외는 현장 출근과 임금 계산 <b>둘 다에서 빠집니다</b>.<br>
+      3) <b>당직·부당직·외항당직</b>은 모두 <b>근무</b>라서 <b>현장 출근과 임금 계산 인원에 출근과 똑같이 1명씩 들어갑니다</b>(타일 우상단에 <b>당·부·외</b> 표시).<br>
+      3-1) <b>해외휴가</b>는 유급이라 <b>현장 출근에서는 빠지지만 임금 계산 인원에는 들어갑니다</b>. 산재·공상·질병·일반 열외는 현장 출근과 임금 계산 <b>둘 다에서 빠집니다</b>.<br>
       4) <b>📋 카톡 보고용 복사</b>를 누르면 <b>[2026-12-04 1반 출근] 현장 22명 / 임금 23명 / 해외휴가: 반3</b> 같은 한 줄이 복사됩니다. 카톡에 붙여넣어 총무에게 보내면 됩니다.<br>
       5) 입력은 <b>이 폰에만</b> 저장됩니다(서버로 보내지 않음). 이름·연락처는 없고 <b>번호와 직책만</b> 씁니다.<br>
       6) 다음 날 다시 열면 <b>어제와 동일</b>을 눌러 그대로 불러올 수 있습니다.
@@ -316,7 +327,8 @@ details.help .body b{color:#0b2545}
      4반: 연락원, 소장,   우14~17, 반53~71
      5반: 연락원, 우18~21, 반72~89
    - 상태: 출근(기본) · 해외휴가(유급) · 산재 · 공상 · 질병 · 일반 열외
-   - 현장 출근 = 출근 / 임금 계산 = 출근 + 해외휴가
+          + 당직 · 부당직 · 외항당직 (근무 — 현장·임금 모두 1명으로 포함)
+   - 현장 출근 = 출근 + 당직 + 부당직 + 외항당직 / 임금 계산 = 현장 출근 + 해외휴가
    저장: localStorage 'pw_ban_att_v1'
      { "YYYY-MM-DD": { "1": { "u3":"away", "b12":"inj" } } }   (출근은 저장하지 않음)
 ══════════════════════════════════════════════════════════════ */
@@ -333,16 +345,21 @@ const BD = {
 const BANS = [1,2,3,4,5];
 
 const ST = [
-  {k:'in',   label:'출근',      short:'',   cls:'st-in',   desc:'정상 출근'},
-  {k:'away', label:'해외휴가',  short:'해', cls:'st-away', desc:'유급 · 임금 계산 포함'},
-  {k:'inj',  label:'산재',      short:'산', cls:'st-inj',  desc:'현장·임금 모두 제외'},
-  {k:'ind',  label:'공상',      short:'공', cls:'st-ind',  desc:'현장·임금 모두 제외'},
-  {k:'sick', label:'질병',      short:'질', cls:'st-sick', desc:'현장·임금 모두 제외'},
-  {k:'out',  label:'일반 열외', short:'열', cls:'st-out',  desc:'현장·임금 모두 제외'}
+  {k:'in',     label:'출근',      short:'',   cls:'st-in',     desc:'정상 출근'},
+  {k:'dang',   label:'당직',      short:'당', cls:'st-dang',   desc:'근무 · 현장·임금 포함'},
+  {k:'budang', label:'부당직',    short:'부', cls:'st-budang', desc:'근무 · 현장·임금 포함'},
+  {k:'oehang', label:'외항당직',  short:'외', cls:'st-oehang', desc:'근무 · 현장·임금 포함'},
+  {k:'away',   label:'해외휴가',  short:'해', cls:'st-away',   desc:'유급 · 임금 계산 포함'},
+  {k:'inj',    label:'산재',      short:'산', cls:'st-inj',    desc:'현장·임금 모두 제외'},
+  {k:'ind',    label:'공상',      short:'공', cls:'st-ind',    desc:'현장·임금 모두 제외'},
+  {k:'sick',   label:'질병',      short:'질', cls:'st-sick',   desc:'현장·임금 모두 제외'},
+  {k:'out',    label:'일반 열외', short:'열', cls:'st-out',    desc:'현장·임금 모두 제외'}
 ];
 const ST_BY = {};
 ST.forEach(s=>{ ST_BY[s.k] = s; });
-const REPORT_ORDER = ['away','inj','ind','sick','out'];
+const REPORT_ORDER = ['dang','budang','oehang','away','inj','ind','sick','out'];
+/* 현장 출근·임금 계산에 1명으로 들어가는 근무 상태 */
+const WORKING = ['in','dang','budang','oehang'];
 
 const LS_DB   = 'pw_ban_att_v1';
 const LS_LAST = 'pw_ban_last_v1';
@@ -437,17 +454,19 @@ function setStatus(key, st){
 function stats(){
   const r = rosterOf(ban);
   const m = getMap();
-  const by = {in:[], away:[], inj:[], ind:[], sick:[], out:[]};
+  const by = {in:[], dang:[], budang:[], oehang:[], away:[], inj:[], ind:[], sick:[], out:[]};
   r.all.forEach(p=>{
     const s = ST_BY[m[p.k]] ? m[p.k] : 'in';
     by[s].push(p);
   });
-  const field = by.in.length;
+  const field = WORKING.reduce((a,k)=>a + by[k].length, 0);   // 출근 + 당직 계열
+  const inOnly = by.in.length;
+  const duty  = by.dang.length + by.budang.length + by.oehang.length;
   const away  = by.away.length;
   const other = by.inj.length + by.ind.length + by.sick.length + by.out.length;
   const per = {s:0, u:0, b:0};
-  by.in.forEach(p=>{ per[p.g]++; });
-  return {by:by, field:field, away:away, pay:field + away, other:other, per:per, total:r.all.length};
+  WORKING.forEach(k=>{ by[k].forEach(p=>{ per[p.g]++; }); });
+  return {by:by, field:field, inOnly:inOnly, duty:duty, away:away, pay:field + away, other:other, per:per, total:r.all.length};
 }
 
 /* ── 복사 문구 ── */
@@ -497,23 +516,27 @@ function paint(){
     else delete t.dataset.badge;
     t.setAttribute('aria-label', (personOf(t.dataset.k) || {}).label + ' ' + ST_BY[st].label);
   });
-  // 그룹별 출근 수
+  // 그룹별 근무 수(출근 + 당직 계열)
   const r = rosterOf(ban);
-  const gcnt = g => s.by.in.filter(p=>p.g===g).length;
+  const gcnt = g => s.per[g];
   const grpLen = g => (g === 's' ? r.staff : g === 'u' ? r.u : r.b).length;
   ['s','u','b'].forEach(g=>{
     const el = document.querySelector('[data-cnt="'+g+'"]');
-    if(el) el.textContent = gcnt(g) + '/' + grpLen(g) + ' 출근';
+    if(el) el.textContent = gcnt(g) + '/' + grpLen(g) + ' 근무';
   });
   // 히어로
   $('heroBan').textContent = ban + '반 · ' + s.total + '명';
   $('heroDate').textContent = dateKo(currentDate);
   $('fieldNum').textContent = s.field;
   $('payNum').textContent = s.pay;
-  $('awayNote').textContent = s.away ? '해외휴가 +' + s.away : '해외휴가 0';
-  $('payLine').innerHTML = s.away
-    ? `현장 출근 <b>${s.field}명</b> + 해외휴가 <b>${s.away}명</b>(유급) = 임금 계산 <b>${s.pay}명</b>`
-    : `현장 출근 <b>${s.field}명</b> = 임금 계산 <b>${s.pay}명</b> · 해외휴가 없음`;
+  $('awayNote').textContent = (s.away ? '해외휴가 +' + s.away : '해외휴가 0') + (s.duty ? ' · 당직 ' + s.duty : '');
+  if(s.away){
+    $('payLine').innerHTML = `현장 출근 <b>${s.field}명</b>${s.duty ? ` <span style="opacity:.85">(당직 ${s.duty} 포함)</span>` : ''} + 해외휴가 <b>${s.away}명</b>(유급) = 임금 계산 <b>${s.pay}명</b>`;
+  }else if(s.duty){
+    $('payLine').innerHTML = `현장 출근 <b>${s.field}명</b> <span style="opacity:.85">(출근 ${s.inOnly} + 당직 ${s.duty})</span> = 임금 계산 <b>${s.pay}명</b> · 해외휴가 없음`;
+  }else{
+    $('payLine').innerHTML = `현장 출근 <b>${s.field}명</b> = 임금 계산 <b>${s.pay}명</b> · 해외휴가 없음`;
+  }
   $('uSum').textContent = gcnt('u');
   $('bSum').textContent = gcnt('b');
   $('sSum').textContent = gcnt('s');
@@ -527,15 +550,19 @@ function paint(){
     const txt = items.length ? itemsText(items).join(' · ') : '<span class="none">없음</span>';
     return `<div class="srow"><span class="tag ${st.cls}">${st.label}</span><b>${items.length}명</b><span class="nums">${txt}</span></div>`;
   }).join('');
-  $('sumHint').textContent = (s.other + s.away) ? `제외 ${s.other + s.away}명` : '전원 출근';
+  $('sumHint').textContent = (s.other + s.away) ? `제외 ${s.other + s.away}명` : (s.duty ? `당직 ${s.duty}명 포함` : '전원 출근');
   const otherTxt = [
     s.by.inj.length ? '산재 ' + s.by.inj.length : '',
     s.by.ind.length ? '공상 ' + s.by.ind.length : '',
     s.by.sick.length ? '질병 ' + s.by.sick.length : '',
     s.by.out.length ? '일반 열외 ' + s.by.out.length : ''
   ].filter(Boolean).join(' · ');
+  const totParts = [`출근 <b>${s.inOnly}</b>`];
+  if(s.duty) totParts.push(`당직 <b>${s.duty}</b>`);
+  totParts.push(`해외휴가 <b>${s.away}</b>`);
+  totParts.push(`기타 <b>${s.other}</b>`);
   $('totalBox').innerHTML =
-    `<div class="big">${ban}반 <b>${s.total}명</b> = 출근 <b>${s.field}</b> + 해외휴가 <b>${s.away}</b> + 기타 <b>${s.other}</b></div>` +
+    `<div class="big">${ban}반 <b>${s.total}명</b> = ` + totParts.join(' + ') + `</div>` +
     `<div>현장 출근 <b>${s.field}명</b> · 임금 계산 <b>${s.pay}명</b>${otherTxt ? ' (' + otherTxt + ' 제외)' : ''}</div>`;
 
   // 카톡 문구
@@ -563,7 +590,7 @@ function buildRoster(){
     if(!items.length) return;
     const h = document.createElement('div');
     h.className = 'grp';
-    h.innerHTML = `<span style="font-size:13px;color:#334155;font-weight:800">${title}</span><span data-cnt="${g}">${items.length}/${items.length} 출근</span>`;
+    h.innerHTML = `<span style="font-size:13px;color:#334155;font-weight:800">${title}</span><span data-cnt="${g}">${items.length}/${items.length} 근무</span>`;
     box.appendChild(h);
     const grid = document.createElement('div');
     grid.className = 'grid ' + gridCls;
@@ -619,7 +646,7 @@ $('sheetOpt').addEventListener('click', e=>{
   setStatus(key, st);
   closeSheet();
   paint();
-  toast(`${p ? p.label : ''} → ${ST_BY[st].label}` + (st === 'away' ? ' (유급, 임금 포함)' : ''));
+  toast(`${p ? p.label : ''} → ${ST_BY[st].label}` + (st === 'away' ? ' (유급, 임금 포함)' : (WORKING.indexOf(st) >= 0 && st !== 'in' ? ' (근무, 현장·임금 포함)' : '')));
 });
 $('sheetBg').addEventListener('click', closeSheet);
 $('sheetClose').addEventListener('click', closeSheet);
@@ -651,7 +678,7 @@ $('btnPrev2').addEventListener('click', applyPrev);
 $('btnAllIn').addEventListener('click', ()=>{
   const s = stats();
   if(s.other || s.away){
-    if(!confirm('모두 출근으로 되돌릴까요? (해외휴가·산재·공상·질병·열외 입력이 지워집니다)')) return;
+    if(!confirm('모두 출근으로 되돌릴까요? (해외휴가·당직·부당직·외항당직·산재·공상·질병·열외 입력이 지워집니다)')) return;
   }
   if(db[currentDate]) delete db[currentDate][ban];
   if(db[currentDate] && !Object.keys(db[currentDate]).length) delete db[currentDate];
