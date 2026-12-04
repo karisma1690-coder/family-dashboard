@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2545">
+<title>하역 노임 정산기 · 울산항운노조 일반연락소</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚓</text></svg>">
+<style>
+:root{
+  --bg:#eef2f7; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#dbe3ee;
+  --brand:#0b2545; --brand2:#1653a5; --accent:#0ea5b7; --ok:#0f7a4d; --warn:#b45309; --danger:#c02b2b;
+  --r:16px; --sh:0 1px 2px rgba(15,23,42,.06),0 6px 20px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.45;
+  padding-bottom:calc(112px + env(safe-area-inset-bottom));
+}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+
+/* ── 상단 ── */
+.topbar{background:linear-gradient(160deg,#0b2545,#123a6b 60%,#1653a5);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+.brand{display:flex;gap:10px;align-items:center}
+.brand .logo{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:20px}
+.brand h1{font-size:18px}
+.brand .sub{font-size:12px;color:#bcd3f0;margin:2px 0 0}
+.dateRow{margin-top:12px;display:flex;gap:8px;align-items:center}
+.dateRow label{font-size:12px;color:#bcd3f0}
+.dateRow input{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:9px 12px;font-weight:600}
+.dateRow input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.85}
+.quickNav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.quickNav a,.quickNav button{flex:1 1 45%;text-align:center;text-decoration:none;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#fff;font-size:12.5px;font-weight:700;padding:9px 6px;border-radius:10px;cursor:pointer;font-family:inherit;line-height:1.25}
+
+.notice{margin:10px 12px 0;background:#fff7e6;border:1px solid #f5d9a8;color:#7c4a03;font-size:12.5px;padding:10px 12px;border-radius:12px;line-height:1.5}
+.notice b{color:#8a4b00}
+
+main{padding:12px 12px 8px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;color:var(--muted);font-weight:700;letter-spacing:.02em;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.card h2 .hint{font-size:11.5px;font-weight:600;color:#94a3b8}
+
+/* ── 세그먼트 ── */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#eff3f9;border-radius:12px;padding:5px;margin-bottom:14px}
+.seg button{border:0;background:transparent;color:#4b5b72;font-weight:700;font-size:14.5px;padding:10px 6px;border-radius:9px;cursor:pointer;transition:.15s}
+.seg button.on{background:#fff;color:var(--brand2);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+
+label.f{display:block;font-size:12.5px;font-weight:700;color:#475569;margin:12px 0 6px}
+label.f:first-child{margin-top:0}
+select,input.txt{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff;outline:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+select:focus,input.txt:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(22,83,165,.12)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1.5px solid var(--line);background:#fff;color:#475569;font-size:13.5px;font-weight:700;padding:9px 12px;border-radius:10px;cursor:pointer}
+.chips button.on{background:#e8f0fd;border-color:#9dc0f0;color:var(--brand2)}
+
+.rateGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.rateGrid .cell{background:#f6f9fd;border-radius:10px;padding:6px 6px 4px}
+.rateGrid .cell span{display:block;font-size:11px;color:var(--muted);font-weight:700;text-align:center}
+.rateGrid input{width:100%;border:0;background:transparent;text-align:center;font-weight:700;padding:4px 0;font-size:15px;font-variant-numeric:tabular-nums}
+.rateGrid .cell.off{opacity:.4}
+
+.big{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px}
+.big input{width:100%;border:2px solid var(--line);border-radius:14px;padding:14px 14px;text-align:right;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.big input:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(22,83,165,.12);outline:none}
+.big .unit{font-size:13px;color:var(--muted);font-weight:700;padding-bottom:16px}
+
+.extra{display:none;margin-top:8px;gap:8px;grid-template-columns:1fr 1fr}
+.extra.show{display:grid}
+.extra .e{background:#f6f9fd;border-radius:10px;padding:8px 10px}
+.extra .e span{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.extra .e input{width:100%;border:0;background:transparent;font-weight:700;text-align:right;padding:2px 0;font-variant-numeric:tabular-nums}
+
+.preview{margin-top:12px;border:1.5px dashed #cfdcee;border-radius:14px;padding:12px;background:#fbfdff}
+.preview .row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:#475569;padding:3px 0}
+.preview .row b{font-variant-numeric:tabular-nums;color:#0f172a}
+.preview .total{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.preview .total span{font-size:13px;color:var(--muted);font-weight:700}
+.preview .total b{font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;margin-top:12px}
+.btn.primary{background:linear-gradient(180deg,#1653a5,#10448a);color:#fff;box-shadow:0 4px 14px rgba(22,83,165,.28)}
+.btn.primary:active{transform:translateY(1px)}
+.btn.ghost{background:#fff;border:1.5px solid var(--line);color:#334155}
+.btn.blue{background:linear-gradient(180deg,#1653a5,#10448a);color:#fff;box-shadow:0 4px 14px rgba(22,83,165,.24)}
+.btn.danger{background:#fff;border:1.5px solid #f0c2c2;color:var(--danger)}
+.btn.sm{padding:11px;font-size:14px;border-radius:12px;margin-top:8px}
+
+/* ── 합계 ── */
+.sumHero{background:linear-gradient(160deg,#0b2545,#134074);color:#fff;border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.sumHero .k{font-size:12.5px;color:#bcd3f0;font-weight:700}
+.sumHero .v{font-size:32px;font-weight:800;letter-spacing:-.03em;margin:2px 0 0;font-variant-numeric:tabular-nums}
+.sumHero .split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}
+.sumHero .split div span{display:block;font-size:11.5px;color:#bcd3f0;font-weight:700}
+.sumHero .split div b{font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.sumHero .split .per b{color:#7dd3fc}
+
+.entry{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid #eef2f7}
+.entry:last-child{border-bottom:0}
+.entry .t{font-weight:700;font-size:14.5px}
+.entry .d{font-size:12px;color:var(--muted);margin-top:1px}
+.entry .a{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;font-size:15px}
+.entry .del{border:0;background:#fdf2f2;color:#c02b2b;border-radius:9px;width:34px;height:34px;font-size:15px;cursor:pointer;margin-left:6px}
+.empty{text-align:center;color:#94a3b8;font-size:13.5px;padding:22px 6px}
+
+.workers{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center}
+.workers .lab{font-size:14px;font-weight:700}
+.workers .lab small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.workers input{border:2px solid var(--line);border-radius:12px;padding:11px;text-align:center;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+
+/* ── 단가표 ── */
+.tblWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px}
+.tbl{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}
+.tbl tr.etcRow td{background:#f8fafd;border-top:0;padding:6px 6px 9px}
+.etcGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.etcGrid label{display:block;font-size:10px;font-weight:800;color:#94a3b8;text-align:center;margin-bottom:2px}
+.etcGrid input{width:100%;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 2px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.tbl .more{border:0;background:#f4f7fc;color:#64748b;border-radius:7px;width:26px;height:26px;font-size:13px;cursor:pointer;font-weight:800}
+.tbl .code{display:block;font-weight:600;color:#b6c2d2;font-size:9.5px;letter-spacing:.01em}
+.tbl th{font-size:11px;color:var(--muted);font-weight:700;padding:0 2px 6px;text-align:center}
+.tbl th:first-child{text-align:left}
+.tbl td{padding:2px;border-top:1px solid #eef2f7}
+.tbl td.name{font-weight:700;font-size:12.5px;line-height:1.2;padding-right:4px}
+.tbl td.name small{display:block;font-weight:600;color:#94a3b8;font-size:10px}
+.tbl input{width:100%;border:1px solid transparent;background:#f7fafd;border-radius:7px;padding:7px 2px;text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tbl input:focus{border-color:var(--brand2);background:#fff;outline:none}
+.tbl .delr{border:0;background:transparent;color:#cbd5e1;font-size:15px;cursor:pointer;padding:2px 4px}
+.tbl .delr:active{color:#c02b2b}
+.grpRow td{background:#f1f5fb;color:#475569;font-size:11px;font-weight:800;letter-spacing:.02em;padding:5px 8px;border-radius:6px}
+.rowBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+
+/* ── 하단 탭 ── */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);
+  background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{border:0;background:transparent;color:#8a99ad;font-size:11.5px;font-weight:700;padding:7px 2px 6px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.15}
+.tabbar button .ic{font-size:18px;line-height:1.2;flex:0 0 auto}
+.tabbar button.on{color:var(--brand2);background:#eef4fd}
+
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:#0f172a;color:#fff;font-size:13.5px;font-weight:600;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;color:#9aa8bb;font-size:11px;padding:6px 0 14px}
+details.help{margin-top:10px;font-size:12.5px;color:#54637a}
+details.help summary{cursor:pointer;font-weight:700;color:var(--brand2);font-size:12.5px}
+details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-radius:10px;padding:10px}
+
+/* ── 하역사 · 작업위치 ── */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.duo input{padding:11px 12px;font-weight:700}
+
+/* ── 당일 작업 목록 ── */
+.wrow{padding:11px 0;border-bottom:1px solid #eef2f7}
+.wrow:last-child{border-bottom:0}
+.wline{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.wname{font-weight:800;font-size:14.5px;line-height:1.3;word-break:keep-all}
+.wtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;background:#e8f0fd;color:#1653a5}
+.tag.v{background:#f1f5f9;color:#475569}
+.tag.k{background:#eefaf3;color:#0f7a4d}
+.tag.z{background:#fff4e6;color:#b45309}
+.wamt{font-weight:800;font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap;text-align:right}
+.wmeta{font-size:12px;color:#64748b;margin-top:5px;line-height:1.55;word-break:keep-all}
+.wacts{display:flex;gap:4px;margin-top:6px;justify-content:flex-end}
+.wbtn{border:0;background:#f4f7fc;color:#64748b;border-radius:8px;width:32px;height:28px;font-size:13px;cursor:pointer}
+.wbtn.del{background:#fdf2f2;color:#c02b2b}
+.wedit{background:#f8fafd;border:1.5px solid #dbe3ee;border-radius:12px;padding:11px;margin:8px 0}
+.wedit .h{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:800;color:var(--brand);margin-bottom:4px}
+.wedit .h small{font-size:11px;color:#94a3b8;font-weight:700}
+.wedit label{display:block;font-size:11.5px;font-weight:700;color:#475569;margin:7px 0 3px}
+.wedit .h + .g2 > div > label{margin-top:0}
+.wedit input{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:9px;font-size:15px;font-weight:600;background:#fff;min-height:42px}
+.wedit select{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:9px 30px 9px 9px;font-size:15px;font-weight:600;background-color:#fff;min-height:42px}
+.wedit input:focus,.wedit select:focus{border-color:var(--brand2);outline:none;box-shadow:0 0 0 3px rgba(22,83,165,.12)}
+.wedit .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wedit .g2>div{min-width:0}
+.wedit label.chk{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;min-height:42px;border:1.5px solid var(--line);border-radius:9px;background:#fff;font-size:14px;color:#334155}
+.wedit label.chk input{width:20px;height:20px;min-height:0;margin:0;flex:0 0 auto;accent-color:var(--brand2)}
+.wedit .note{font-size:11.5px;color:#7c4a03;background:#fff7e6;border:1px solid #f5d9a8;border-radius:9px;padding:7px 9px;margin-top:8px;line-height:1.45}
+.wedit .b{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.wedit .b button{border:0;border-radius:9px;padding:11px;font-size:14px;font-weight:800;cursor:pointer}
+.wedit .b .ok{background:var(--brand2);color:#fff}
+.wedit .b .no{background:#eef2f7;color:#475569}
+.weCalc{margin-top:10px;background:#fff;border:1.5px dashed #cfdcee;border-radius:10px;padding:9px 10px}
+.weCalc .r{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#475569;padding:2px 0}
+.weCalc .r b{font-variant-numeric:tabular-nums;color:#0f172a}
+.weCalc .t{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-size:12.5px;font-weight:800;color:#64748b}
+.weCalc .t b{font-size:19px;color:#0f172a;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+.sfoot .srow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:#475569;padding:5px 0}
+.sfoot .srow b{font-variant-numeric:tabular-nums;color:#0f172a;font-size:14.5px}
+.sfoot .srow.per{border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.sfoot .srow.per b{color:var(--brand2);font-size:18px}
+.sfoot .srow.sum b{font-size:17px}
+
+/* ── 인쇄·PDF 출력 뷰 ── */
+#printArea{display:none}
+#printArea .phead{border-bottom:2px solid #0b2545;padding-bottom:8px;margin-bottom:10px}
+#printArea .phead h1{font-size:16.5px}
+#printArea .phead .d{font-size:11.5px;color:#475569;margin-top:3px}
+#printArea table{width:100%;border-collapse:collapse;font-size:11px}
+#printArea th{background:#eef2f8;border:1px solid #c3cfdd;padding:5px 4px;font-size:10.5px}
+#printArea td{border:1px solid #c3cfdd;padding:5px 4px;vertical-align:top;line-height:1.35}
+#printArea td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#printArea td.c{text-align:center;white-space:nowrap}
+#printArea td .sm{color:#64748b;font-size:9.5px;display:block;margin-top:1px}
+#printArea tfoot td{background:#f4f8fd;font-weight:800}
+#printArea .psum{display:flex;gap:20px;flex-wrap:wrap;margin-top:10px;font-size:12px;font-weight:700}
+#printArea .psum b{font-size:14px}
+#printArea .pnote{font-size:10px;color:#64748b;margin-top:9px}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  html,body{background:#fff;padding:0}
+  .topbar,.notice,.tabbar,.toast,.foot,main{display:none!important}
+  #printArea{display:block!important}
+}
+
+@media(min-width:640px){ .big input{font-size:28px} .sumHero .v{font-size:38px} }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">⚓</div>
+    <div>
+      <h1>하역 노임 정산기</h1>
+      <p class="sub">울산항운노조 일반연락소 · 일일 본돈 계산·1/N 배분</p>
+    </div>
+  </div>
+  <div class="dateRow">
+    <label for="dateInput">작업일자</label>
+    <input type="date" id="dateInput">
+  </div>
+  <div class="quickNav">
+    <a href="attendance.html" id="attLink">👥 출근 인원 체크</a>
+    <a href="ban-attendance.html">📋 반장 웹</a>
+    <button type="button" id="loadAttTop">↙ 출근 체크 인원</button>
+    <button type="button" id="loadSheetTop">🔄 출근 시트 불러오기</button>
+  </div>
+</header>
+
+<div class="notice">
+  <b>단가표</b>는 2026년 공식 단가표(2026-12-02 반영) 기준입니다 — 선내·선측·직하차·직상차·입고·상차를 시트 그대로 넣었고, 2026 시트에 요율이 없는 품목만 2023년 단가표를 남겨 두었습니다. <b>임금 계산 인원</b>은 <b>출근 인원 체크</b> 페이지에서 번호로 체크해 바로 넘겨받을 수 있고, <b>해외휴가·교육은 유급</b>이라 현장 출근에 더해져 1/N 배분 인원에 들어갑니다(산재·공상·질병·징계·일반 열외는 제외). 반장님이 <b>반장 웹</b>에서 저장한 반별 출근은 <b>🔄 출근 시트 불러오기</b>로 바로 받아옵니다. 단가표 탭에서 고친 단가는 이 브라우저에 저장되어 그대로 유지됩니다.
+</div>
+
+<main>
+  <!-- ══ 계산 ══ -->
+  <section id="tab-calc">
+    <div class="card">
+      <div class="seg" id="modeSeg">
+        <button type="button" data-mode="bulk" class="on">물량 작업</button>
+        <button type="button" data-mode="labor">중기·일용</button>
+      </div>
+
+      <!-- 물량 -->
+      <div id="bulkForm">
+        <div class="duo">
+          <div>
+            <label class="f" for="bulkVendor">하역사</label>
+            <input class="txt" id="bulkVendor" list="vendorPresets" placeholder="예) 통운" autocomplete="off">
+          </div>
+          <div>
+            <label class="f" for="bulkPlace">작업위치</label>
+            <input class="txt" id="bulkPlace" list="placePresets" placeholder="예) 22P" autocomplete="off">
+          </div>
+        </div>
+
+        <label class="f" for="itemSel">품목</label>
+        <select id="itemSel"></select>
+
+        <label class="f">작업 구분 <span style="font-weight:600;color:#94a3b8">2026 단가표 구분</span></label>
+        <div class="chips" id="kindChips">
+          <button type="button" data-k="both" class="on">본선 양하·선적</button>
+          <button type="button" data-k="ship">선내만</button>
+          <button type="button" data-k="shore">선측(육상)</button>
+          <button type="button" data-k="ud">직하차</button>
+          <button type="button" data-k="uu">직상차</button>
+          <button type="button" data-k="in">하차입고</button>
+          <button type="button" data-k="load">상차(출고)</button>
+          <button type="button" data-k="pick">적출</button>
+          <button type="button" data-k="pack">포장</button>
+        </div>
+
+        <label class="f">적용 단가 <span id="rateNote" style="font-weight:600;color:#94a3b8"></span></label>
+        <div class="rateGrid">
+          <div class="cell" id="c-ship"><span>선내</span><input id="r-ship" inputmode="decimal"></div>
+          <div class="cell" id="c-shore"><span>선측(육상)</span><input id="r-shore" inputmode="decimal"></div>
+          <div class="cell" id="c-ud"><span>직하차</span><input id="r-ud" inputmode="decimal"></div>
+          <div class="cell" id="c-uu"><span>직상차</span><input id="r-uu" inputmode="decimal"></div>
+          <div class="cell" id="c-in"><span>하차입고</span><input id="r-in" inputmode="decimal"></div>
+          <div class="cell" id="c-load"><span>상차(출고)</span><input id="r-load" inputmode="decimal"></div>
+          <div class="cell" id="c-pick"><span>적출</span><input id="r-pick" inputmode="decimal"></div>
+          <div class="cell" id="c-pack"><span>포장</span><input id="r-pack" inputmode="decimal"></div>
+        </div>
+        <div style="font-size:11.5px;color:#94a3b8;margin-top:6px">단가를 직접 고쳐도 됩니다(그 작업에만 적용).</div>
+
+        <label class="f" for="tonsDay">물량 (톤)</label>
+        <div class="big">
+          <input id="tonsDay" inputmode="decimal" placeholder="0" autocomplete="off">
+          <div class="unit">톤</div>
+        </div>
+
+        <label class="f">할증 시간대 <span style="font-weight:600;color:#94a3b8">필요한 것만 켜세요</span></label>
+        <div class="chips" id="timeChips">
+          <button type="button" data-t="night">야간 +50%</button>
+          <button type="button" data-t="deep">심야 +60%</button>
+          <button type="button" data-t="hol">휴일 +50%</button>
+          <button type="button" data-t="heat">혹서 +10%</button>
+        </div>
+        <div class="extra" id="extraBox">
+          <div class="e" id="e-night"><span>야간 물량(톤)</span><input id="tonsNight" inputmode="decimal" placeholder="0"></div>
+          <div class="e" id="e-deep"><span>심야 물량(톤)</span><input id="tonsDeep" inputmode="decimal" placeholder="0"></div>
+          <div class="e" id="e-hol"><span>휴일 물량(톤)</span><input id="tonsHol" inputmode="decimal" placeholder="0"></div>
+          <div class="e" id="e-heat"><span>혹서 (주간물량÷2×10%)</span><input id="heatInfo" readonly tabindex="-1" style="text-align:right;color:#475569"></div>
+        </div>
+
+        <div class="preview" id="bulkPreview"></div>
+        <button class="btn primary" id="addBulk">이 작업 추가</button>
+      </div>
+
+      <!-- 중기·일용 -->
+      <div id="laborForm" style="display:none">
+        <div class="duo">
+          <div>
+            <label class="f" for="laborVendor">하역사</label>
+            <input class="txt" id="laborVendor" list="vendorPresets" placeholder="예) 동방" autocomplete="off">
+          </div>
+          <div>
+            <label class="f" for="laborPlace">작업위치</label>
+            <input class="txt" id="laborPlace" list="placePresets" placeholder="예) 야적장" autocomplete="off">
+          </div>
+        </div>
+
+        <label class="f" for="laborName">작업 내용</label>
+        <input class="txt" id="laborName" list="laborPresets" placeholder="예) 소금성축, 펄프상차 지1+1" autocomplete="off">
+        <datalist id="laborPresets">
+          <option value="소금성축"></option><option value="펄프상차"></option><option value="코일상차"></option>
+          <option value="파이프출사"></option><option value="석탄복포"></option><option value="복포"></option>
+          <option value="라이싱"></option><option value="PTA야적"></option><option value="자재중기"></option>
+          <option value="일반일용"></option>
+        </datalist>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div>
+            <label class="f" for="laborPeople">인원 (명)</label>
+            <input class="txt" id="laborPeople" inputmode="numeric" style="text-align:right;font-weight:800;font-size:20px" value="1">
+          </div>
+          <div>
+            <label class="f" for="laborWage">1일 일당 (원)</label>
+            <input class="txt" id="laborWage" inputmode="decimal" style="text-align:right;font-weight:800;font-size:20px" value="97,630">
+          </div>
+        </div>
+
+        <label class="f">시간 (8시간 = 일당 100%)</label>
+        <div class="rateGrid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="cell"><span>주간</span><input id="h-day" inputmode="decimal" value="8"></div>
+          <div class="cell"><span>야간 ×1.5</span><input id="h-night" inputmode="decimal" placeholder="0"></div>
+          <div class="cell"><span>심야 ×1.6</span><input id="h-deep" inputmode="decimal" placeholder="0"></div>
+          <div class="cell"><span>휴일 ×0.5</span><input id="h-hol" inputmode="decimal" placeholder="0"></div>
+        </div>
+        <div style="font-size:11.5px;color:#94a3b8;margin-top:6px">야간·심야·휴일은 초과분만 넣습니다. (일당 ÷ 8 × 시간 × 인원)</div>
+
+        <div class="preview" id="laborPreview"></div>
+        <button class="btn primary" id="addLabor">이 작업 추가</button>
+      </div>
+
+      <details class="help">
+        <summary>계산 방식 보기</summary>
+        <div class="body">
+          <b>물량(본선 양하·선적)</b> = 톤 × <b>선내+육상</b> 합산단가. 야간 물량은 합산단가의 +50%, 심야 +60%, 휴일 +50%를 더하고, 혹서는 (주간물량÷2)×10%를 더합니다.<br>
+          <b>입고·상차·직하차·직상차</b> = 톤 × 해당 단가(하차입고 / 상차(출고) / 직하차 / 직상차).<br>
+          <b>중기·일용</b> = 인원 × (일당÷8) × (주간시간 + 야간×1.5 + 심야×1.6 + 휴일×0.5).<br>
+          <b>1/N 배분</b> = 당일 본돈 합계 ÷ 임금 계산 인원 (원 단위 절사). 임금 계산 인원 = 현장 출근 + 해외휴가(유급)이며, 산재·공상·질병·일반 열외는 빠집니다.<br>
+          <b>하역사·작업위치</b> = 선택 입력. 넣으면 당일 작업 목록·텍스트 요약·인쇄(CSV·JSON)에 그대로 저장됩니다.<br>
+          <b>작업 수정</b> = 당일 작업 목록의 ✎ 버튼을 누르면 그 작업의 하역사·작업위치·품목명과 물량(톤)·단가·할증(야간·심야·휴일·혹서), 또는 인원·일당·시간(주·야·심야·휴일)을 모두 바꾸고 금액을 바로 다시 계산합니다. 저장하면 합계·1인당 배분·텍스트 요약·인쇄·저장에 그대로 반영됩니다.
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ══ 합계 ══ -->
+  <section id="tab-sum" style="display:none">
+    <div class="sumHero">
+      <div class="k">당일 본돈 합계</div>
+      <div class="v" id="sumTotal">0원</div>
+      <div class="split">
+        <div><span>임금 계산 인원</span><b id="sumWorkers">117명</b></div>
+        <div class="per"><span>1인당 배분 (절사)</span><b id="sumPer">0원</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="workers">
+        <div class="lab">임금 계산 인원 <small>현장 출근 + 해외휴가(유급) · 출근 체크에서 자동 반영</small></div>
+        <input id="workersInput" inputmode="numeric" value="117">
+      </div>
+      <div style="font-size:12px;color:#64748b;margin-top:8px" id="perDetail"></div>
+      <div class="rowBtns" style="margin-top:10px">
+        <button class="btn ghost sm" id="openAtt" style="margin-top:0">👥 출근 인원 체크 페이지</button>
+        <button class="btn blue sm" id="loadAtt" style="margin-top:0">↙ 출근 체크 인원 불러오기</button>
+      </div>
+      <button class="btn ghost sm" id="loadSheet" style="margin-top:8px">🔄 출근 시트 불러오기 (반장 웹)</button>
+      <div id="attHint" style="font-size:12px;color:#0f7a4d;margin-top:7px;font-weight:700"></div>
+    </div>
+
+    <div class="card">
+      <h2>당일 작업 목록 <span class="hint" id="entryCount"></span></h2>
+      <div id="entryList"></div>
+      <div class="sfoot" id="sumFoot"></div>
+    </div>
+
+    <div class="card">
+      <h2>내보내기 · 불러오기</h2>
+      <button class="btn ghost sm" id="copySummary">📋 텍스트 요약 복사 (카톡·메모장)</button>
+      <button class="btn ghost sm" id="printDay">🖨 인쇄 · PDF (당일 작업 목록)</button>
+      <div class="rowBtns">
+        <button class="btn ghost sm" id="exportJson">JSON 저장</button>
+        <button class="btn ghost sm" id="exportCsv">CSV 저장</button>
+      </div>
+      <div class="rowBtns">
+        <button class="btn ghost sm" id="importBtn">JSON·CSV 불러오기</button>
+        <button class="btn danger sm" id="clearDay">이 날 작업 비우기</button>
+      </div>
+      <input type="file" id="fileInput" accept=".json,.csv,text/csv,application/json" style="display:none">
+    </div>
+  </section>
+
+  <!-- ══ 단가표 ══ -->
+  <section id="tab-price" style="display:none">
+    <div class="card">
+      <h2>중기·일용 기본 일당 <span class="hint">원/일 · 8시간</span></h2>
+      <div class="workers" style="grid-template-columns:1fr 150px">
+        <div class="lab">일당 <small>계산 탭 중기·일용의 기본값</small></div>
+        <input id="wageInput" inputmode="decimal" value="97,630">
+      </div>
+
+      <h2 style="margin-top:18px">품목별 단가표 <span class="hint">원/톤 · 2026 공식</span></h2>
+      <div class="tblWrap">
+        <table class="tbl">
+          <thead>
+            <tr><th>품목</th><th>선내</th><th>선측</th><th>직하차</th><th>직상차</th><th>입고</th><th>상차</th><th></th><th></th></tr>
+          </thead>
+          <tbody id="priceBody"></tbody>
+        </table>
+      </div>
+      <div class="rowBtns">
+        <button class="btn ghost sm" id="addItem">+ 품목 추가</button>
+        <button class="btn ghost sm" id="exportPrices">단가 JSON 저장</button>
+      </div>
+      <div class="rowBtns">
+        <button class="btn ghost sm" id="importPricesBtn">단가 JSON 불러오기</button>
+        <button class="btn danger sm" id="resetPrices">2026 공식 단가로 초기화</button>
+      </div>
+      <div class="rowBtns">
+        <button class="btn ghost sm" id="openAtt2">👥 출근 인원 체크 페이지</button>
+        <button class="btn ghost sm" id="copyPricesTable">📋 단가표 텍스트 복사</button>
+      </div>
+      <input type="file" id="priceFile" accept=".json,application/json" style="display:none">
+      <details class="help">
+        <summary>단가 출처</summary>
+        <div class="body">
+          2026년 공식 단가표(원/톤)를 시트 구분 그대로 넣었습니다 — 선내·선측·직하차·직상차·입고(하차입고)·상차(출고상차), 그리고 적출·적입·포장·이적·출고는 품목명 앞 <b>⋯</b> 버튼에서 고칩니다. 시트 하단에 같은 품목코드로 따로 적힌 <b>[별도]</b> 단가(사료부원료·육수수·암술·수입 DAP)는 이름에 <b>[별도]</b>를 붙여 따로 골라 쓸 수 있게 두었습니다. 2026 시트에 요율이 없는 품목은 2023년 단가표 값을 유지했고, 줄 앞 작은 글씨가 그 품목코드입니다.
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <div class="foot">기록은 이 브라우저에만 저장됩니다 · 서버 전송 없음</div>
+</main>
+
+<div id="printArea"></div>
+
+<datalist id="vendorPresets"></datalist>
+<datalist id="placePresets"></datalist>
+
+<nav class="tabbar">
+  <button type="button" data-tab="calc" class="on"><span class="ic">🧮</span>계산</button>
+  <button type="button" data-tab="sum"><span class="ic">📊</span>합계·1/N</button>
+  <button type="button" data-tab="price"><span class="ic">📋</span>단가표</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script src="ban-sheet.js"></script>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   기본 단가 (원/톤, 일용 원/일) — 2026년 공식 단가표 (2026-12-02 반영)
+   필드: ship=선내, shore=선측(육상), ud=직하차, uu=직상차,
+         inbound=입고(하차입고), load=상차(출고상차),
+         etc = {pick:적출, pickin:적입, pack:포장, transfer:이적, out:출고}
+   src: '2026' = 2026 공식 단가표, '2023' = 2026 시트에 요율 없어 2023 단가표 유지
+═════════════════════════════════════════════════════════════════ */
+const BASE_PRICES = [
+  {g:'2026 공식 단가표', items:[
+    {code:'30000043', name:'백컨원면(백컨테이너)', ship:1951,  ud:1030.5, uu:1030.5, etc:{pick:1189, pack:4056}, src:'2026'},
+    {code:'30000075', name:'사료부원료(사료)',      ship:1690,  shore:578,  load:787,  etc:{transfer:236, out:753, pickin:1189, pick:1189, pack:5217}, src:'2026'},
+    {code:'40000267', name:'양곡류(옥수수)',        ship:1252,  shore:442,  load:771,  src:'2026'},
+    {code:'30000076', name:'원당',                  ship:3466,  src:'2026'},
+    {code:'40002628', name:'철관 12"이상(코일)',    ship:1782,  ud:1824.3,  src:'2026'},
+    {code:'40000225', name:'철관 12"미만',          ship:2015,  ud:2134.8,  src:'2026'},
+    {code:'30000066', name:'기타철제품',            ship:2015,  ud:2134.8,  uu:2134.8,  src:'2026'},
+    {code:'30000058', name:'비철금속',              ship:2520,  etc:{pick:1189}, src:'2026'},
+    {code:'40000312', name:'석고(중국산외)',        ship:1468,  shore:422,  load:746,  inbound:243.8, src:'2026'},
+    {code:'30000073', name:'소금',                  ship:1397,  shore:467,  load:779,  ud:371, inbound:259.1, etc:{transfer:1208.9}, memo:'직하차 371은 롯데 기준', src:'2026'},
+    {code:'40014579', name:'코우크스(괴)',          ship:1812,  shore:1097, load:766,  src:'2026'},
+    {code:'40005769', name:'인광석·유안비료·D.A.P·암술', ship:1468, shore:422, load:746, ud:574, inbound:243.8, memo:'직하차 574는 롯데 기준', src:'2026'},
+    {code:'40000315', name:'요소·MOP',              ship:1468,  shore:422,  load:746,  inbound:243.8, etc:{pick:1189, pack:4056}, src:'2026'},
+    {code:'40060930', name:'AMSUL[미국수출]',       ship:1514,  shore:1300, load:646,  src:'2026'},
+    {code:'40037339', name:'황산철',                ship:1864,  shore:746,  ud:746, memo:'하차 746', src:'2026'},
+    {code:'40014669', name:'NPK(수출)',             ship:1864,  load:746,  uu:1300, ud:1300, src:'2026'},
+    {code:'40015053', name:'광석류(분)·마그네사이트', ship:1468, shore:422, load:746, etc:{pickin:1189, pick:1189}, memo:'입고(공장) 미책정', src:'2026'},
+    {code:'40047435', name:'팔레트화물',            ship:1881,  uu:1846.3,  src:'2026'},
+    {code:'30000049', name:'포대물',                ship:3808,  uu:2583.2,  src:'2026'},
+    {code:'30000050', name:'상자물',                ship:3209,  uu:2395.8,  src:'2026'},
+    {code:'40005763', name:'물유리',                ship:2426,  ud:1686.1,  src:'2026'},
+    {code:'30000064', name:'기계류',                ship:2467,  uu:1379.5, ud:1379.5, src:'2026'},
+    {code:'30000060', name:'펄프·지류·케이블',      ship:1935,  ud:1142,    src:'2026'},
+    {code:'40005770', name:'우드칩',                ship:1518,  shore:616,  load:801,  src:'2026'},
+    {code:'30000055', name:'타이어칩(타이어)',      ship:1773,  ud:1623.2,  src:'2026'}
+  ]},
+  {g:'2026 공식 단가표 · 별도(수입 등)', items:[
+    {code:'30000075', name:'사료부원료[별도]', ship:1970, shore:578, load:787, uu:1480, ud:1480, etc:{pick:1189}, src:'2026'},
+    {code:'40000267', name:'옥수수[별도]',     ship:1593, shore:1349.6, src:'2026'},
+    {code:'30067643', name:'암술[별도]',       ship:1864, ud:1300, load:746, src:'2026'},
+    {code:'40014670', name:'수입 DAP[별도]',   ship:1864, ud:1300, uu:1300, load:746, src:'2026'}
+  ]},
+  {g:'2023 단가표 유지 (2026 시트에 요율 없음)', items:[
+    {name:'차량·오토바이',      ship:1994, shore:1302,  src:'2023'},
+    {name:'중장비·주정',        ship:1688, shore:1001,  src:'2023'},
+    {name:'광석(괴)',           ship:1905, shore:484,   inbound:290.5, load:907, src:'2023'},
+    {name:'코크스(괴)·소다회',  ship:1662, shore:1007,  inbound:362.25,load:703, src:'2023'},
+    {name:'수산화알미늄',       ship:1278, shore:565,   inbound:279.3, load:754, src:'2023'},
+    {name:'드럼',               ship:1777, shore:1048,  src:'2023'},
+    {name:'소금(백)',           ship:1835, shore:969.5, src:'2023'},
+    {name:'중화석고',           ship:1399, shore:875,   src:'2023'},
+    {name:'형석',               ship:1271, shore:365,   src:'2023'},
+    {name:'요소·유황·수알·석회석(백)', ship:1894, shore:1000.5, src:'2023'},
+    {name:'MOP·규사',           ship:1381, shore:397,   inbound:229.4, load:702, src:'2023'},
+    {name:'인코드·스라브',      ship:2447, src:'2023'},
+    {name:'산물·암술',          ship:1754, src:'2023'},
+    {name:'블루사이트(백)',     ship:1689, shore:892.5, src:'2023'},
+    {name:'코일·철판(대주)',    ship:1662, src:'2023'},
+    {name:'RORO(중장비)',       ship:841,  src:'2023'},
+    {name:'기타철제(5P·65P)',   ship:1895, src:'2023'},
+    {name:'상자물(5P·65P)',     ship:2779, src:'2023'},
+    {name:'PTA',                src:'2023'},
+    {name:'단백피·대두박',      ship:1551, shore:531,   src:'2023'},
+    {name:'국내사료',           ship:1913, shore:561,   load:764, src:'2023'},
+    {name:'석류·석재',          ship:2122, shore:1425,  src:'2023'},
+    {name:'무연탄',             ship:588,  load:201,    src:'2023'},
+    {name:'모래',               ship:256,  src:'2023'}
+  ]}
+];
+
+const DEFAULT_LABOR_WAGE = 97630;
+const DEFAULT_WORKERS = 117;   // 우21 · 반89 · 임원·반장(소장1·총무1·반장5)
+const LS_PRICES = 'pw_prices_v2_2026';   // 2026 공식 단가 — 옛 키(wp_prices_v1)는 더 이상 읽지 않습니다
+const LS_ENTRIES = 'pw_entries_v1';
+const LS_WORKERS = 'pw_workers_v1';
+const LS_DATE = 'pw_date_v1';
+const LS_WAGE = 'pw_wage_v1';
+const LS_ATT   = 'pw_attendance_v1';     // 출근 인원 체크(attendance.html)와 공유
+
+/* ── 저장소 ── */
+function loadJSON(k, fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
+function saveJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+function deepCopy(o){ return JSON.parse(JSON.stringify(o)); }
+function flattenBase(){ const out=[]; BASE_PRICES.forEach(g=>g.items.forEach(it=>out.push(Object.assign({group:g.g}, deepCopy(it))))); return out; }
+
+/* 단가 항목 모양 통일 (옛 저장값·불러온 JSON도 여기에 맞춰 넣습니다) */
+function normalizePrice(p){
+  p = p || {};
+  const num = v => (v==null || v==='' || isNaN(Number(v))) ? null : Number(v);
+  const e = (p.etc && typeof p.etc === 'object') ? p.etc : {};
+  return {
+    name: String(p.name || '품목'),
+    code: p.code ? String(p.code) : '',
+    group: p.group || '직접 추가',
+    ship: num(p.ship), shore: num(p.shore), ud: num(p.ud), uu: num(p.uu),
+    inbound: num(p.inbound), load: num(p.load),
+    etc: {pick:num(e.pick), pickin:num(e.pickin), pack:num(e.pack), transfer:num(e.transfer), out:num(e.out)},
+    memo: p.memo || '',
+    src: p.src || '직접'
+  };
+}
+
+let prices = loadJSON(LS_PRICES, null);
+if(!Array.isArray(prices) || !prices.length) prices = flattenBase();
+prices = prices.map(normalizePrice);
+
+let entries = loadJSON(LS_ENTRIES, []);
+if(!Array.isArray(entries)) entries = [];
+
+let workers = parseInt(loadJSON(LS_WORKERS, DEFAULT_WORKERS), 10) || DEFAULT_WORKERS;
+let defaultWage = parseNum(loadJSON(LS_WAGE, DEFAULT_LABOR_WAGE)) || DEFAULT_LABOR_WAGE;
+
+/* ── 하역사 · 작업위치 프리셋 (최근 입력한 값이 앞에 쌓입니다) ── */
+const VENDOR_PRESETS = ['통운','동방','동원','세방','고려','대주','한진'];
+const PLACE_PRESETS  = ['YYP','YMP','1P','2P','3P','4P','5P','6P','7P','8P','9P','22P','61P','62P','63P','64P','65P','CP','야적장','석탄사업소','6부두'];
+const LS_VENDORS = 'pw_vendors_v1';
+const LS_PLACES  = 'pw_places_v1';
+let recentVendors = loadJSON(LS_VENDORS, []); if(!Array.isArray(recentVendors)) recentVendors = [];
+let recentPlaces  = loadJSON(LS_PLACES, []);  if(!Array.isArray(recentPlaces))  recentPlaces  = [];
+let editingId = null;
+
+function rememberPreset(which, val){
+  val = (val==null ? '' : String(val)).trim();
+  if(!val) return;
+  const isV = (which==='vendor');
+  const arr = isV ? recentVendors : recentPlaces;
+  const next = [val].concat(arr.filter(x=>x!==val)).slice(0,12);
+  if(isV){ recentVendors = next; saveJSON(LS_VENDORS, next); }
+  else   { recentPlaces  = next; saveJSON(LS_PLACES,  next); }
+  renderPresets();
+}
+function renderPresets(){
+  const fill = (id, base, recent)=>{
+    const list = recent.concat(base.filter(b=>recent.indexOf(b)<0));
+    $(id).innerHTML = list.map(v=>`<option value="${escapeHtml(v)}"></option>`).join('');
+  };
+  fill('vendorPresets', VENDOR_PRESETS, recentVendors);
+  fill('placePresets',  PLACE_PRESETS,  recentPlaces);
+}
+
+/* ── 유틸 ── */
+const $ = id => document.getElementById(id);
+const nf = n => (n==null || isNaN(n)) ? '0' : Math.round(n).toLocaleString('ko-KR');
+function parseNum(v){
+  if(v==null) return 0;
+  const s = String(v).replace(/,/g,'').replace(/\s/g,'').trim();
+  if(!s) return 0;
+  const n = Number(s);
+  return isNaN(n) ? 0 : n;
+}
+function fmtInp(el){
+  const n = parseNum(el.value);
+  el.value = el.value.trim()==='' ? '' : n.toLocaleString('ko-KR', {maximumFractionDigits:2});
+}
+function todayStr(){
+  const d = new Date(); const off = d.getTimezoneOffset();
+  return new Date(d.getTime() - off*60000).toISOString().slice(0,10);
+}
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+/* ── 상태 ── */
+let mode = 'bulk';
+let kind = 'both';
+let timeToggles = {night:false, deep:false, hol:false, heat:false};
+let currentDate = loadJSON(LS_DATE, todayStr());
+let editingItemIdx = -1;
+let lastBulk = null;
+
+/* ══════════ 탭 ══════════ */
+function setTab(name){
+  ['calc','sum','price'].forEach(t=>{
+    $('tab-'+t).style.display = (t===name) ? '' : 'none';
+  });
+  document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on', b.dataset.tab===name));
+  if(name==='sum') renderSum();
+  if(name==='price') renderPrices();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+/* ══════════ 계산: 모드 ══════════ */
+document.querySelectorAll('#modeSeg button').forEach(b=>{
+  b.onclick = ()=>{
+    mode = b.dataset.mode;
+    document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on', x===b));
+    $('bulkForm').style.display = (mode==='bulk') ? '' : 'none';
+    $('laborForm').style.display = (mode==='labor') ? '' : 'none';
+    mode==='bulk' ? updateBulkPreview() : updateLaborPreview();
+  };
+});
+
+/* ══════════ 품목 select ══════════ */
+function renderItemOptions(){
+  const sel = $('itemSel');
+  const prev = sel.value;
+  sel.innerHTML = '';
+  // 그룹: 저장된 group 값 기준 (사용자 추가 품목은 '직접 추가')
+  const groups = [];
+  prices.forEach(p=>{
+    const g = p.group || '직접 추가';
+    let found = groups.find(x=>x.name===g);
+    if(!found){ found = {name:g, items:[]}; groups.push(found); }
+    found.items.push(p);
+  });
+  groups.forEach(g=>{
+    const og = document.createElement('optgroup');
+    og.label = g.name;
+    g.items.forEach(p=>{
+      const o = document.createElement('option');
+      o.value = p.name;
+      o.textContent = p.name + (priceRateFor(p,'both') ? ' · ' + nf(priceRateFor(p,'both')) + '원/톤' : '');
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  if(prev && prices.some(p=>p.name===prev)) sel.value = prev;
+  applyItemRates();
+}
+
+function currentItem(){ return prices.find(p=>p.name === $('itemSel').value) || prices[0] || {}; }
+
+function fmtRate(v){
+  return (v==null || v==='') ? '' : String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function applyItemRates(){
+  const it = currentItem();
+  $('r-ship').value  = fmtRate(it.ship);
+  $('r-shore').value = fmtRate(it.shore);
+  $('r-ud').value    = fmtRate(it.ud);
+  $('r-uu').value    = fmtRate(it.uu);
+  $('r-in').value    = fmtRate(it.inbound);
+  $('r-load').value  = fmtRate(it.load);
+  $('r-pick').value  = fmtRate(it.etc && it.etc.pick);
+  $('r-pack').value  = fmtRate(it.etc && it.etc.pack);
+  const srcLabel = !it.src ? '' : (it.src==='2026' ? '· 2026 공식 단가' : it.src==='2023' ? '· 2023 단가표 유지' : '· 직접 수정');
+  $('rateNote').textContent = (it.code ? '['+it.code+'] ' : '') + srcLabel;
+  syncRateCells();
+  updateBulkPreview();
+}
+
+function syncRateCells(){
+  const activeMap = {
+    both: ['ship','shore','ud'], ship:['ship'], shore:['shore','ud'], ud:['ud'], uu:['uu'],
+    in:['in'], load:['load'], pick:['pick'], pack:['pack']
+  };
+  const on = activeMap[kind] || [];
+  ['ship','shore','ud','uu','in','load','pick','pack'].forEach(k=>{
+    const cell = $('c-'+k);
+    if(cell) cell.classList.toggle('off', on.indexOf(k) < 0);
+  });
+}
+
+/* 작업 구분별 1톤 단가 */
+function baseRate(){
+  const v = k => parseNum($('r-'+k).value);
+  const ship = v('ship'), shore = v('shore'), ud = v('ud'), uu = v('uu');
+  const inb = v('in'), load = v('load'), pick = v('pick'), pack = v('pack');
+  if(kind==='both')  return ship + (shore || ud || uu);
+  if(kind==='ship')  return ship;
+  if(kind==='shore') return shore || ud || uu;
+  if(kind==='ud')    return ud;
+  if(kind==='uu')    return uu;
+  if(kind==='in')    return inb;
+  if(kind==='load')  return load;
+  if(kind==='pick')  return pick;
+  if(kind==='pack')  return pack;
+  return 0;
+}
+function kindLabel(){
+  return {both:'본선 양하·선적', ship:'선내', shore:'선측(육상)', ud:'직하차', uu:'직상차',
+          in:'하차입고', load:'상차(출고)', pick:'적출', pack:'포장'}[kind] || kind;
+}
+
+$('itemSel').onchange = applyItemRates;
+document.querySelectorAll('#kindChips button').forEach(b=>{
+  b.onclick = ()=>{
+    kind = b.dataset.k;
+    document.querySelectorAll('#kindChips button').forEach(x=>x.classList.toggle('on', x===b));
+    syncRateCells(); updateBulkPreview();
+  };
+});
+document.querySelectorAll('#timeChips button').forEach(b=>{
+  b.onclick = ()=>{
+    const t = b.dataset.t;
+    timeToggles[t] = !timeToggles[t];
+    b.classList.toggle('on', timeToggles[t]);
+    $('extraBox').classList.toggle('show', Object.values(timeToggles).some(Boolean));
+    ['night','deep','hol','heat'].forEach(k=>{ $('e-'+k).style.display = timeToggles[k] ? '' : 'none'; });
+    updateBulkPreview();
+  };
+});
+
+['r-ship','r-shore','r-ud','r-uu','r-in','r-load','r-pick','r-pack','tonsDay','tonsNight','tonsDeep','tonsHol'].forEach(id=>{
+  $(id).addEventListener('input', ()=>updateBulkPreview());
+  $(id).addEventListener('blur', ()=>fmtInp($(id)));
+});
+
+/* ══════════ 물량 계산 ══════════ */
+function calcBulk(){
+  const rate = baseRate();
+  const day = parseNum($('tonsDay').value);
+  const night = timeToggles.night ? parseNum($('tonsNight').value) : 0;
+  const deep = timeToggles.deep ? parseNum($('tonsDeep').value) : 0;
+  const hol = timeToggles.hol ? parseNum($('tonsHol').value) : 0;
+  const totalTons = day + night + deep + hol;
+  const heatTons = timeToggles.heat ? day/2 : 0;
+
+  const dayAmt = day*rate;
+  const nightAmt = night*rate*1.5;
+  const deepAmt = deep*rate*1.6;
+  const holAmt = hol*rate*1.5;
+  const heatAmt = heatTons*rate*0.1;
+  const amount = dayAmt+nightAmt+deepAmt+holAmt+heatAmt;
+  return {rate, day, night, deep, hol, totalTons, heatTons, dayAmt, nightAmt, deepAmt, holAmt, heatAmt, amount};
+}
+
+function updateBulkPreview(){
+  const c = calcBulk();
+  const r = c.rate;
+  const rows = [];
+  rows.push(`<div class="row"><span>기본단가 (${kindLabel()})</span><b>${nf(r)}원/톤</b></div>`);
+  if(kind==='both'){
+    const sh = parseNum($('r-ship').value), sd = parseNum($('r-shore').value), ud = parseNum($('r-ud').value);
+    const comp = [sh ? '선내 '+nf(sh) : '', sd ? '선측 '+nf(sd) : (!sd && ud ? '직하차 '+nf(ud) : '')].filter(Boolean).join(' + ');
+    if(comp) rows.push(`<div class="row"><span>단가 구성</span><b>${comp} = ${nf(r)}</b></div>`);
+  }
+  if(c.day) rows.push(`<div class="row"><span>주간 ${nf(c.day)}톤 × 1.0</span><b>${nf(c.dayAmt)}원</b></div>`);
+  if(c.night) rows.push(`<div class="row"><span>야간 ${nf(c.night)}톤 × 1.5</span><b>${nf(c.nightAmt)}원</b></div>`);
+  if(c.deep) rows.push(`<div class="row"><span>심야 ${nf(c.deep)}톤 × 1.6</span><b>${nf(c.deepAmt)}원</b></div>`);
+  if(c.hol) rows.push(`<div class="row"><span>휴일 ${nf(c.hol)}톤 × 1.5</span><b>${nf(c.holAmt)}원</b></div>`);
+  if(c.heatAmt) rows.push(`<div class="row"><span>혹서 ${nf(c.heatTons)}톤 × 0.1</span><b>${nf(c.heatAmt)}원</b></div>`);
+  $('heatInfo').value = timeToggles.heat ? nf(c.heatAmt)+'원' : '';
+  $('bulkPreview').innerHTML = rows.join('') +
+    `<div class="total"><span>합계 ${c.totalTons ? '· '+nf(c.totalTons)+'톤' : ''}</span><b>${nf(c.amount)}원</b></div>`;
+  lastBulk = c;
+}
+
+$('addBulk').onclick = ()=>{
+  const c = calcBulk();
+  const it = currentItem();
+  if(!c.amount || c.amount<=0){ toast('물량과 단가를 입력해 주세요'); return; }
+  const timeTxt = [];
+  if(c.day) timeTxt.push('주간 '+nf(c.day)+'톤');
+  if(c.night) timeTxt.push('야간 '+nf(c.night)+'톤');
+  if(c.deep) timeTxt.push('심야 '+nf(c.deep)+'톤');
+  if(c.hol) timeTxt.push('휴일 '+nf(c.hol)+'톤');
+  if(c.heatAmt) timeTxt.push('혹서');
+  const vendor = $('bulkVendor').value.trim();
+  const place = $('bulkPlace').value.trim();
+  entries.push({
+    id: 'e'+Date.now()+Math.random().toString(36).slice(2,6),
+    date: currentDate,
+    kind: 'bulk',
+    name: it.name || '품목',
+    vendor: vendor,
+    place: place,
+    desc: kindLabel()+' · '+timeTxt.join(' · '),
+    amount: Math.round(c.amount),
+    detail: {rate:c.rate, day:c.day, night:c.night, deep:c.deep, hol:c.hol, heat:c.heatAmt, jobKind:kind}
+  });
+  saveEntries();
+  rememberPreset('vendor', vendor);
+  rememberPreset('place', place);
+  toast(nf(c.amount)+'원 추가했습니다');
+  $('tonsDay').value=''; $('tonsNight').value=''; $('tonsDeep').value=''; $('tonsHol').value='';
+  ['night','deep','hol','heat'].forEach(t=>{
+    timeToggles[t]=false;
+    document.querySelector(`#timeChips button[data-t="${t}"]`).classList.remove('on');
+  });
+  $('extraBox').classList.remove('show');
+  ['night','deep','hol','heat'].forEach(k=>$('e-'+k).style.display='none');
+  updateBulkPreview();
+  renderSum();
+};
+
+/* ══════════ 중기·일용 ══════════ */
+function calcLabor(){
+  const people = Math.max(0, parseNum($('laborPeople').value));
+  const wage = parseNum($('laborWage').value);
+  const hd = parseNum($('h-day').value);
+  const hn = parseNum($('h-night').value);
+  const hp = parseNum($('h-deep').value);
+  const hh = parseNum($('h-hol').value);
+  const hours = hd + hn*1.5 + hp*1.6 + hh*0.5;
+  const amount = people * (wage/8) * hours;
+  return {people, wage, hd, hn, hp, hh, hours, amount};
+}
+function updateLaborPreview(){
+  const c = calcLabor();
+  const rows = [
+    `<div class="row"><span>인원 × 일당</span><b>${nf(c.people)}명 × ${nf(c.wage)}원</b></div>`,
+    `<div class="row"><span>적용 시간 (주간 ${c.hd}h 기준)</span><b>${c.hours.toFixed(1)}시간</b></div>`
+  ];
+  if(c.hn) rows.push(`<div class="row"><span>야간 ${c.hn}시간 × 1.5</span><b>${(c.hn*1.5).toFixed(1)}h</b></div>`);
+  if(c.hp) rows.push(`<div class="row"><span>심야 ${c.hp}시간 × 1.6</span><b>${(c.hp*1.6).toFixed(1)}h</b></div>`);
+  if(c.hh) rows.push(`<div class="row"><span>휴일 ${c.hh}시간 × 0.5</span><b>${(c.hh*0.5).toFixed(1)}h</b></div>`);
+  $('laborPreview').innerHTML = rows.join('') +
+    `<div class="total"><span>합계 (${c.hours.toFixed(1)}시간 기준)</span><b>${nf(c.amount)}원</b></div>`;
+}
+['laborPeople','laborWage','h-day','h-night','h-deep','h-hol'].forEach(id=>{
+  $(id).addEventListener('input', ()=>updateLaborPreview());
+  $(id).addEventListener('blur', ()=>{ if(id==='laborWage'||id==='laborPeople') fmtInp($(id)); });
+});
+
+$('addLabor').onclick = ()=>{
+  const c = calcLabor();
+  const nm = $('laborName').value.trim() || '중기·일용';
+  if(!c.amount || c.amount<=0){ toast('인원·일당을 입력해 주세요'); return; }
+  const vendor = $('laborVendor').value.trim();
+  const place = $('laborPlace').value.trim();
+  entries.push({
+    id: 'e'+Date.now()+Math.random().toString(36).slice(2,6),
+    date: currentDate,
+    kind: 'labor',
+    name: nm,
+    vendor: vendor,
+    place: place,
+    desc: `중기·일용 · ${nf(c.people)}명 · ${c.hours.toFixed(1)}시간 · 일당 ${nf(c.wage)}원`,
+    amount: Math.round(c.amount),
+    detail: {people:c.people, wage:c.wage, hours:c.hours, hd:c.hd, hn:c.hn, hp:c.hp, hh:c.hh}
+  });
+  saveEntries();
+  rememberPreset('vendor', vendor);
+  rememberPreset('place', place);
+  toast(nf(c.amount)+'원 추가했습니다');
+  $('laborName').value=''; $('laborPeople').value='1'; $('laborWage').value=fmtWage(defaultWage);
+  $('h-day').value='8'; $('h-night').value=''; $('h-deep').value=''; $('h-hol').value='';
+  updateLaborPreview(); renderSum();
+};
+function fmtWage(n){ return Number(n).toLocaleString('ko-KR'); }
+
+/* ══════════ 작업 표시 도우미 ══════════ */
+const KIND_TXT = {both:'본선 양하·선적', ship:'선내', shore:'선측(육상)', ud:'직하차', uu:'직상차',
+                  in:'하차입고', load:'상차(출고)', pick:'적출', pack:'포장'};
+const JOB_KINDS = ['both','ship','shore','ud','uu','in','load','pick','pack'];
+
+function entryJobText(e){
+  if(e.kind==='labor') return '중기·일용';
+  return KIND_TXT[e.detail && e.detail.jobKind] || '본선 양하·선적';
+}
+function entryQtyText(e){
+  const d = e.detail || {};
+  if(e.kind==='labor'){
+    if(d.people!=null && d.hours!=null) return nf(d.people)+'명 × '+(Math.round(d.hours*10)/10)+'h';
+    return '';
+  }
+  const t = (d.day||0)+(d.night||0)+(d.deep||0)+(d.hol||0);
+  return t ? nf(t)+'톤' : '';
+}
+function entrySurchargeText(e){
+  const d = e.detail || {};
+  if(e.kind==='labor'){
+    const p = [];
+    if(d.hn) p.push('야 '+d.hn+'h');
+    if(d.hp) p.push('심야 '+d.hp+'h');
+    if(d.hh) p.push('휴일 '+d.hh+'h');
+    return p.join(' · ');
+  }
+  const p = [];
+  if(d.night) p.push('야 '+nf(d.night)+'톤(×1.5)');
+  if(d.deep) p.push('심야 '+nf(d.deep)+'톤(×1.6)');
+  if(d.hol) p.push('휴일 '+nf(d.hol)+'톤(×1.5)');
+  if(d.heat) p.push('혹서 +'+nf(d.heat)+'원');
+  return p.join(' · ');
+}
+function entryScheduleText(e){
+  const d = e.detail || {};
+  if(e.kind==='labor'){
+    const p = [];
+    if(d.hd!=null) p.push('주 '+d.hd+'h');
+    if(d.hn) p.push('야 '+d.hn+'h(×1.5)');
+    if(d.hp) p.push('심야 '+d.hp+'h(×1.6)');
+    if(d.hh) p.push('휴일 '+d.hh+'h(×0.5)');
+    return p.join(' · ');
+  }
+  const p = [];
+  if(d.day) p.push('주간 '+nf(d.day)+'톤');
+  if(d.night) p.push('야간 '+nf(d.night)+'톤(×1.5)');
+  if(d.deep) p.push('심야 '+nf(d.deep)+'톤(×1.6)');
+  if(d.hol) p.push('휴일 '+nf(d.hol)+'톤(×1.5)');
+  if(d.heat) p.push('혹서 +'+nf(d.heat)+'원');
+  return p.join(' · ');
+}
+function entryRateText(e){
+  const d = e.detail || {};
+  if(e.kind==='bulk' && d.rate!=null) return nf(d.rate)+'원/톤';
+  if(e.kind==='labor' && d.wage!=null) return '일당 '+nf(d.wage)+'원';
+  return '';
+}
+function dateKo(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');
+  if(!m) return s || '';
+  const d = new Date(+m[1], +m[2]-1, +m[3]);
+  const wd = ['일','월','화','수','목','금','토'][d.getDay()];
+  return `${m[1]}년 ${+m[2]}월 ${+m[3]}일 (${wd})`;
+}
+
+/* ══════════ 합계 ══════════ */
+function dayEntries(){ return entries.filter(e=>e.date===currentDate); }
+function dayTotal(){ return dayEntries().reduce((s,e)=>s+(e.amount||0),0); }
+
+function saveEntries(){ saveJSON(LS_ENTRIES, entries); }
+
+function renderSum(){
+  const list = dayEntries();
+  const total = list.reduce((s,e)=>s+(e.amount||0),0);
+  const w = Math.max(1, workers);
+  const per = Math.floor(total / w);
+  const perRound = Math.round(total / w);
+  const rest = total - per*w;
+
+  $('sumTotal').textContent = nf(total) + '원';
+  $('sumWorkers').textContent = nf(w) + '명';
+  $('sumPer').textContent = nf(per) + '원';
+  $('workersInput').value = w;
+  $('perDetail').innerHTML = total
+    ? `절사 ${nf(per)}원 · 반올림 ${nf(perRound)}원 · 나머지 ${nf(rest)}원<br>${nf(total)} ÷ ${nf(w)}명 = ${(total/w).toFixed(2)}원`
+    : '작업을 추가하면 1인당 배분액이 자동 계산됩니다.';
+
+  $('entryCount').textContent = list.length ? list.length + '건' : '';
+  if(!list.length){
+    editingId = null;
+    $('entryList').innerHTML = '<div class="empty">아직 추가한 작업이 없습니다.<br>계산 탭에서 작업을 추가하세요.</div>';
+  }else{
+    if(editingId && !list.some(e=>e.id===editingId)) editingId = null;
+    $('entryList').innerHTML = list.map(e=>entryRowHtml(e)).join('');
+    bindEntryActions();
+  }
+
+  $('sumFoot').innerHTML =
+    `<div class="srow"><span>작업 건수</span><b>${nf(list.length)}건</b></div>`+
+    `<div class="srow sum"><span>본돈 합계</span><b>${nf(total)}원</b></div>`+
+    `<div class="srow"><span>임금 계산 인원</span><b>${nf(w)}명</b></div>`+
+    `<div class="srow per"><span>1인당 배분 (절사)</span><b>${nf(per)}원</b></div>`;
+
+  renderPrint();
+  updateAttHint();
+  updateAttLink();
+}
+
+function entryRowHtml(e){
+  if(editingId === e.id) return editRowHtml(e);
+  const tags = [`<span class="tag">📍 ${escapeHtml(e.place || '위치 미지정')}</span>`];
+  if(e.vendor) tags.push(`<span class="tag v">${escapeHtml(e.vendor)}</span>`);
+  tags.push(`<span class="tag k">${escapeHtml(entryJobText(e))}</span>`);
+
+  const meta = [];
+  const q = entryQtyText(e); if(q) meta.push('물량 '+q);
+  const sc = entrySurchargeText(e); if(sc) meta.push(sc);
+  const rt = entryRateText(e); if(rt) meta.push('단가 '+rt);
+  if(!meta.length && e.desc) meta.push(e.desc);
+
+  return `<div class="wrow">
+    <div class="wline">
+      <div style="min-width:0">
+        <div class="wname">${escapeHtml(e.name || '작업')}</div>
+        <div class="wtags">${tags.join('')}</div>
+      </div>
+      <div>
+        <div class="wamt">${nf(e.amount)}원</div>
+        <div class="wacts">
+          <button class="wbtn" data-editbtn="${e.id}" title="작업 입력값 전체 수정">✎</button>
+          <button class="wbtn del" data-del="${e.id}" title="삭제">✕</button>
+        </div>
+      </div>
+    </div>
+    ${meta.length ? `<div class="wmeta">${escapeHtml(meta.join(' · '))}</div>` : ''}
+  </div>`;
+}
+
+/* ── 작업 수정 패널 (모든 입력값) ── */
+function fmtNumField(v){
+  if(v==null || v==='' || isNaN(Number(v))) return '';
+  return Number(v).toLocaleString('ko-KR', {maximumFractionDigits:2});
+}
+function hasDetailFields(e){
+  const d = e.detail || {};
+  if(e.kind === 'labor') return d.people!=null && d.wage!=null;
+  return d.rate!=null;
+}
+function priceRateFor(p, k){
+  if(!p) return 0;
+  const v = x => (x==null ? 0 : parseNum(x));
+  const e = p.etc || {};
+  if(k==='both')  return v(p.ship) + (v(p.shore) || v(p.ud) || v(p.uu));
+  if(k==='ship')  return v(p.ship);
+  if(k==='shore') return v(p.shore) || v(p.ud) || v(p.uu);
+  if(k==='ud')    return v(p.ud);
+  if(k==='uu')    return v(p.uu);
+  if(k==='in')    return v(p.inbound);
+  if(k==='load')  return v(p.load);
+  if(k==='pick')  return v(e.pick);
+  if(k==='pack')  return v(e.pack);
+  return 0;
+}
+function jobKindFromText(t){
+  const s = String(t||'').trim();
+  const hit = JOB_KINDS.find(k=>KIND_TXT[k]===s);
+  return hit || null;
+}
+function bulkDescText(d){
+  d = d || {};
+  const t = [];
+  if(d.day) t.push('주간 '+nf(d.day)+'톤');
+  if(d.night) t.push('야간 '+nf(d.night)+'톤');
+  if(d.deep) t.push('심야 '+nf(d.deep)+'톤');
+  if(d.hol) t.push('휴일 '+nf(d.hol)+'톤');
+  if(d.heat) t.push('혹서');
+  return (KIND_TXT[d.jobKind] || '본선 양하·선적') + (t.length ? ' · '+t.join(' · ') : '');
+}
+function laborDescText(c){
+  return `중기·일용 · ${nf(c.people)}명 · ${c.hours.toFixed(1)}시간 · 일당 ${nf(c.wage)}원`;
+}
+function panelNum(box, f){
+  const el = box.querySelector(`[data-f="${f}"]`);
+  return el ? Math.max(0, parseNum(el.value)) : 0;
+}
+function panelText(box, f){
+  const el = box.querySelector(`[data-f="${f}"]`);
+  return el ? String(el.value || '') : '';
+}
+function calcEditBulk(box){
+  const rate  = panelNum(box,'rate');
+  const day   = panelNum(box,'day');
+  const night = panelNum(box,'night');
+  const deep  = panelNum(box,'deep');
+  const hol   = panelNum(box,'hol');
+  const heatOn = !!box.querySelector('[data-f="heatOn"]:checked');
+  const dayAmt = day*rate, nightAmt = night*rate*1.5, deepAmt = deep*rate*1.6, holAmt = hol*rate*1.5;
+  const heatAmt = heatOn ? (day/2)*rate*0.1 : 0;
+  const amount = dayAmt + nightAmt + deepAmt + holAmt + heatAmt;
+  return {rate, day, night, deep, hol, heatOn, dayAmt, nightAmt, deepAmt, holAmt, heatAmt, amount,
+          totalTons: day+night+deep+hol};
+}
+function calcEditLabor(box){
+  const people = panelNum(box,'people');
+  const wage   = panelNum(box,'wage');
+  const hd = panelNum(box,'hd');
+  const hn = panelNum(box,'hn');
+  const hp = panelNum(box,'hp');
+  const hh = panelNum(box,'hh');
+  const hours = hd + hn*1.5 + hp*1.6 + hh*0.5;
+  const amount = people * (wage/8) * hours;
+  return {people, wage, hd, hn, hp, hh, hours, amount};
+}
+function updateEditCalc(box, e){
+  const out = box.querySelector('[data-calcout]');
+  if(!out || !e) return;
+  const rows = [];
+  if(box.querySelector('[data-f="people"]')){
+    const c = calcEditLabor(box);
+    rows.push(`<div class="r"><span>인원 × 일당</span><b>${nf(c.people)}명 × ${nf(c.wage)}원</b></div>`);
+    if(c.hn) rows.push(`<div class="r"><span>야간 ${c.hn}h × 1.5</span><b>${(c.hn*1.5).toFixed(1)}h</b></div>`);
+    if(c.hp) rows.push(`<div class="r"><span>심야 ${c.hp}h × 1.6</span><b>${(c.hp*1.6).toFixed(1)}h</b></div>`);
+    if(c.hh) rows.push(`<div class="r"><span>휴일 ${c.hh}h × 0.5</span><b>${(c.hh*0.5).toFixed(1)}h</b></div>`);
+    rows.push(`<div class="r"><span>적용 시간</span><b>${c.hours.toFixed(1)}시간</b></div>`);
+    out.innerHTML = rows.join('') + `<div class="t"><span>수정 금액</span><b>${nf(c.amount)}원</b></div>`;
+  }else if(box.querySelector('[data-f="rate"]')){
+    const c = calcEditBulk(box);
+    rows.push(`<div class="r"><span>기본단가</span><b>${nf(c.rate)}원/톤</b></div>`);
+    if(c.day)   rows.push(`<div class="r"><span>주간 ${nf(c.day)}톤 × 1.0</span><b>${nf(c.dayAmt)}원</b></div>`);
+    if(c.night) rows.push(`<div class="r"><span>야간 ${nf(c.night)}톤 × 1.5</span><b>${nf(c.nightAmt)}원</b></div>`);
+    if(c.deep)  rows.push(`<div class="r"><span>심야 ${nf(c.deep)}톤 × 1.6</span><b>${nf(c.deepAmt)}원</b></div>`);
+    if(c.hol)   rows.push(`<div class="r"><span>휴일 ${nf(c.hol)}톤 × 1.5</span><b>${nf(c.holAmt)}원</b></div>`);
+    if(c.heatAmt) rows.push(`<div class="r"><span>혹서 ${nf(c.day/2)}톤 × 0.1</span><b>${nf(c.heatAmt)}원</b></div>`);
+    out.innerHTML = rows.join('') + `<div class="t"><span>수정 금액 · ${nf(c.totalTons)}톤</span><b>${nf(c.amount)}원</b></div>`;
+  }
+}
+
+function editRowHtml(e){
+  const d = e.detail || {};
+  const isLabor = e.kind === 'labor';
+  const nameList = isLabor ? ' list="laborPresets"' : '';
+  const head = `<div class="h">작업 수정 <small>${isLabor ? '중기·일용' : '물량 작업'}</small></div>`;
+  let body = '';
+
+  if(!hasDetailFields(e)){
+    body = `<div class="note">이 작업은 물량·단가 같은 상세 입력값이 없습니다(예전 CSV 파일 등). 금액만 직접 고칠 수 있습니다.</div>
+      <label>금액 (원)</label>
+      <input data-f="amountOnly" inputmode="numeric" style="text-align:right;font-weight:800;font-size:17px" value="${nf(e.amount)}">`;
+  }else if(isLabor){
+    body = `<div class="g2">
+        <div><label>인원 (명)</label><input data-f="people" inputmode="decimal" value="${fmtNumField(d.people)}"></div>
+        <div><label>1일 일당 (원)</label><input data-f="wage" inputmode="decimal" value="${fmtNumField(d.wage)}"></div>
+        <div><label>주간 시간 (h)</label><input data-f="hd" inputmode="decimal" value="${fmtNumField(d.hd==null?8:d.hd)}"></div>
+        <div><label>야간 시간 (h)</label><input data-f="hn" inputmode="decimal" value="${fmtNumField(d.hn)}"></div>
+        <div><label>심야 시간 (h)</label><input data-f="hp" inputmode="decimal" value="${fmtNumField(d.hp)}"></div>
+        <div><label>휴일 시간 (h)</label><input data-f="hh" inputmode="decimal" value="${fmtNumField(d.hh)}"></div>
+      </div>`;
+  }else{
+    body = `<label>작업 구분</label>
+      <select data-f="jobKind">
+        ${JOB_KINDS.map(k=>`<option value="${k}"${(d.jobKind||'both')===k?' selected':''}>${KIND_TXT[k]}</option>`).join('')}
+      </select>
+      <div class="g2">
+        <div><label>적용 단가 (원/톤)</label><input data-f="rate" inputmode="decimal" value="${fmtNumField(d.rate)}"></div>
+        <div><label>주간 물량 (톤)</label><input data-f="day" inputmode="decimal" value="${fmtNumField(d.day)}"></div>
+        <div><label>야간 물량 (톤)</label><input data-f="night" inputmode="decimal" value="${fmtNumField(d.night)}"></div>
+        <div><label>심야 물량 (톤)</label><input data-f="deep" inputmode="decimal" value="${fmtNumField(d.deep)}"></div>
+        <div><label>휴일 물량 (톤)</label><input data-f="hol" inputmode="decimal" value="${fmtNumField(d.hol)}"></div>
+        <div><label>혹서 할증</label><label class="chk"><input type="checkbox" data-f="heatOn"${(d.heat>0)?' checked':''}> +10%</label></div>
+      </div>`;
+  }
+
+  const calc = hasDetailFields(e) ? `<div class="weCalc" data-calcout></div>` : '';
+  return `<div class="wedit" data-editbox="${e.id}">
+    ${head}
+    <div class="g2">
+      <div><label>하역사</label><input data-f="vendor" list="vendorPresets" autocomplete="off" placeholder="예) 통운" value="${escapeHtml(e.vendor||'')}"></div>
+      <div><label>작업위치</label><input data-f="place" list="placePresets" autocomplete="off" placeholder="예) 22P" value="${escapeHtml(e.place||'')}"></div>
+    </div>
+    <label>${isLabor ? '작업 내용' : '품목 / 작업명'}</label>
+    <input data-f="name"${nameList} autocomplete="off" value="${escapeHtml(e.name||'')}">
+    ${body}
+    ${calc}
+    <div class="b">
+      <button class="no" data-cancel="${e.id}">취소</button>
+      <button class="ok" data-save="${e.id}">저장</button>
+    </div>
+  </div>`;
+}
+
+function bindEntryActions(){
+  const root = $('entryList');
+  root.querySelectorAll('[data-del]').forEach(b=>{
+    b.onclick = ()=>{
+      const id = b.dataset.del;
+      const en = entries.find(x=>x.id===id);
+      if(en && !confirm(`'${en.name}' 작업을 지울까요?`)) return;
+      entries = entries.filter(x=>x.id!==id);
+      if(editingId===id) editingId = null;
+      saveEntries(); renderSum();
+    };
+  });
+  root.querySelectorAll('[data-editbtn]').forEach(b=>{
+    b.onclick = ()=>{
+      editingId = b.dataset.editbtn;
+      renderSum();
+      const box = root.querySelector('.wedit [data-f="vendor"]');
+      if(box){ try{ box.focus(); }catch(err){} }
+    };
+  });
+  root.querySelectorAll('[data-cancel]').forEach(b=>{
+    b.onclick = ()=>{ editingId = null; renderSum(); };
+  });
+  root.querySelectorAll('[data-save]').forEach(b=>{
+    b.onclick = ()=>{
+      const id = b.dataset.save;
+      const box = root.querySelector(`[data-editbox="${id}"]`);
+      const en = entries.find(x=>x.id===id);
+      if(!box || !en){ editingId = null; renderSum(); return; }
+
+      en.vendor = panelText(box,'vendor').trim();
+      en.place  = panelText(box,'place').trim();
+      const nm = panelText(box,'name').trim();
+      if(nm) en.name = nm;
+
+      if(box.querySelector('[data-f="people"]')){
+        const c = calcEditLabor(box);
+        if(!c.amount || c.amount<=0){ toast('인원·일당·시간을 확인해 주세요'); return; }
+        en.detail = Object.assign({}, en.detail, {people:c.people, wage:c.wage, hd:c.hd, hn:c.hn, hp:c.hp, hh:c.hh, hours:c.hours});
+        en.amount = Math.round(c.amount);
+        en.desc = laborDescText(c);
+      }else if(box.querySelector('[data-f="rate"]')){
+        const c = calcEditBulk(box);
+        if(!c.amount || c.amount<=0){ toast('물량과 단가를 확인해 주세요'); return; }
+        const jobKind = panelText(box,'jobKind') || (en.detail && en.detail.jobKind) || 'both';
+        en.detail = Object.assign({}, en.detail, {
+          rate:c.rate, day:c.day, night:c.night, deep:c.deep, hol:c.hol, heat:c.heatAmt, jobKind
+        });
+        en.amount = Math.round(c.amount);
+        en.desc = bulkDescText(en.detail);
+      }else{
+        const av = panelNum(box,'amountOnly');
+        if(!(av>0)){ toast('금액을 확인해 주세요'); return; }
+        en.amount = Math.round(av);
+      }
+
+      rememberPreset('vendor', en.vendor);
+      rememberPreset('place', en.place);
+      saveEntries();
+      editingId = null; renderSum(); toast('수정했습니다');
+    };
+  });
+
+  /* 편집 패널: 입력할 때마다 금액 미리 계산 */
+  const box = editingId ? root.querySelector(`[data-editbox="${editingId}"]`) : null;
+  if(box){
+    const en = entries.find(x=>x.id===editingId) || null;
+    const refresh = ()=>updateEditCalc(box, en);
+    box.querySelectorAll('input,select').forEach(el=>{
+      el.addEventListener('input', refresh);
+      el.addEventListener('change', refresh);
+      if(el.dataset.f==='jobKind'){
+        el.addEventListener('change', ()=>{
+          const nm = panelText(box,'name').trim() || (en && en.name) || '';
+          const pr = prices.find(p=>p.name===nm);
+          const rt = priceRateFor(pr, el.value);
+          const inp = box.querySelector('[data-f="rate"]');
+          if(inp && rt>0) inp.value = fmtNumField(rt);
+          refresh();
+        });
+      }
+      if(el.tagName==='INPUT' && el.hasAttribute('inputmode')){
+        el.addEventListener('blur', ()=>fmtInp(el));
+      }
+    });
+    refresh();
+  }
+}
+
+/* ══════════ 인쇄 / PDF 출력 뷰 ══════════ */
+function renderPrint(){
+  const list = dayEntries();
+  const total = list.reduce((s,e)=>s+(e.amount||0),0);
+  const w = Math.max(1, workers);
+  const per = Math.floor(total / w);
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const stamp = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  const rows = list.map((e,i)=>{
+    const q  = entryQtyText(e) || '–';
+    const sc = entryScheduleText(e) || '–';
+    const rt = entryRateText(e) || '–';
+    const sub = e.desc ? `<span class="sm">${escapeHtml(e.desc)}</span>` : '';
+    return `<tr>
+      <td class="c">${i+1}</td>
+      <td class="c">${escapeHtml(e.place || '–')}</td>
+      <td class="c">${escapeHtml(e.vendor || '–')}</td>
+      <td>${escapeHtml(e.name || '작업')}${sub}</td>
+      <td class="num">${escapeHtml(q)}</td>
+      <td class="num">${escapeHtml(sc)}</td>
+      <td class="num">${escapeHtml(rt)}</td>
+      <td class="num">${nf(e.amount)}</td>
+    </tr>`;
+  }).join('');
+
+  $('printArea').innerHTML = `
+    <div class="phead">
+      <h1>하역 노임 정산 · 당일 작업 목록</h1>
+      <div class="d">울산항운노조 일반연락소 · 작업일자 ${escapeHtml(dateKo(currentDate))} · 출력 ${stamp}</div>
+    </div>
+    <table>
+      <thead><tr>
+        <th style="width:4%">#</th>
+        <th style="width:10%">작업위치</th>
+        <th style="width:9%">하역사</th>
+        <th>품목 / 작업</th>
+        <th style="width:14%">물량</th>
+        <th style="width:17%">주·야간(할증)</th>
+        <th style="width:12%">단가</th>
+        <th style="width:13%">금액(원)</th>
+      </tr></thead>
+      <tbody>${rows || '<tr><td class="c" colspan="8">작업 없음</td></tr>'}</tbody>
+      <tfoot><tr><td colspan="7" style="text-align:right">합계 (${list.length}건)</td><td class="num">${nf(total)}</td></tr></tfoot>
+    </table>
+    <div class="psum">
+      <span>본돈 합계 <b>${nf(total)}원</b></span>
+      <span>임금 계산 인원 <b>${nf(w)}명</b></span>
+      <span>1인당 배분(절사) <b>${nf(per)}원</b></span>
+    </div>
+    <div class="pnote">작업위치·하역사·물량·단가 기준의 당일 정산 요약입니다. 조합원 실명·개인정보는 포함하지 않습니다.</div>`;
+}
+
+$('printDay').onclick = ()=>{ renderPrint(); window.print(); };
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+$('workersInput').addEventListener('input', ()=>{
+  const v = parseInt(String($('workersInput').value).replace(/[^0-9]/g,''),10);
+  if(!isNaN(v) && v>0){ workers = v; saveJSON(LS_WORKERS, workers); renderSum(); }
+});
+$('workersInput').addEventListener('blur', ()=>{ if(!workers) workers=DEFAULT_WORKERS; $('workersInput').value = workers; });
+
+/* ══════════ 출근 인원 체크 연동 (attendance.html) ══════════ */
+function attData(){
+  const d = loadJSON(LS_ATT, {});
+  return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+}
+function attFor(date){
+  const a = attData()[date];
+  return (a && typeof a === 'object' && typeof a.total === 'number') ? a : null;
+}
+/* 해외휴가는 유급 — 현장 출근(total)과 따로 세어 임금 계산 인원에 더한다 */
+function attAway(a){
+  return (a && a.r && Array.isArray(a.r.away)) ? a.r.away.length : 0;
+}
+function attField(a){
+  if(!a) return 0;
+  return typeof a.field === 'number' ? a.field : (typeof a.total === 'number' ? a.total : 0);
+}
+function attEdu(a){ return (a && a.r && Array.isArray(a.r.edu)) ? a.r.edu.length : 0; }
+/* 저장된 임금 계산 인원(pay)을 우선 쓰고, 옛 기록은 현장 + 해외휴가 + 교육으로 계산 */
+function attPay(a){
+  if(!a) return 0;
+  if(typeof a.pay === 'number') return a.pay;
+  return attField(a) + attAway(a) + attEdu(a);
+}
+function attUrl(){ return 'attendance.html?date=' + encodeURIComponent(currentDate); }
+function updateAttLink(){
+  const a = $('attLink');
+  if(a) a.href = attUrl();
+}
+function updateAttHint(){
+  const el = $('attHint');
+  if(!el) return;
+  const a = attFor(currentDate);
+  if(a){
+    const whyCnt = (a.r && typeof a.r === 'object')
+      ? [['inj','산재'],['ind','공상'],['sick','질병'],['away','해외휴가'],['edu','교육'],['disc','징계']]
+          .map(([k,label])=>[label, Array.isArray(a.r[k]) ? a.r[k].length : 0])
+          .filter(([,n])=>n>0).map(([label,n])=>`${label} ${n}`).join('·')
+      : '';
+    const away = attAway(a), field = attField(a), pay = attPay(a);
+    el.textContent = `출근 체크 ${dateKo(currentDate)} — 현장 ${field}명`
+      + (away > 0 ? ` + 해외휴가 ${away}명(유급)` : '')
+      + ` = 임금계산 ${pay}명`
+      + (whyCnt ? ` (${whyCnt})` : '');
+    el.style.color = '#0f7a4d';
+  }else{
+    el.textContent = '이 날짜 출근 체크 기록이 없습니다 — [출근 인원 체크 페이지]에서 번호로 체크하세요.';
+    el.style.color = '#94a3b8';
+  }
+}
+function loadAttendanceWorkers(silent){
+  const a = attFor(currentDate);
+  if(!a){
+    if(!silent) toast(dateKo(currentDate) + ' 출근 체크 기록이 없습니다');
+    return false;
+  }
+  const away = attAway(a);
+  workers = Math.max(1, Math.round(attPay(a)));
+  saveJSON(LS_WORKERS, workers);
+  renderSum();
+  if(!silent) toast(away
+    ? `임금 계산 인원 ${workers}명(현장 ${attField(a)} + 해외휴가 ${away}명 유급)을 불러왔습니다`
+    : `출근 체크 인원 ${workers}명을 불러왔습니다`);
+  return true;
+}
+$('openAtt').onclick = ()=>{ location.href = attUrl(); };
+$('openAtt2').onclick = ()=>{ location.href = attUrl(); };
+$('loadAtt').onclick = ()=>loadAttendanceWorkers(false);
+$('loadAttTop').onclick = ()=>loadAttendanceWorkers(false);
+
+/* ── 반장 웹(구글 시트)에서 바로 인원 받기 ── */
+async function loadSheetWorkers(opts){
+  const o = opts || {};
+  if(typeof BanSheet === 'undefined') return false;
+  const hint = $('attHint');
+  try{
+    const day = await BanSheet.fetchDay(currentDate, 10000);
+    if(!day.bansWith.length){
+      if(!o.silent && hint){
+        hint.style.color = '#94a3b8';
+        hint.textContent = dateKo(currentDate) + ' 반장 웹 저장 기록이 없습니다 — 반장 웹에서 저장하면 바로 받아옵니다.';
+      }
+      return false;
+    }
+    const c = day.counts;
+    workers = Math.max(1, Math.round(c.pay));
+    saveJSON(LS_WORKERS, workers);
+    renderSum();
+    if(hint){
+      hint.style.color = '#0f7a4d';
+      hint.textContent = `반장 웹 ${day.bansWith.join('·')}반(${day.bansWith.length}개 반) — 현장 ${c.field}`
+        + (c.paid ? ` + 유급 ${c.paid}(해외 ${c.away}·교육 ${c.edu})` : '')
+        + ` = 임금 계산 ${c.pay}명`
+        + (day.bansWithout.length ? ` · 미제출 ${day.bansWithout.join('·')}반` : '');
+    }
+    if(!o.silent) toast(`반장 웹 시트 기준 임금 계산 ${c.pay}명을 불러왔습니다`);
+    return true;
+  }catch(err){
+    if(!o.silent && hint){
+      hint.style.color = '#a83232';
+      hint.textContent = '반장 웹 시트를 불러오지 못했습니다 — 통신 상태를 확인하고 다시 눌러 주세요.';
+    }
+    return false;
+  }
+}
+if($('loadSheet')) $('loadSheet').onclick = ()=>loadSheetWorkers({});
+if($('loadSheetTop')) $('loadSheetTop').onclick = ()=>loadSheetWorkers({});
+
+/* ══════════ 요약 텍스트 ══════════ */
+function summaryText(){
+  const list = dayEntries();
+  const total = list.reduce((s,e)=>s+(e.amount||0),0);
+  const w = Math.max(1, workers);
+  const per = Math.floor(total/w);
+  const lines = [];
+  lines.push(`[${currentDate} 하역 노임 정산]`);
+  if(!list.length) lines.push('작업 없음');
+  list.forEach((e,i)=>{
+    const bits = [];
+    bits.push([e.place, e.vendor].filter(Boolean).join(' · ') || '위치 미지정');
+    bits.push(e.name);
+    bits.push(entryJobText(e));
+    const q = entryQtyText(e);  if(q)  bits.push(q);
+    const sc = entrySurchargeText(e); if(sc) bits.push(sc);    const rt = entryRateText(e); if(rt) bits.push(rt);
+    lines.push(`${i+1}) ${bits.join(' / ')} → ${nf(e.amount)}원`);
+  });
+  lines.push(`────────────────`);
+  lines.push(`작업 ${list.length}건 · 합계 ${nf(total)}원`);
+  const attA = attFor(currentDate);
+  if(attA && attAway(attA) > 0){
+    lines.push(`임금 계산 ${nf(w)}명 (현장 ${nf(attField(attA))} + 해외휴가 ${attAway(attA)}명 유급) → 1인당 ${nf(per)}원 (절사)`);
+  }else{
+    lines.push(`임금 계산 ${nf(w)}명 → 1인당 ${nf(per)}원 (절사)`);
+  }
+  return lines.join('\n');
+}
+
+async function copyText(txt, okMsg){
+  try{
+    await navigator.clipboard.writeText(txt);
+    toast(okMsg || '복사했습니다');
+  }catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast(okMsg || '복사했습니다'); }
+    catch(err){ toast('복사할 수 없습니다'); }
+    document.body.removeChild(ta);
+  }
+}
+$('copySummary').onclick = ()=>copyText(summaryText(), '요약을 복사했습니다');
+
+/* ══════════ 내보내기 / 불러오기 ══════════ */
+function download(name, text, type){
+  const blob = new Blob([text], {type: type||'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+$('exportJson').onclick = ()=>{
+  download(`하역노임_${currentDate}.json`,
+    JSON.stringify({date:currentDate, workers, entries:dayEntries()}, null, 2), 'application/json');
+};
+$('exportCsv').onclick = ()=>{
+  const list = dayEntries();
+  const rows = [['날짜','구분','작업구분','하역사','작업위치','품목/작업','내용',
+                 '단가(원/톤)','주간(톤)','야간(톤)','심야(톤)','휴일(톤)','혹서(원)',
+                 '인원(명)','일당(원)','주간h','야간h','심야h','휴일h','금액(원)']];
+  list.forEach(e=>{
+    const d = e.detail || {};
+    const isL = e.kind === 'labor';
+    const nz = v => (v==null || v==='') ? '' : v;
+    rows.push([
+      e.date,
+      isL ? '중기일용' : '물량',
+      isL ? '중기·일용' : (KIND_TXT[d.jobKind] || '본선 양하·선적'),
+      e.vendor||'', e.place||'', e.name||'', e.desc||'',
+      isL ? '' : nz(d.rate),
+      isL ? '' : nz(d.day), isL ? '' : nz(d.night), isL ? '' : nz(d.deep), isL ? '' : nz(d.hol), isL ? '' : nz(d.heat),
+      isL ? nz(d.people) : '', isL ? nz(d.wage) : '',
+      isL ? nz(d.hd) : '', isL ? nz(d.hn) : '', isL ? nz(d.hp) : '', isL ? nz(d.hh) : '',
+      e.amount
+    ]);
+  });
+  const total = list.length ? list.reduce((s,e)=>s+(e.amount||0),0) : 0;
+  const sumRow = new Array(20).fill('');
+  sumRow[18] = '합계'; sumRow[19] = total;
+  rows.push(sumRow);
+  const csv = '\ufeff' + rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  download(`하역노임_${currentDate}.csv`, csv, 'text/csv;charset=utf-8');
+};
+$('importBtn').onclick = ()=>$('fileInput').click();
+$('fileInput').onchange = ev=>{
+  const f = ev.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const txt = String(r.result);
+      if(f.name.toLowerCase().endsWith('.csv')){
+        importCsv(txt);
+      }else{
+        const d = JSON.parse(txt);
+        const list = Array.isArray(d) ? d : (d.entries||[]);
+        if(!list.length) throw new Error('empty');
+        const added = [];
+        list.forEach(e=>{
+          const en = {
+            id: 'e'+Date.now()+Math.random().toString(36).slice(2,8),
+            date: e.date || (d.date || currentDate),
+            kind: e.kind || 'bulk',
+            name: e.name || '불러온 작업',
+            vendor: typeof e.vendor==='string' ? e.vendor : '',
+            place:  typeof e.place==='string'  ? e.place  : '',
+            desc: e.desc || '',
+            amount: Math.round(parseNum(e.amount)),
+            detail: (e.detail && typeof e.detail==='object') ? deepCopy(e.detail) : null
+          };
+          entries.push(en); added.push(en);
+        });
+        if(d.workers) { workers = d.workers; saveJSON(LS_WORKERS, workers); }
+        const moved = importedDateFocus(added);
+        saveEntries(); renderSum();
+        toast(added.length + '건을 불러왔습니다'+(moved ? ' ('+currentDate+' 작업으로 이동)' : ''));
+      }
+    }catch(err){ toast('파일을 읽을 수 없습니다'); }
+    ev.target.value='';
+  };
+  r.readAsText(f, 'utf-8');
+};
+function csvCells(line){
+  const cells = line.match(/("([^"]|"")*"|[^,]*)(,|$)/g) || [];
+  return cells.map(c=>c.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"'));
+}
+function csvHeaderMap(cells){
+  const map = {};
+  const heads = cells.map(h=>String(h).replace(/\s/g,''));
+  const defs = [
+    ['date',    /날짜|일자/],
+    ['jobKind', /작업구분/],
+    ['kind',    /^구분/],
+    ['vendor',  /하역사/],
+    ['place',   /작업위치|위치/],
+    ['name',    /품목|작업명/],
+    ['desc',    /내용|비고/],
+    ['amount',  /금액/],
+    ['rate',    /단가/],
+    ['heat',    /혹서/],
+    ['people',  /인원/],
+    ['wage',    /일당/],
+    ['hd',      /^주간h/],
+    ['day',     /주간/],
+    ['hn',      /^야간h/],
+    ['night',   /야간/],
+    ['hp',      /^심야h/],
+    ['deep',    /심야/],
+    ['hh',      /^휴일h/],
+    ['hol',     /휴일/]
+  ];
+  defs.forEach(([k,re])=>{
+    if(map[k]!=null) return;
+    const i = heads.findIndex(h=>re.test(h));
+    if(i>=0) map[k] = i;
+  });
+  return map;
+}
+function importedDateFocus(added){
+  const dates = Array.from(new Set(added.map(e=>e.date).filter(Boolean)));
+  if(dates.length===1 && dates[0]!==currentDate){
+    currentDate = dates[0];
+    saveJSON(LS_DATE, currentDate);
+    $('dateInput').value = currentDate;
+    return true;
+  }
+  return false;
+}
+function importCsv(txt){
+  const lines = txt.split(/\r?\n/).filter(l=>l.trim());
+  if(!lines.length){ toast('불러올 행이 없습니다'); return; }
+  let idx = {date:0, kind:1, name:2, desc:3, amount:4};   // 헤더 없는 예전 형식
+  let start = 0;
+  if(/날짜|일자|구분/.test(lines[0])){
+    const map = csvHeaderMap(csvCells(lines[0]));
+    if(map.amount != null) idx = map;   // 예전 5열·7열·상세열 모두 헤더 이름으로 맞춤
+    start = 1;
+  }
+  const added = [];
+  for(let i=start; i<lines.length; i++){
+    const clean = csvCells(lines[i]);
+    const get = k => (idx[k]!=null && clean[idx[k]]!=null) ? String(clean[idx[k]]).trim() : '';
+    const amount = parseNum(get('amount'));
+    const nm = get('name');
+    const ds = get('desc');
+    if(!amount || !nm || nm==='합계' || ds==='합계') continue;   // 합계·빈 행 제외
+    const kindCell = get('kind');
+    const isLabor = /중기|일용/.test(kindCell);
+    let detail = null;
+    if(isLabor){
+      if(get('people')!=='' || get('wage')!==''){
+        const hd = parseNum(get('hd')), hn = parseNum(get('hn')), hp = parseNum(get('hp')), hh = parseNum(get('hh'));
+        detail = {people:parseNum(get('people')), wage:parseNum(get('wage')), hd, hn, hp, hh,
+                  hours: hd + hn*1.5 + hp*1.6 + hh*0.5};
+      }
+    }else if(get('rate')!==''){
+      detail = {
+        rate: parseNum(get('rate')), day: parseNum(get('day')), night: parseNum(get('night')),
+        deep: parseNum(get('deep')), hol: parseNum(get('hol')), heat: parseNum(get('heat')),
+        jobKind: jobKindFromText(get('jobKind')) || 'both'
+      };
+    }
+    const en = {
+      id:'e'+Date.now()+Math.random().toString(36).slice(2,8),
+      date: get('date') || currentDate,
+      kind: isLabor ? 'labor' : 'bulk',
+      name: nm,
+      vendor: get('vendor'),
+      place: get('place'),
+      desc: ds,
+      amount: Math.round(amount), detail
+    };
+    entries.push(en); added.push(en);
+  }
+  if(added.length){
+    const moved = importedDateFocus(added);
+    saveEntries(); renderSum();
+    toast(added.length+'건을 불러왔습니다'+(moved ? ' ('+currentDate+' 작업으로 이동)' : ''));
+  }
+  else toast('불러올 행이 없습니다');
+}
+$('clearDay').onclick = ()=>{
+  if(!dayEntries().length){ toast('비울 작업이 없습니다'); return; }
+  if(confirm(`${currentDate} 작업 ${dayEntries().length}건을 모두 지울까요?`)){
+    entries = entries.filter(e=>e.date!==currentDate);
+    saveEntries(); renderSum(); toast('비웠습니다');
+  }
+};
+
+/* ══════════ 단가표 ══════════ */
+function renderPrices(){
+  const tbody = $('priceBody');
+  tbody.innerHTML = '';
+  let lastGroup = null;
+  const MAIN = [['ship','선내'],['shore','선측'],['ud','직하차'],['uu','직상차'],['inbound','입고'],['load','상차']];
+  const ETC  = [['pick','적출'],['pickin','적입'],['pack','포장'],['transfer','이적'],['out','출고']];
+  prices.forEach((p, i)=>{
+    const g = p.group || '직접 추가';
+    if(g !== lastGroup){
+      lastGroup = g;
+      const tr = document.createElement('tr');
+      tr.className = 'grpRow';
+      tr.innerHTML = `<td colspan="9">${escapeHtml(g)}</td>`;
+      tbody.appendChild(tr);
+    }
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="name">${escapeHtml(p.name)}<small>${p.src==='2023'?'2023':p.src==='2026'?'2026':escapeHtml(p.src||'직접')}</small>${p.code ? `<span class="code">${escapeHtml(p.code)}</span>` : ''}</td>
+      ${MAIN.map(([f])=>`<td><input data-i="${i}" data-f="${f}" value="${p[f]==null?'':p[f]}" inputmode="decimal"></td>`).join('')}
+      <td><button class="more" data-more="${i}" title="적출·적입·포장·이적·출고 단가">⋯</button></td>
+      <td><button class="delr" data-rm="${i}" title="삭제">✕</button></td>`;
+    tbody.appendChild(tr);
+
+    const sub = document.createElement('tr');
+    sub.className = 'etcRow';
+    sub.style.display = 'none';
+    sub.innerHTML = `<td colspan="9"><div class="etcGrid">${
+      ETC.map(([k,label])=>`<div><label>${label}</label><input data-i="${i}" data-etc="${k}" value="${(p.etc && p.etc[k]!=null) ? p.etc[k] : ''}" inputmode="decimal"></div>`).join('')
+    }</div></td>`;
+    tbody.appendChild(sub);
+  });
+
+  tbody.querySelectorAll('input[data-f]').forEach(inp=>{
+    inp.addEventListener('change', ()=>{
+      const i = +inp.dataset.i, f = inp.dataset.f;
+      const v = inp.value.trim();
+      prices[i][f] = v==='' ? null : parseNum(v);
+      if(prices[i].src) prices[i].src = '수정';
+      saveJSON(LS_PRICES, prices);
+      inp.value = (prices[i][f]==null) ? '' : prices[i][f];
+      renderItemOptions();
+      toast('단가를 저장했습니다');
+    });
+  });
+  tbody.querySelectorAll('input[data-etc]').forEach(inp=>{
+    inp.addEventListener('change', ()=>{
+      const i = +inp.dataset.i, k = inp.dataset.etc;
+      const v = inp.value.trim();
+      if(!prices[i].etc) prices[i].etc = {};
+      prices[i].etc[k] = v==='' ? null : parseNum(v);
+      if(prices[i].src) prices[i].src = '수정';
+      saveJSON(LS_PRICES, prices);
+      inp.value = (prices[i].etc[k]==null) ? '' : prices[i].etc[k];
+      renderItemOptions();
+      toast('단가를 저장했습니다');
+    });
+  });
+  tbody.querySelectorAll('[data-more]').forEach(b=>{
+    b.onclick = ()=>{
+      const sub = b.closest('tr').nextElementSibling;
+      if(sub) sub.style.display = (sub.style.display === 'none') ? '' : 'none';
+    };
+  });
+  tbody.querySelectorAll('[data-rm]').forEach(b=>{
+    b.onclick = ()=>{
+      const i = +b.dataset.rm;
+      if(!confirm(`'${prices[i].name}' 품목을 삭제할까요?`)) return;
+      prices.splice(i,1);
+      saveJSON(LS_PRICES, prices);
+      renderPrices(); renderItemOptions();
+    };
+  });
+}
+
+$('addItem').onclick = ()=>{
+  const name = prompt('추가할 품목 이름을 입력하세요');
+  if(!name || !name.trim()) return;
+  prices.push(normalizePrice({name:name.trim(), src:'직접', group:'직접 추가'}));
+  saveJSON(LS_PRICES, prices);
+  renderPrices(); renderItemOptions();
+  toast('품목을 추가했습니다');
+};
+$('exportPrices').onclick = ()=>{
+  download(`단가표_2026_${todayStr()}.json`,
+    JSON.stringify(prices.map(p=>({
+      name:p.name, code:p.code, ship:p.ship, shore:p.shore, ud:p.ud, uu:p.uu,
+      inbound:p.inbound, load:p.load, etc:p.etc, memo:p.memo
+    })), null, 2), 'application/json');
+};
+$('copyPricesTable').onclick = ()=>{
+  const hd = ['품목','품목코드','선내','선 측','직하차','직상차','입고','상차','적출','적입','포장','이적','출고'];
+  const lines = [hd.join('\t')];
+  prices.forEach(p=>{
+    const e = p.etc || {};
+    lines.push([p.name, p.code||'', p.ship, p.shore, p.ud, p.uu, p.inbound, p.load, e.pick, e.pickin, e.pack, e.transfer, e.out]
+      .map(v=>v==null?'':v).join('\t'));
+  });
+  copyText(lines.join('\n'), '단가표를 복사했습니다(엑셀에 바로 붙여넣기)');
+};
+$('importPricesBtn').onclick = ()=>$('priceFile').click();
+$('priceFile').onchange = ev=>{
+  const f = ev.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const d = JSON.parse(String(r.result));
+      const arr = Array.isArray(d) ? d : (d.prices||[]);
+      if(!arr.length) throw new Error('empty');
+      arr.forEach(it=>{
+        if(!it.name) return;
+        const ex = prices.find(p=>p.name===it.name);
+        const val = {
+          ship: it.ship==null?null:parseNum(it.ship), shore: it.shore==null?null:parseNum(it.shore),
+          ud: it.ud==null?null:parseNum(it.ud), uu: it.uu==null?null:parseNum(it.uu),
+          inbound: it.inbound==null?null:parseNum(it.inbound), load: it.load==null?null:parseNum(it.load)
+        };
+        if(it.etc && typeof it.etc==='object'){
+          val.etc = {};
+          ['pick','pickin','pack','transfer','out'].forEach(k=>{ val.etc[k] = it.etc[k]==null?null:parseNum(it.etc[k]); });
+        }
+        if(ex){ Object.assign(ex, val, {src:'수정'}); if(!ex.etc) ex.etc = {pick:null,pickin:null,pack:null,transfer:null,out:null}; }
+        else prices.push(normalizePrice(Object.assign({name:it.name, code:it.code, src:'수정', group:'불러온 단가'}, val)));
+      });
+      saveJSON(LS_PRICES, prices);
+      renderPrices(); renderItemOptions();
+      toast(arr.length + '개 단가를 불러왔습니다');
+    }catch(e){ toast('단가 파일을 읽을 수 없습니다'); }
+    ev.target.value='';
+  };
+  r.readAsText(f,'utf-8');
+};
+$('resetPrices').onclick = ()=>{
+  if(!confirm('단가와 일당을 2026 공식 단가·기본 일당으로 되돌릴까요? (이 브라우저에서 고친 값이 사라집니다. 저장해 둔 당일 작업 내역은 그대로 남습니다)')) return;
+  prices = flattenBase().map(normalizePrice);
+  localStorage.removeItem(LS_PRICES);
+  defaultWage = DEFAULT_LABOR_WAGE;
+  localStorage.removeItem(LS_WAGE);
+  $('wageInput').value = fmtWage(defaultWage);
+  $('laborWage').value = fmtWage(defaultWage);
+  renderPrices(); renderItemOptions();
+  toast('2026 공식 단가로 초기화했습니다');
+};
+
+$('wageInput').addEventListener('change', ()=>{
+  const v = parseNum($('wageInput').value) || DEFAULT_LABOR_WAGE;
+  defaultWage = v;
+  saveJSON(LS_WAGE, v);
+  $('wageInput').value = fmtWage(v);
+  $('laborWage').value = fmtWage(v);
+  updateLaborPreview();
+  toast('일당을 저장했습니다');
+});
+
+/* ══════════ 날짜 ══════════ */
+$('dateInput').value = currentDate;
+$('dateInput').onchange = ()=>{
+  currentDate = $('dateInput').value || todayStr();
+  saveJSON(LS_DATE, currentDate);
+  renderSum();
+  loadSheetWorkers({ silent:true });
+};
+
+/* ══════════ 주소 파라미터 (?date=YYYY-MM-DD&workers=N) ══════════ */
+(function applyUrlParams(){
+  let q;
+  try{ q = new URLSearchParams(location.search); }catch(e){ return; }
+  let touched = false, appliedW = 0, appliedAway = 0, appliedField = 0;
+  const d = q.get('date');
+  if(d && /^\d{4}-\d{2}-\d{2}$/.test(d)){
+    currentDate = d;
+    saveJSON(LS_DATE, currentDate);
+    $('dateInput').value = currentDate;
+    touched = true;
+  }
+  const w = parseInt(q.get('workers'), 10);
+  if(w > 0){ workers = w; saveJSON(LS_WORKERS, workers); appliedW = w; touched = true; }
+  const fld = parseInt(q.get('field'), 10), aw = parseInt(q.get('away'), 10);
+  if(aw > 0) appliedAway = aw;
+  else if(w > 0){
+    const a = attFor(currentDate);
+    if(a){ appliedAway = attAway(a); appliedField = attField(a); }
+  }
+  if(fld > 0) appliedField = fld;
+  if(touched){
+    try{ history.replaceState(null, '', location.pathname); }catch(e){}
+    setTimeout(()=>{
+      const f = appliedField > 0 ? appliedField : (appliedW - appliedAway);
+      toast(appliedW
+        ? (appliedAway > 0
+            ? `임금 계산 ${appliedW}명 (현장 ${f} + 해외휴가 ${appliedAway}명 유급) · ${dateKo(currentDate)} 적용`
+            : `출근 체크 ${appliedW}명 · ${dateKo(currentDate)} 적용`)
+        : `${dateKo(currentDate)} 작업으로 이동`);
+    }, 350);
+  }
+})();
+
+/* ══════════ 시작 ══════════ */
+renderPresets();
+renderItemOptions();
+$('laborWage').value = fmtWage(defaultWage);
+$('wageInput').value = fmtWage(defaultWage);
+updateLaborPreview();
+updateBulkPreview();
+renderSum();
+renderPrices();
+setTimeout(()=>loadSheetWorkers({ silent:true }), 200);
+</script>
+</body>
+</html>

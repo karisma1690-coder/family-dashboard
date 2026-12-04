@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2545">
+<meta name="robots" content="noindex,nofollow">
+<title>반별 출근 입력 · 울산항운노조 일반연락소</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+<style>
+:root{
+  --bg:#eef2f7; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#dbe3ee;
+  --brand:#0b2545; --brand2:#1653a5; --ok:#0f7a4d; --okbg:#e7f7ee; --okline:#a9e0bf;
+  --r:16px; --sh:0 1px 2px rgba(15,23,42,.06),0 6px 20px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.45;
+  padding-bottom:calc(150px + env(safe-area-inset-bottom));
+}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em}
+button{font-family:inherit}
+input,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+
+/* ── 상단 ── */
+.topbar{background:linear-gradient(160deg,#0b2545,#123a6b 60%,#1653a5);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+.brand{display:flex;gap:10px;align-items:center}
+.brand .logo{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:20px}
+.brand h1{font-size:18px}
+.brand .sub{font-size:12px;color:#bcd3f0;margin:2px 0 0}
+.dateRow{margin-top:12px;display:flex;gap:8px;align-items:center}
+.dateRow label{font-size:12px;color:#bcd3f0;white-space:nowrap}
+.dateRow input{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:9px 12px;font-weight:600}
+.dateRow input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.85}
+.dateRow .todayBtn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#fff;border-radius:10px;padding:9px 10px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.banRow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.banRow button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#fff;border-radius:10px;padding:11px 0;font-size:14px;font-weight:800;cursor:pointer}
+.banRow button.on{background:#fff;color:#0b2545;border-color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+
+/* ── 출근/공수 탭 ── */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:12px;background:rgba(0,0,0,.18);border-radius:12px;padding:4px}
+.tabs button{border:0;background:transparent;color:#c9dcf5;border-radius:9px;padding:9px 0;font-size:13.5px;font-weight:800;cursor:pointer}
+.tabs button.on{background:#fff;color:#0b2545;box-shadow:0 2px 8px rgba(0,0,0,.16)}
+
+/* ── 요약 ── */
+.hero{margin:12px 12px 0;background:linear-gradient(160deg,#0f7a4d,#0b6a43);color:#fff;border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
+.hero .who{font-size:12.5px;font-weight:800;color:#c7f0da;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.hero .who b{color:#fff;font-size:14px}
+.hero .cols{display:grid;grid-template-columns:1fr 1.08fr;gap:9px;align-items:end;margin-top:3px}
+.hero .k{font-size:12.5px;color:#c7f0da;font-weight:700;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.hero .cols .k em{font-style:normal;font-size:10.5px;font-weight:800;color:#0b3b2a;background:#bff0d4;border-radius:20px;padding:1px 7px;white-space:nowrap}
+.hero .v{display:flex;align-items:baseline;gap:4px;margin-top:1px}
+.hero .v span{font-size:40px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05}
+.hero .v small{font-size:15px;font-weight:700;color:#d9f5e6}
+.hero .pay{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.26);border-radius:12px;padding:7px 10px 5px}
+.hero .pay .k{color:#eafcf1}
+.hero .pay .v span{font-size:35px}
+.hero .payline{margin-top:9px;font-size:12.5px;font-weight:700;color:#d9f5e6;background:rgba(0,0,0,.14);border-radius:9px;padding:7px 10px;line-height:1.45;word-break:keep-all}
+.hero .payline b{color:#fff;font-size:13.5px;font-variant-numeric:tabular-nums}
+.hero .split{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:11px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22)}
+.hero .split div > span{display:block;font-size:10.5px;color:#c7f0da;font-weight:700;white-space:nowrap}
+.hero .split div b{font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hero .split div b i{font-style:normal;font-size:12px;font-weight:700;opacity:.75}
+
+main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;color:#475569;font-weight:800;letter-spacing:.01em;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h2 .hint{font-size:12px;font-weight:700;color:#94a3b8;white-space:nowrap}
+
+/* ── 반 선택 ── */
+.pickGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.pickGrid button{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:16px 8px;font-size:16px;font-weight:800;color:#1e293b;cursor:pointer;text-align:center}
+.pickGrid button small{display:block;font-size:11.5px;font-weight:700;color:#94a3b8;margin-top:3px}
+.pickGrid button:active{transform:scale(.98)}
+
+/* ── 명단 ── */
+.legend{display:flex;gap:10px;align-items:center;font-size:11.5px;color:#64748b;margin-bottom:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:3px;vertical-align:-2px;border:1.5px solid}
+.legend .c-in{background:#e7f7ee;border-color:#a9e0bf}
+.legend .c-away{background:#e2f7f3;border-color:#8fd8c8}
+.legend .c-edu{background:#fdf6e2;border-color:#e8cf8a}
+.legend .c-inj{background:#f3e8ff;border-color:#cdb0f5}
+.legend .c-ind{background:#fff2e0;border-color:#f5c98a}
+.legend .c-sick{background:#e6f0ff;border-color:#a9c6f7}
+.legend .c-disc{background:#fbe9f0;border-color:#dfa9bf}
+.legend .c-out{background:#fdecec;border-color:#f1b9b9}
+.legend .c-dang{background:#e7edff;border-color:#a9bdf7}
+.legend .c-budang{background:#e0f4f9;border-color:#8fd0e0}
+.legend .c-oehang{background:#e4e6f7;border-color:#a8acdf}
+.legendNote{font-size:11.5px;color:#94a3b8;font-weight:700;margin:-4px 0 10px;line-height:1.45}
+.grp{font-size:13px;color:#334155;font-weight:800;margin:14px 0 7px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.grp:first-of-type{margin-top:0}
+.grp span{font-size:11.5px;color:#94a3b8;font-weight:700}
+.grid{display:grid;gap:5px}
+.grid.gu{grid-template-columns:repeat(5,1fr)}
+.grid.gb{grid-template-columns:repeat(7,1fr)}
+.grid.gs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+.tile{position:relative;height:44px;border-radius:10px;border:1.5px solid var(--b,#a9e0bf);background:var(--bg2,#e7f7ee);color:var(--c,#0f7a4d);font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .08s;padding:0}
+.tile:active{transform:scale(.93)}
+.tile.staff{font-size:13px;letter-spacing:-.04em}
+.tile[data-badge]::after{content:attr(data-badge);position:absolute;top:1px;right:4px;font-size:9px;font-weight:900;opacity:.95;letter-spacing:0}
+.tile.st-out{text-decoration:line-through;text-decoration-thickness:2px}
+/* 기간 등록으로 자동 반영된 타일 — 왼쪽 위 점 */
+.tile[data-per]::before{content:'';position:absolute;left:3px;top:3px;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55}
+.st-in{--c:#0f7a4d;--b:#a9e0bf;--bg2:#e7f7ee}
+.st-away{--c:#0b6b58;--b:#8fd8c8;--bg2:#e2f7f3}
+/* 교육 — 해외휴가와 같은 유급 계열이지만 금색으로 구분 */
+.st-edu{--c:#8a6508;--b:#e8cf8a;--bg2:#fdf6e2}
+.st-inj{--c:#6b21a8;--b:#cdb0f5;--bg2:#f3e8ff}
+.st-ind{--c:#a1560a;--b:#f5c98a;--bg2:#fff2e0}
+.st-sick{--c:#1653a5;--b:#a9c6f7;--bg2:#e6f0ff}
+/* 징계 — 제외 계열이지만 붉은 열외와 다른 자주색으로 구분 */
+.st-disc{--c:#7c2d4a;--b:#dfa9bf;--bg2:#fbe9f0}
+.st-out{--c:#c02b2b;--b:#f1b9b9;--bg2:#fdecec}
+/* 당직 계열 — 근무 상태(현장·임금 모두 포함). 색은 파랑·남색 계열로 구분 */
+.st-dang{--c:#1d4ed8;--b:#a9bdf7;--bg2:#e7edff}
+.st-budang{--c:#0e7490;--b:#8fd0e0;--bg2:#e0f4f9}
+.st-oehang{--c:#312e81;--b:#a8acdf;--bg2:#e4e6f7}
+@media(min-width:640px){
+  .grid.gb{grid-template-columns:repeat(10,1fr)}
+  .tile{height:46px}
+}
+
+/* ── 기간 등록 ── */
+.pform{display:grid;grid-template-columns:1.2fr 1.2fr;gap:8px;margin-bottom:9px}
+.pform label{display:block;font-size:11.5px;font-weight:800;color:#64748b}
+.pform select,.pform input{width:100%;margin-top:4px;border:1.5px solid var(--line);border-radius:10px;padding:9px 8px;font-size:14px;font-weight:700;background:#fff;color:var(--ink)}
+.pform select:focus,.pform input:focus{outline:2px solid #a9c6f7;outline-offset:0}
+.plist{margin-top:12px}
+.plist .ph{font-size:11.5px;font-weight:800;color:#64748b;margin-bottom:6px}
+.pitem{display:flex;gap:7px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:8px 9px;margin-bottom:6px;font-size:12.5px;font-weight:700;color:#334155;background:#fbfcfe;flex-wrap:wrap}
+.pitem .who{font-weight:800;color:#0b2545;white-space:nowrap}
+.pitem .st{flex:0 0 auto;border-radius:7px;padding:1px 7px;font-size:11.5px;font-weight:800;border:1.5px solid var(--b);background:var(--bg2);color:var(--c)}
+.pitem .dt{color:#475569;font-variant-numeric:tabular-nums;font-size:12px}
+.pitem .day{color:#94a3b8;font-size:11.5px}
+.pitem .now{font-size:10.5px;font-weight:800;border-radius:20px;padding:1px 7px;background:#e7f7ee;color:#0b6f47;border:1px solid #a9e0bf}
+.pitem .now.next{background:#eef4ff;color:#1653a5;border-color:#b9cdf2}
+.pitem .now.past{background:#f1f5f9;color:#94a3b8;border-color:#e2e8f0}
+.pitem .del{margin-left:auto;border:1.5px solid #f1b9b9;background:#fff;color:#c02b2b;border-radius:9px;padding:5px 9px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.pempty{font-size:12px;color:#94a3b8;font-weight:700;padding:2px 0;line-height:1.5}
+
+/* ── 공수 체크 ── */
+.gsTotal{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:6px;margin-bottom:11px}
+.gsTotal div{background:#f4f8fd;border:1px solid #dce7f5;border-radius:11px;padding:8px 10px;font-size:11.5px;font-weight:800;color:#5c7391;white-space:nowrap}
+.gsTotal div b{display:block;font-size:21px;color:#0b2545;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.2;margin-top:1px}
+.gsTotal div b i{font-style:normal;font-size:11px;font-weight:800;color:#7d93ad;margin-left:2px}
+.gsTotal div.sum{background:#0f7a4d;border-color:#0f7a4d;color:#c7f0da}
+.gsTotal div.sum b{color:#fff}
+.gsTotal div.sum b i{color:#d9f5e6}
+.gsTop{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:12px}
+.gcellGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:6px}
+.gcell{border:1.5px solid var(--line);border-radius:11px;background:#fff;padding:5px 5px 6px;text-align:center}
+.gcell .n{font-size:13.5px;font-weight:800;color:#334155;font-variant-numeric:tabular-nums;line-height:1.2;padding-bottom:4px}
+.gcell .n small{font-size:10px;font-weight:800;color:#94a3b8;margin-right:1px}
+.gcell .bs{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.gcell .bs button{border:1.5px solid #dbe3ee;background:#f7fafd;color:#7b8ca1;border-radius:8px;font-size:11px;font-weight:800;padding:8px 0;cursor:pointer;line-height:1}
+.gcell .bs button:active{transform:scale(.96)}
+.gcell .bs button.on[data-slot="d"]{border-color:#0f7a4d;background:#e7f7ee;color:#0b6a43}
+.gcell .bs button.on[data-slot="n"]{border-color:#1d4ed8;background:#e7edff;color:#1d4ed8}
+.gcell.has{border-color:#b9e5ca;background:#fbfefc}
+.gsPrev{margin-top:11px;background:#f7fafd;border:1px dashed #cfdcee;border-radius:11px;padding:9px 11px;font-size:12px;line-height:1.55;color:#475569;font-weight:700;word-break:keep-all}
+.gsPrev b{color:#0b2545}
+
+/* ── 어제 안내 ── */
+.banner{display:flex;gap:8px;align-items:center;background:#f2f8ff;border:1px solid #cddff7;border-radius:11px;padding:9px 11px;margin-bottom:10px;font-size:12.5px;color:#1e3a5f;font-weight:700;flex-wrap:wrap}
+.banner b{color:#1653a5}
+.banner button{margin-left:auto;border:1.5px solid #a9c6f7;background:#fff;color:#1653a5;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+
+/* ── 요약 칩 ── */
+.srow{display:flex;gap:7px;align-items:flex-start;font-size:13.5px;padding:5px 0;border-bottom:1px dashed #edf2f8}
+.srow:last-child{border-bottom:0}
+.srow .tag{flex:0 0 auto;border-radius:7px;padding:1px 7px;font-size:12px;font-weight:800;border:1.5px solid var(--b);background:var(--bg2);color:var(--c)}
+.srow b{flex:0 0 auto;font-variant-numeric:tabular-nums;color:#334155;min-width:38px}
+.srow .nums{flex:1;color:#334155;word-break:break-all;line-height:1.6}
+.srow .none{color:#9aa8bb;font-weight:700}
+.totalRow{margin-top:10px;background:#f7fafd;border-radius:11px;padding:10px 11px;font-size:13px;line-height:1.65;color:#334155;word-break:keep-all}
+.totalRow b{color:#0b2545;font-variant-numeric:tabular-nums}
+.totalRow .big{font-size:15px}
+
+/* ── 보고 ── */
+pre.report{margin:0 0 10px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;background:#f7fafd;border:1px dashed #cfdcee;border-radius:12px;padding:12px;font-size:13px;line-height:1.65;color:#1e293b;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.saveLine{display:flex;gap:6px;align-items:center;font-size:11.5px;font-weight:800;color:#0b6f47;background:#eefaf3;border:1px solid #b9e5ca;border-radius:10px;padding:7px 10px;margin:0 0 9px;line-height:1.4}
+.saveLine.err{color:#a83232;background:#fdecec;border-color:#f1b9b9}
+.btn{border:0;border-radius:12px;font-weight:800;cursor:pointer;padding:13px 10px;font-size:14px}
+.btn.primary{background:linear-gradient(180deg,#0f7a4d,#0b6a43);color:#fff;box-shadow:0 4px 14px rgba(15,122,77,.26)}
+.btn.blue{background:linear-gradient(180deg,#1653a5,#10448a);color:#fff;box-shadow:0 4px 14px rgba(22,83,165,.26)}
+.btn.ghost{background:#fff;border:1.5px solid var(--line);color:#334155}
+.btn.ghost:active,.btn.primary:active,.btn.blue:active{transform:translateY(1px)}
+.btn.sm{padding:11px 8px;font-size:13px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.hintline{font-size:12px;color:#64748b;margin-top:10px;line-height:1.55;background:#f7fafd;border-radius:10px;padding:9px 10px;word-break:keep-all}
+.hintline b{color:var(--brand2)}
+
+/* ── 하단 고정 바 ── */
+.bottomBar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  box-shadow:0 -6px 18px rgba(15,23,42,.06)
+}
+.bottomBar .bbTop{max-width:760px;margin:0 auto}
+.bottomBar .bbHint{max-width:760px;margin:0 auto 7px;text-align:center;font-size:11.5px;font-weight:800;color:#64748b;line-height:1.4;word-break:keep-all}
+.bottomBar .bbHint.on{color:#b45309}
+.bottomBar .bbHint.ok{color:#0b6f47}
+.bottomBar .bbSub{max-width:760px;margin:6px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.bottomBar .reset{border:1.5px solid var(--line);background:#fff;color:#334155;border-radius:11px;font-size:12px;font-weight:800;padding:10px 4px;line-height:1.2;cursor:pointer;white-space:nowrap}
+.bottomBar .copy{font-size:16px;padding:15px 8px;border-radius:13px;width:100%}
+.bottomBar .bbSub .btn{padding:10px 4px;font-size:12px;border-radius:11px;white-space:nowrap}
+
+/* ── 상태 선택 시트 ── */
+.sheetWrap{position:fixed;inset:0;z-index:60}
+.sheetWrap[hidden]{display:none}
+.sheetBg{position:absolute;inset:0;background:rgba(15,23,42,.42)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(15,23,42,.18);animation:up .18s ease-out;max-width:640px;margin:0 auto;max-height:90vh;overflow:auto}
+@keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+.sheet .top{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.sheet .top b{font-size:17px}
+.sheet .top .cur{font-size:12px;font-weight:800;color:#64748b}
+.sheet .top .x{margin-left:auto;border:1.5px solid var(--line);background:#fff;color:#475569;border-radius:10px;padding:7px 13px;font-size:13px;font-weight:800;cursor:pointer}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt button{border:1.5px solid var(--b);background:var(--bg2);color:var(--c);border-radius:13px;padding:12px 10px;text-align:left;cursor:pointer;font-weight:800}
+.opt button small{display:block;font-size:10.5px;font-weight:700;opacity:.8;margin-top:2px;line-height:1.35}
+.opt button.on{box-shadow:0 0 0 2.5px #0b2545 inset;border-color:#0b2545}
+.sheet .per{font-size:12px;font-weight:700;color:#475569;background:#f7fafd;border:1px dashed #cfdcee;border-radius:10px;padding:8px 10px;margin-bottom:10px;line-height:1.5;word-break:keep-all}
+.sheet .per b{color:#0b2545}
+
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:#0f172a;color:#fff;font-size:13.5px;font-weight:600;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.foot{text-align:center;color:#9aa8bb;font-size:11px;padding:4px 0 14px;line-height:1.7}
+.foot a{color:#7b8ca1;font-weight:700}
+details.help{margin-top:10px;font-size:12.5px;color:#54637a}
+details.help summary{cursor:pointer;font-weight:700;color:var(--brand2);font-size:12.5px}
+details.help .body{margin-top:8px;line-height:1.75;background:#f8fafd;border-radius:10px;padding:10px}
+details.help .body b{color:#0b2545}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">📋</div>
+    <div>
+      <h1>반별 출근 입력</h1>
+      <p class="sub">울산항운노조 일반연락소 · 번호로만 쓰는 반장님 화면</p>
+    </div>
+  </div>
+  <div class="dateRow">
+    <label for="dateInput">작업일자</label>
+    <input type="date" id="dateInput">
+    <button type="button" class="todayBtn" id="btnToday">오늘</button>
+  </div>
+  <div class="banRow" id="banRow"></div>
+  <div class="tabs" id="tabs" role="tablist" hidden>
+    <button type="button" data-tab="att" class="on" role="tab" aria-selected="true">출근 체크</button>
+    <button type="button" data-tab="gs" role="tab" aria-selected="false">공수 체크</button>
+  </div>
+</header>
+
+<div class="hero" id="hero" hidden>
+  <div class="who">
+    <span id="heroBan">1반</span>
+    <span id="heroDate">2026-12-04</span>
+  </div>
+  <div class="cols">
+    <div>
+      <div class="k">현장 출근</div>
+      <div class="v"><span id="fieldNum">0</span><small>명</small></div>
+    </div>
+    <div class="pay">
+      <div class="k">임금 계산 <em id="awayNote">해외휴가 +0</em></div>
+      <div class="v"><span id="payNum">0</span><small>명</small></div>
+    </div>
+  </div>
+  <div class="payline" id="payLine">현장 출근 0명 = 임금 계산 0명</div>
+  <div class="split">
+    <div><span>신호수(우)</span><b><span id="uSum">0</span><i id="uAll">/5</i></b></div>
+    <div><span>반원(반)</span><b><span id="bSum">0</span><i id="bAll">/17</i></b></div>
+    <div><span>간부</span><b><span id="sSum">0</span><i id="sAll">/1</i></b></div>
+  </div>
+</div>
+
+<main>
+  <div class="card" id="pickCard">
+    <h2>반을 골라 주세요 <span class="hint">링크에 반이 들어 있으면 자동으로 열립니다</span></h2>
+    <div class="pickGrid" id="pickGrid"></div>
+  </div>
+
+  <div class="card" id="rosterCard" hidden>
+    <h2>명단 <span class="hint" id="rosterHint">번호를 누르면 상태를 고릅니다</span></h2>
+    <div class="legend">
+      <span><i class="c-in"></i>출근</span>
+      <span><i class="c-dang"></i>당직</span>
+      <span><i class="c-budang"></i>부당직</span>
+      <span><i class="c-oehang"></i>외부당직</span>
+      <span><i class="c-away"></i>해외휴가</span>
+      <span><i class="c-edu"></i>교육</span>
+      <span><i class="c-inj"></i>산재</span>
+      <span><i class="c-ind"></i>공상</span>
+      <span><i class="c-sick"></i>질병</span>
+      <span><i class="c-disc"></i>징계</span>
+      <span><i class="c-out"></i>일반 열외</span>
+    </div>
+    <div class="legendNote">※ 당직·부당직·외부당직은 간부(연락원·총무·소장)만 고를 수 있습니다 · 타일 왼쪽 위 점은 <b>기간 등록</b>으로 자동 반영된 상태입니다</div>
+    <div class="banner" id="prevBanner" hidden>
+      <span>어제 <b id="prevDate"></b> 입력이 있습니다.</span>
+      <button type="button" id="prevApply">어제와 동일</button>
+    </div>
+    <div id="rosterBox"></div>
+  </div>
+
+  <div class="card" id="periodCard" hidden>
+    <h2>기간 등록 <span class="hint">여러 날 계속되는 사유</span></h2>
+    <div class="pform">
+      <label>번호<select id="pKey"></select></label>
+      <label>사유<select id="pSt"></select></label>
+      <label>시작일<input type="date" id="pStart"></label>
+      <label>종료일<input type="date" id="pEnd"></label>
+    </div>
+    <button class="btn blue sm" id="pAdd" type="button" style="width:100%">기간 등록</button>
+    <div class="plist" id="pList"></div>
+    <div class="hintline">
+      등록한 기간의 날짜는 <b>자동으로 같은 상태</b>가 반영됩니다(현장·임금 집계와 저장 내용에 그대로 반영).<br>
+      하루만 다르게 하려면 그 날짜에서 <b>번호를 눌러 상태를 바꾸면</b> 되고, 기간 등록은 그대로 남습니다.
+    </div>
+  </div>
+
+  <div class="card" id="sumCard" hidden>
+    <h2>상태별 정리 <span class="hint" id="sumHint"></span></h2>
+    <div id="sumBox"></div>
+    <div class="totalRow" id="totalBox"></div>
+  </div>
+
+  <div class="card" id="gsCard" hidden>
+    <h2>공수 체크 <span class="hint">신호수·반원 · 하루 최대 2공수</span></h2>
+    <div class="gsTotal" id="gsTotal"></div>
+    <div class="gsTop">
+      <button class="btn primary sm" id="gsAllDay" type="button">전원 주간 체크</button>
+      <button class="btn ghost sm" id="gsClear" type="button">공수 지우기</button>
+    </div>
+    <div id="gsBox"></div>
+    <div class="gsPrev" id="gsReport"></div>
+    <div class="hintline">
+      번호별로 <b>주간</b>·<b>철야</b>를 누를 때마다 체크·해제됩니다. 둘 다 누르면 <b>2공수</b>이고, <b>간부는 공수 대상이 아닙니다</b>.
+    </div>
+  </div>
+
+  <div class="card" id="reportCard" hidden>
+    <h2>저장 내용 <span class="hint">저장하면 총무님 구글 시트에 바로 반영됩니다</span></h2>
+    <pre class="report" id="reportBox"></pre>
+    <div class="saveLine" id="saveLine" hidden>✔ <span id="saveState">저장 완료</span></div>
+    <div class="saveLine" id="syncLine" hidden></div>
+    <button class="btn ghost sm" id="btnPrev2" type="button" style="width:100%">↩ 어제와 동일</button>
+    <div class="hintline">
+      맨 아래 <b>💾 저장하기</b>를 누르면 이 내용이 총무님 <b>구글 시트</b>에 바로 기록되고,
+      <a href="attendance.html" style="color:#1653a5;font-weight:800">출근 인원 체크</a>와
+      <a href="index.html" style="color:#1653a5;font-weight:800">노임 정산기</a>에서 자동으로 불러와집니다.
+    </div>
+  </div>
+
+  <details class="help" id="helpCard" hidden>
+    <summary>이 화면 사용법</summary>
+    <div class="body">
+      1) 위에서 <b>반</b>을 고르면 그 반 명단만 나옵니다. 반장님 링크(<b>?ban=1</b> ~ <b>?ban=5</b>)로 열면 바로 그 반이 열립니다.<br>
+      2) <b>출근 체크</b> 탭에서 <b>번호를 누르면</b> 상태를 고를 수 있습니다. 처음에는 <b>전부 출근</b>입니다.<br>
+      3) <b>당직·부당직·외부당직</b>은 <b>간부(연락원·총무·소장)</b> 타일에서만 고를 수 있습니다. 셋 다 <b>근무</b>라서 <b>현장 출근과 임금 계산 인원에 출근과 똑같이 1명씩 들어갑니다</b>(타일 우상단에 <b>당·부·외</b> 표시).<br>
+      3-1) <b>신호수(우)·반원(반)</b>은 <b>출근·해외휴가·교육·산재·공상·질병·징계·일반 열외</b> 8종만 고를 수 있습니다. <b>해외휴가·교육</b>은 유급이라 <b>현장 출근에서는 빠지지만 임금 계산 인원에는 들어갑니다</b>(교육은 타일 우상단 <b>교</b>, 금색). 산재·공상·질병·<b>징계</b>·일반 열외는 현장 출근과 임금 계산 <b>둘 다에서 빠집니다</b>(징계는 <b>징</b>, 자주색).<br>
+      4) 위의 <b>공수 체크</b> 탭으로 바꾸면 <b>신호수(우)·반원(반)</b>의 <b>주간·철야</b> 공수를 번호별로 체크합니다. 하루 최대 <b>2공수</b>이고 간부는 대상이 아닙니다. <b>전원 주간 체크</b>로 한 번에 채울 수 있고, 위에 <b>주간·철야·계</b> 공수 합계가 나옵니다.<br>
+      5) 아래 <b>저장 내용</b> 카드에 <b>[2026-12-04 1반 출근] 현장 20명 / 임금 22명 / 해외휴가: 반3 / 교육: 반5 / 징계: 반9</b> 같은 한 줄 요약이 나오고, 공수를 체크했으면 뒤에 <b>| [공수] 주간 4 · 철야 2 · 계 6 (주간: 우1~2,반1~2 / 철야: 반3~4)</b>가 붙습니다. 이 내용이 그대로 시트에 저장됩니다.<br>
+      6) 입력은 <b>이 폰</b>에 저장되고, <b>저장</b>을 누르면 총무님 <b>구글 시트</b>로도 자동 전송됩니다. 이름·연락처는 없고 <b>번호와 직책만</b> 씁니다.<br>
+      7) 다음 날 다시 열면 <b>어제와 동일</b>을 눌러 출근 상태를 그대로 불러올 수 있습니다(공수는 따로 체크).<br>
+      8) <b>기간 등록</b> — 여러 날 계속되는 사유(해외휴가·교육·산재·공상·질병·징계·일반 열외)는 <b>기간 등록</b> 카드에서 <b>번호·사유·시작일·종료일</b>을 넣고 <b>기간 등록</b>을 누르면, 그 기간의 날짜마다 같은 상태가 <b>자동으로 반영</b>됩니다(현장·임금 집계와 저장 내용에 그대로 들어감). 등록한 기간은 목록에서 <b>삭제</b>할 수 있고, 하루만 다르게 하려면 그 날짜에서 번호를 눌러 상태를 바꾸면 됩니다(기간은 그대로 남습니다). 타일 왼쪽 위 <b>점</b>이 기간으로 반영된 표시입니다.<br>
+      9) <b>💾 저장하기</b> — 맨 아래 큰 버튼 하나만 누르면 됩니다. 출근·공수 입력이 <b>이 폰에 저장</b>되고 동시에 총무님 <b>구글 시트로 바로 전송</b>되어, 총무님 화면과 노임 정산기에 그대로 반영됩니다.<br>
+      10) 저장하면 버튼 위에 <b>✔ 구글 시트 반영 완료 (시각)</b> 표시가 남습니다. 아직 저장하지 않은 변경이 있으면 <b>저장하지 않은 변경이 있습니다</b>라고 나옵니다. 전송이 실패하면 빨간 글씨로 나오는데, 그때는 통신 상태를 확인하고 <b>💾 저장하기</b>를 다시 눌러 주세요(같은 반·날짜는 덮어써서 중복되지 않습니다).
+    </div>
+  </details>
+
+  <div class="foot">
+    이 폰에 저장 + 저장할 때 총무님 구글 시트로 자동 전송 · 이름·연락처 없이 번호·직책만<br>
+    전체 인원 확인은 <a href="attendance.html" id="linkAll">총무용 출근 체크</a>
+  </div>
+</main>
+
+<div class="bottomBar" id="bottomBar" hidden>
+  <div class="bbTop">
+    <div class="bbHint" id="bbHint">저장하면 총무님 구글 시트에 바로 반영됩니다</div>
+    <button class="btn primary copy" id="btnSave" type="button">💾 저장하기</button>
+  </div>
+  <div class="bbSub">
+    <button class="reset" id="btnAllIn" type="button">전체 출근</button>
+    <button class="btn ghost" id="btnPrevDay" type="button">↩ 어제와 동일</button>
+  </div>
+</div>
+
+<div class="sheetWrap" id="sheetWrap" hidden>
+  <div class="sheetBg" id="sheetBg"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="top">
+      <b id="sheetTitle">반 1</b>
+      <span class="cur" id="sheetCur"></span>
+      <button class="x" id="sheetClose" type="button">닫기</button>
+    </div>
+    <div class="per" id="sheetPer" hidden></div>
+    <div class="opt" id="sheetOpt"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   반별 출근 입력 (반장님용)
+   - 번호·직책만 사용 (실명·연락처 없음)
+   - 1반: 연락원, 우1~5,  반1~17
+     2반: 연락원, 우6~9,  반18~34
+     3반: 연락원, 총무,   우10~13, 반35~52
+     4반: 연락원, 소장,   우14~17, 반53~71
+     5반: 연락원, 우18~21, 반72~89
+   - 상태: 출근(기본) · 해외휴가(유급) · 교육(유급) · 산재 · 공상 · 질병 · 징계 · 일반 열외
+          + 당직 · 부당직 · 외부당직 (근무 — 현장·임금 모두 1명으로 포함, 간부만)
+   - 현장 출근 = 출근 + 당직 + 부당직 + 외부당직 / 임금 계산 = 현장 출근 + 해외휴가 + 교육
+   - 기간 등록: localStorage 'pw_ban_periods_v1'
+     [ { id, ban, key:'b35', st:'edu', start:'YYYY-MM-DD', end:'YYYY-MM-DD', at:ISO }, ... ]
+     해당 날짜가 기간 안이면 그 상태가 자동 반영(그 날짜에 직접 고른 상태가 우선)
+   - 공수: 신호수(우)·반원(반) 주간/철야 각 1, 하루 최대 2공수 (간부 제외)
+   - 저장·기간 등록/삭제 시 구글 시트(Apps Script 웹 앱)로 POST — kind:"ban_report" | "periods"
+   저장: localStorage 'pw_ban_att_v1'
+     { "YYYY-MM-DD": { "1": { "u3":"away", "b12":"inj" } } }   (출근은 저장하지 않음)
+   공수: localStorage 'pw_ban_gongsu_v1'
+     { "YYYY-MM-DD": { "3": { "u10":{"d":1,"n":1}, "b35":{"d":1} } } }
+══════════════════════════════════════════════════════════════ */
+(function(){
+'use strict';
+
+const BD = {
+  1:{ staff:['연락원'],        u:[1,5],   b:[1,17] },
+  2:{ staff:['연락원'],        u:[6,9],   b:[18,34] },
+  3:{ staff:['연락원','총무'], u:[10,13], b:[35,52] },
+  4:{ staff:['연락원','소장'], u:[14,17], b:[53,71] },
+  5:{ staff:['연락원'],        u:[18,21], b:[72,89] }
+};
+const BANS = [1,2,3,4,5];
+
+const ST = [
+  {k:'in',     label:'출근',      short:'',   cls:'st-in',     desc:'정상 출근'},
+  {k:'dang',   label:'당직',      short:'당', cls:'st-dang',   desc:'간부 · 현장·임금 포함', staffOnly:true},
+  {k:'budang', label:'부당직',    short:'부', cls:'st-budang', desc:'간부 · 현장·임금 포함', staffOnly:true},
+  {k:'oehang', label:'외부당직',  short:'외', cls:'st-oehang', desc:'간부 · 현장·임금 포함', staffOnly:true},
+  {k:'away',   label:'해외휴가',  short:'해', cls:'st-away',   desc:'유급 · 임금 계산 포함'},
+  {k:'edu',    label:'교육',      short:'교', cls:'st-edu',    desc:'유급 · 임금 계산 포함'},
+  {k:'inj',    label:'산재',      short:'산', cls:'st-inj',    desc:'현장·임금 모두 제외'},
+  {k:'ind',    label:'공상',      short:'공', cls:'st-ind',    desc:'현장·임금 모두 제외'},
+  {k:'sick',   label:'질병',      short:'질', cls:'st-sick',   desc:'현장·임금 모두 제외'},
+  {k:'disc',   label:'징계',      short:'징', cls:'st-disc',   desc:'현장·임금 모두 제외'},
+  {k:'out',    label:'일반 열외', short:'열', cls:'st-out',    desc:'현장·임금 모두 제외'}
+];
+const ST_BY = {};
+ST.forEach(s=>{ ST_BY[s.k] = s; });
+const REPORT_ORDER = ['dang','budang','oehang','away','edu','inj','ind','sick','disc','out'];
+/* 현장 출근·임금 계산에 1명으로 들어가는 근무 상태 */
+const WORKING = ['in','dang','budang','oehang'];
+/* 임금 계산에만 더해지는 유급 상태 */
+const PAID = ['away','edu'];
+/* 기간 등록으로 고를 수 있는 사유 */
+const PER_REASONS = ['away','edu','inj','ind','sick','disc','out'];
+
+const LS_DB   = 'pw_ban_att_v1';
+const LS_GS   = 'pw_ban_gongsu_v1';
+const LS_LAST = 'pw_ban_last_v1';
+const LS_PER  = 'pw_ban_periods_v1';
+const LS_SYNC = 'pw_ban_sync_v1';
+
+/* ── 구글 시트 자동 전송 ──────────────────────────────────────
+   총무님이 배포한 Apps Script 웹 앱으로 저장할 때마다 POST 합니다.
+   · 브라우저 CORS 프리플라이트를 피하려고 Content-Type 을 text/plain 으로 보냅니다.
+   · 응답 헤더에 CORS가 없어 읽지 못하는 경우가 있어, 그때는 no-cors 로 한 번 더 보냅니다.
+     (스크립트는 kind|날짜|반 을 key 로 덮어쓰기 때문에 두 번 가도 중복이 쌓이지 않습니다)
+   · 보내는 내용: 상태(출근·당직·해외휴가·교육·산재·공상·질병·징계·열외) + 공수(주간/철야)
+     이름·연락처는 보내지 않습니다(번호·직책만). */
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzV0zj7gdTfVVSrjfmE1OmZBbB65nhtCBqWyj1pc7iLVIL2u_LKusrCOyVOfwwtswSCgQ/exec';
+/* 시트에 적는 상태명 — 화면의 '일반 열외'는 시트에서 '열외' */
+const SHEET_ST = { out: '열외' };
+
+const $ = id => document.getElementById(id);
+
+/* ── 저장 ── */
+function loadJSON(k, fb){
+  try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }
+  catch(e){ return fb; }
+}
+function saveJSON(k, v){
+  try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){}
+}
+let db = loadJSON(LS_DB, {});
+if(!db || typeof db !== 'object' || Array.isArray(db)) db = {};
+
+/* ── 날짜 ── */
+function todayStr(){
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+function dateKo(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  if(!m) return s || '';
+  const d = new Date(+m[1], +m[2]-1, +m[3]);
+  return `${m[1]}-${m[2]}-${m[3]}(${['일','월','화','수','목','금','토'][d.getDay()]})`;
+}
+let currentDate = todayStr();
+(function(){
+  const q = new URLSearchParams(location.search).get('date');
+  if(q && /^\d{4}-\d{2}-\d{2}$/.test(q)) currentDate = q;
+})();
+
+/* ── 토스트 ── */
+let toastTm;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTm);
+  toastTm = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+/* ── 반 명단 ── */
+const rosterCache = {};
+function rosterOf(ban){
+  if(rosterCache[ban]) return rosterCache[ban];
+  const d = BD[ban];
+  const staff = d.staff.map(l => ({k:'s:'+l, g:'s', label:l}));
+  const u = [];
+  for(let n=d.u[0]; n<=d.u[1]; n++) u.push({k:'u'+n, g:'u', n:n, label:'우 '+n});
+  const b = [];
+  for(let n=d.b[0]; n<=d.b[1]; n++) b.push({k:'b'+n, g:'b', n:n, label:'반 '+n});
+  const r = {staff:staff, u:u, b:b, all:staff.concat(u, b), ranges:d};
+  rosterCache[ban] = r;
+  return r;
+}
+function personOf(key){
+  if(!ban) return null;
+  return rosterOf(ban).all.find(p => p.k === key) || null;
+}
+
+/* ── 기간 등록(연속 반영) ── */
+let perDb = loadJSON(LS_PER, []);
+if(!Array.isArray(perDb)) perDb = [];
+perDb = perDb.filter(p => p && typeof p === 'object' && BD[+p.ban] && typeof p.key === 'string'
+  && PER_REASONS.indexOf(p.st) >= 0
+  && /^\d{4}-\d{2}-\d{2}$/.test(p.start || '') && /^\d{4}-\d{2}-\d{2}$/.test(p.end || '') && p.start <= p.end);
+function savePeriods(){ saveJSON(LS_PER, perDb); }
+function periodsOfBan(banNo){ return perDb.filter(p => +p.ban === +banNo); }
+/* 그 날짜에 이 번호로 적용되는 기간 (겹치면 가장 나중에 등록한 것) */
+function periodOn(key, date){
+  const ds = date || currentDate;
+  let hit = null;
+  perDb.forEach(p=>{
+    if(p.key !== key) return;
+    if(!(p.start <= ds && ds <= p.end)) return;
+    if(!hit || String(p.at || '') >= String(hit.at || '')) hit = p;
+  });
+  return hit;
+}
+function activePeriod(key){ return periodOn(key, currentDate); }
+function daysBetweenDate(a, b){
+  return Math.round((Date.parse(b + 'T00:00:00') - Date.parse(a + 'T00:00:00')) / 86400000) + 1;
+}
+
+/* ── 상태 읽기/쓰기 ── */
+function dayMap(date, banNo){
+  const d = db[date];
+  if(!d || typeof d !== 'object') return null;
+  const m = d[banNo];
+  return (m && typeof m === 'object' && !Array.isArray(m)) ? m : null;
+}
+function getMap(){
+  return dayMap(currentDate, ban) || {};
+}
+function statusOf(key){
+  const m = dayMap(currentDate, ban);
+  const v = m ? m[key] : null;
+  if(ST_BY[v]){
+    if(!ST_BY[v].staffOnly) return v;
+    const p = personOf(key);
+    if(p && p.g === 's') return v;   /* 당직 3종은 간부만 */
+  }
+  const per = activePeriod(key);
+  if(per) return per.st;
+  return 'in';
+}
+function setStatus(key, st){
+  if(!db[currentDate] || typeof db[currentDate] !== 'object') db[currentDate] = {};
+  if(!db[currentDate][ban] || typeof db[currentDate][ban] !== 'object') db[currentDate][ban] = {};
+  const m = db[currentDate][ban];
+  /* 기간 등록이 걸린 날짜는 '출근'도 그 날짜만의 예외로 저장해야 기간이 다시 덮지 않음 */
+  if(st === 'in' && !activePeriod(key)) delete m[key];
+  else m[key] = st;
+  if(!Object.keys(m).length) delete db[currentDate][ban];
+  if(!Object.keys(db[currentDate]).length) delete db[currentDate];
+  saveJSON(LS_DB, db);
+  saveJSON(LS_LAST, ban);
+}
+
+/* ── 집계 ── */
+function stats(){
+  const r = rosterOf(ban);
+  const by = {};
+  ST.forEach(s=>{ by[s.k] = []; });
+  r.all.forEach(p=>{
+    by[statusOf(p.k)].push(p);
+  });
+  const field = WORKING.reduce((a,k)=>a + by[k].length, 0);   // 출근 + 당직 계열
+  const inOnly = by.in.length;
+  const duty  = by.dang.length + by.budang.length + by.oehang.length;
+  const away  = by.away.length;
+  const edu   = by.edu.length;
+  const paid  = PAID.reduce((a,k)=>a + by[k].length, 0);       // 해외휴가 + 교육
+  const other = by.inj.length + by.ind.length + by.sick.length + by.disc.length + by.out.length;
+  const per = {s:0, u:0, b:0};
+  WORKING.forEach(k=>{ by[k].forEach(p=>{ per[p.g]++; }); });
+  return {by:by, field:field, inOnly:inOnly, duty:duty, away:away, edu:edu, paid:paid, pay:field + paid, other:other, per:per, total:r.all.length};
+}
+
+/* ── 요약 문구 ── */
+function numbersText(prefix, nums){
+  const list = Array.from(new Set(nums)).sort((a,b)=>a-b);
+  const out = [];
+  let i = 0;
+  while(i < list.length){
+    let j = i;
+    while(j+1 < list.length && list[j+1] === list[j]+1) j++;
+    if(j - i >= 2) out.push(prefix + list[i] + '~' + list[j]);
+    else for(let k=i; k<=j; k++) out.push(prefix + list[k]);
+    i = j+1;
+  }
+  return out;
+}
+function itemsText(items){
+  const staff = items.filter(p=>p.g==='s').map(p=>p.label);
+  const u = numbersText('우', items.filter(p=>p.g==='u').map(p=>p.n));
+  const b = numbersText('반', items.filter(p=>p.g==='b').map(p=>p.n));
+  return staff.concat(u, b);
+}
+function reportText(){
+  if(!ban) return '';
+  const s = stats();
+  const parts = [`현장 ${s.field}명 / 임금 ${s.pay}명`];
+  REPORT_ORDER.forEach(k=>{
+    const items = s.by[k];
+    if(items.length) parts.push(`${ST_BY[k].label}: ${itemsText(items).join(',')}`);
+  });
+  let txt = `[${currentDate} ${ban}반 출근] ` + parts.join(' / ');
+  const gs = gongsuReport();
+  if(gs) txt += ' | ' + gs;
+  return txt;
+}
+
+/* ── 공수 (신호수·반원 주간/철야, 하루 최대 2공수) ── */
+let gsDb = loadJSON(LS_GS, {});
+if(!gsDb || typeof gsDb !== 'object' || Array.isArray(gsDb)) gsDb = {};
+
+function gsDayMap(date, banNo){
+  const d = gsDb[date];
+  if(!d || typeof d !== 'object') return null;
+  const m = d[banNo];
+  return (m && typeof m === 'object' && !Array.isArray(m)) ? m : null;
+}
+function gsOf(key){
+  const m = gsDayMap(currentDate, ban);
+  const v = m ? m[key] : null;
+  return { d: !!(v && v.d), n: !!(v && v.n) };
+}
+function setGs(key, slot, on){
+  if(!gsDb[currentDate] || typeof gsDb[currentDate] !== 'object') gsDb[currentDate] = {};
+  const day = gsDb[currentDate];
+  if(!day[ban] || typeof day[ban] !== 'object') day[ban] = {};
+  const m = day[ban];
+  const cur = (m[key] && typeof m[key] === 'object') ? m[key] : {};
+  if(on) cur[slot] = 1; else delete cur[slot];
+  if(cur.d || cur.n) m[key] = cur;
+  else delete m[key];
+  if(!Object.keys(m).length) delete day[ban];
+  if(!Object.keys(day).length) delete gsDb[currentDate];
+  saveJSON(LS_GS, gsDb);
+}
+function gsStats(){
+  const r = rosterOf(ban);
+  const out = {day:[], night:[], u:{d:0,n:0}, b:{d:0,n:0}, dTotal:0, nTotal:0, total:0};
+  r.all.forEach(p=>{
+    if(p.g === 's') return;                 /* 간부는 공수 대상 아님 */
+    const g = gsOf(p.k);
+    if(g.d){ out.day.push(p); out[p.g].d++; }
+    if(g.n){ out.night.push(p); out[p.g].n++; }
+  });
+  out.dTotal = out.day.length;
+  out.nTotal = out.night.length;
+  out.total = out.dTotal + out.nTotal;
+  return out;
+}
+function gongsuReport(){
+  const g = gsStats();
+  if(!g.total) return '';
+  const head = `주간 ${g.dTotal} · 철야 ${g.nTotal} · 계 ${g.total}`;
+  const det = [];
+  if(g.dTotal) det.push('주간: ' + itemsText(g.day).join(','));
+  if(g.nTotal) det.push('철야: ' + itemsText(g.night).join(','));
+  return `[공수] ${head}` + (det.length ? ` (${det.join(' / ')})` : '');
+}
+
+/* ── 구글 시트로 보내기 ── */
+let syncDb = loadJSON(LS_SYNC, {});
+if(!syncDb || typeof syncDb !== 'object' || Array.isArray(syncDb)) syncDb = {};
+
+/* 시트에 쓰는 번호 키 — "연락원"·"총무"·"소장"·"우1"~"우21"·"반1"~"반89" */
+function sheetMemberKey(p){
+  if(!p) return '';
+  if(p.g === 's') return p.label;
+  return (p.g === 'u' ? '우' : '반') + p.n;
+}
+function sheetStatusName(k){
+  const st = ST_BY[k] || ST_BY.in;
+  return SHEET_ST[st.k] || st.label;
+}
+function banSheetPayload(){
+  const r = rosterOf(ban);
+  const att = {}, gongsu = {};
+  r.all.forEach(p=>{
+    att[sheetMemberKey(p)] = sheetStatusName(statusOf(p.k));
+    if(p.g === 's') return;                       /* 간부는 공수 대상 아님 */
+    const g = gsOf(p.k);
+    gongsu[sheetMemberKey(p)] = { d: g.d ? 1 : 0, n: g.n ? 1 : 0 };
+  });
+  return { work_date: currentDate, ban: ban + '반', kind: 'ban_report', data: { att: att, gongsu: gongsu } };
+}
+function periodsSheetPayload(){
+  const r = rosterOf(ban);
+  const periods = periodsOfBan(ban).map(p=>{
+    const mem = r.all.find(x=>x.k === p.key);
+    return { member: sheetMemberKey(mem) || p.key, status: sheetStatusName(p.st), start_date: p.start, end_date: p.end };
+  });
+  return { work_date: '', ban: ban + '반', kind: 'periods', data: { periods: periods } };
+}
+async function postSheet(payload){
+  const body = JSON.stringify(payload);
+  let timer = null;
+  try{
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    if(ctl) timer = setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 8000);
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: body,
+      redirect: 'follow',
+      signal: ctl ? ctl.signal : undefined
+    });
+    if(timer){ clearTimeout(timer); timer = null; }
+    if(res && res.ok){
+      let bad = false;
+      try{ const j = await res.json(); bad = !!(j && j.ok === false); }catch(e){}
+      if(!bad) return { ok:true };
+    }
+  }catch(e){
+    if(timer){ clearTimeout(timer); timer = null; }
+  }
+  /* 응답을 읽지 못했을 뿐 전송은 갔을 수 있음 — no-cors 로 한 번 더(같은 key 덮어쓰기) */
+  try{
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: body
+    });
+    return { ok:true };
+  }catch(e2){
+    return { ok:false, error: String((e2 && e2.message) || e2 || '') };
+  }
+}
+function syncMark(date, banNo, ok){
+  const t = new Date();
+  const hh = String(t.getHours()).padStart(2, '0');
+  const mm = String(t.getMinutes()).padStart(2, '0');
+  if(!syncDb[date] || typeof syncDb[date] !== 'object') syncDb[date] = {};
+  syncDb[date][banNo] = { ok: !!ok, at: hh + ':' + mm };
+  saveJSON(LS_SYNC, syncDb);
+  renderSyncLine();
+}
+function renderSyncLine(){
+  const box = $('syncLine');
+  if(!box || !ban) return;
+  const rec = (syncDb[currentDate] || {})[ban];
+  if(!rec){ box.hidden = true; box.textContent = ''; return; }
+  box.hidden = false;
+  const label = dateKo(currentDate) + ' ' + ban + '반';
+  if(rec.ok){
+    box.className = 'saveLine';
+    box.textContent = '☁️ 구글 시트 자동 전송 완료 (' + rec.at + ') · ' + label;
+  }else{
+    box.className = 'saveLine err';
+    box.textContent = '☁️ 구글 시트 전송 실패 (' + rec.at + ') — 통신 상태를 확인하고 다시 저장해 주세요';
+  }
+  paintDirty();
+}
+async function syncToSheet(opts){
+  if(!ban) return { ok:false };
+  const o = opts || {};
+  const res = await Promise.all([ postSheet(banSheetPayload()), postSheet(periodsSheetPayload()) ]);
+  const ok = !!(res[0] && res[0].ok) && !!(res[1] && res[1].ok);
+  syncMark(currentDate, ban, ok);
+  if(o.toast !== false) toast(ok ? '☁️ 구글 시트 자동 전송 완료' : '☁️ 구글 시트 전송 실패 — 통신 상태를 확인해 주세요');
+  return { ok: ok };
+}
+$('syncLine').addEventListener('click', ()=>{ if(ban) syncToSheet(); });
+
+/* ── 화면 ── */
+let ban = 0;
+let builtBan = 0;
+
+function paint(){
+  if(!ban) return;
+  const s = stats();
+  // 타일
+  const box = $('rosterBox');
+  const daym = dayMap(currentDate, ban);
+  box.querySelectorAll('.tile').forEach(t=>{
+    const st = statusOf(t.dataset.k);
+    const per = activePeriod(t.dataset.k);
+    const byHand = !!(daym && ST_BY[daym[t.dataset.k]]);   /* 그 날짜에 직접 고른 상태 */
+    t.className = 'tile ' + ST_BY[st].cls + (t.dataset.g === 's' ? ' staff' : '');
+    if(ST_BY[st].short) t.dataset.badge = ST_BY[st].short;
+    else delete t.dataset.badge;
+    if(per && !byHand) t.dataset.per = '1'; else delete t.dataset.per;
+    t.setAttribute('aria-label', (personOf(t.dataset.k) || {}).label + ' ' + ST_BY[st].label + (per && !byHand ? ' (기간 등록)' : ''));
+  });
+  // 그룹별 근무 수(출근 + 당직 계열)
+  const r = rosterOf(ban);
+  const gcnt = g => s.per[g];
+  const grpLen = g => (g === 's' ? r.staff : g === 'u' ? r.u : r.b).length;
+  ['s','u','b'].forEach(g=>{
+    const el = document.querySelector('[data-cnt="'+g+'"]');
+    if(el) el.textContent = gcnt(g) + '/' + grpLen(g) + ' 근무';
+  });
+  // 히어로
+  $('heroBan').textContent = ban + '반 · ' + s.total + '명';
+  $('heroDate').textContent = dateKo(currentDate);
+  $('fieldNum').textContent = s.field;
+  $('payNum').textContent = s.pay;
+  const noteParts = [];
+  if(s.away) noteParts.push('해외휴가 +' + s.away);
+  if(s.edu)  noteParts.push('교육 +' + s.edu);
+  if(s.duty) noteParts.push('당직 ' + s.duty);
+  $('awayNote').textContent = noteParts.length ? noteParts.join(' · ') : '해외휴가 0';
+  let line = `현장 출근 <b>${s.field}명</b>`;
+  if(s.duty) line += ` <span style="opacity:.85">(출근 ${s.inOnly} + 당직 ${s.duty})</span>`;
+  if(s.away) line += ` + 해외휴가 <b>${s.away}명</b>(유급)`;
+  if(s.edu)  line += ` + 교육 <b>${s.edu}명</b>(유급)`;
+  line += ` = 임금 계산 <b>${s.pay}명</b>`;
+  if(!s.paid) line += ' · 유급 없음';
+  $('payLine').innerHTML = line;
+  $('uSum').textContent = gcnt('u');
+  $('bSum').textContent = gcnt('b');
+  $('sSum').textContent = gcnt('s');
+  $('uAll').textContent = '/' + r.u.length;
+  $('bAll').textContent = '/' + r.b.length;
+  $('sAll').textContent = '/' + r.staff.length;
+
+  // 상태별 정리
+  $('sumBox').innerHTML = ST.map(st=>{
+    const items = s.by[st.k];
+    const txt = items.length ? itemsText(items).join(' · ') : '<span class="none">없음</span>';
+    return `<div class="srow"><span class="tag ${st.cls}">${st.label}</span><b>${items.length}명</b><span class="nums">${txt}</span></div>`;
+  }).join('');
+  $('sumHint').textContent = (s.away + s.edu + s.other) ? `현장 제외 ${s.away + s.edu + s.other}명` : (s.duty ? `당직 ${s.duty}명 포함` : '전원 출근');
+  const otherTxt = [
+    s.by.inj.length ? '산재 ' + s.by.inj.length : '',
+    s.by.ind.length ? '공상 ' + s.by.ind.length : '',
+    s.by.sick.length ? '질병 ' + s.by.sick.length : '',
+    s.by.disc.length ? '징계 ' + s.by.disc.length : '',
+    s.by.out.length ? '일반 열외 ' + s.by.out.length : ''
+  ].filter(Boolean).join(' · ');
+  const totParts = [`출근 <b>${s.inOnly}</b>`];
+  if(s.duty) totParts.push(`당직 <b>${s.duty}</b>`);
+  totParts.push(`해외휴가 <b>${s.away}</b>`);
+  totParts.push(`교육 <b>${s.edu}</b>`);
+  totParts.push(`기타 <b>${s.other}</b>`);
+  $('totalBox').innerHTML =
+    `<div class="big">${ban}반 <b>${s.total}명</b> = ` + totParts.join(' + ') + `</div>` +
+    `<div>현장 출근 <b>${s.field}명</b> · 임금 계산 <b>${s.pay}명</b>${otherTxt ? ' (' + otherTxt + ' 제외)' : ''}</div>`;
+
+  // 기간 목록(현재 날짜 기준 적용중 표시)
+  renderPeriods();
+
+  // 저장 내용 · 공수
+  paintReport();
+  paintGs();
+  renderSyncLine();
+
+  // 링크에 날짜 넘기기
+  $('linkAll').href = 'attendance.html?date=' + encodeURIComponent(currentDate);
+
+  // 어제 안내
+  const prev = prevRecord();
+  if(prev && !dayMap(currentDate, ban)){
+    $('prevDate').textContent = dateKo(prev.date);
+    $('prevBanner').hidden = false;
+  }else{
+    $('prevBanner').hidden = true;
+  }
+}
+
+function paintReport(){
+  $('reportBox').textContent = reportText();
+}
+
+/* ── 공수 화면 ── */
+function buildGs(){
+  const r = rosterOf(ban);
+  const box = $('gsBox');
+  box.innerHTML = '';
+  const section = (title, g, items, rangeTxt)=>{
+    if(!items.length) return;
+    const h = document.createElement('div');
+    h.className = 'grp';
+    h.innerHTML = `<span style="font-size:13px;color:#334155;font-weight:800">${title} <small style="font-size:11px;color:#94a3b8;font-weight:800">${rangeTxt}</small></span><span data-gscnt="${g}">0공수</span>`;
+    box.appendChild(h);
+    const grid = document.createElement('div');
+    grid.className = 'gcellGrid';
+    items.forEach(p=>{
+      const cell = document.createElement('div');
+      cell.className = 'gcell';
+      cell.dataset.k = p.k;
+      cell.innerHTML = `<div class="n"><small>${p.g === 'u' ? '우' : '반'}</small>${p.n}</div>` +
+        `<div class="bs">` +
+          `<button type="button" data-k="${p.k}" data-slot="d" aria-label="${p.label} 주간" aria-pressed="false">주간</button>` +
+          `<button type="button" data-k="${p.k}" data-slot="n" aria-label="${p.label} 철야" aria-pressed="false">철야</button>` +
+        `</div>`;
+      grid.appendChild(cell);
+    });
+    box.appendChild(grid);
+  };
+  section('신호수(우)', 'u', r.u, r.ranges.u[0] + '~' + r.ranges.u[1]);
+  section('반원(반)', 'b', r.b, r.ranges.b[0] + '~' + r.ranges.b[1]);
+  paintGs();
+}
+function paintGs(){
+  if(!ban) return;
+  const g = gsStats();
+  const box = $('gsBox');
+  box.querySelectorAll('.gcell').forEach(cell=>{
+    const v = gsOf(cell.dataset.k);
+    cell.classList.toggle('has', v.d || v.n);
+    cell.querySelectorAll('button[data-slot]').forEach(b=>{
+      const on = b.dataset.slot === 'd' ? v.d : v.n;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  });
+  ['u','b'].forEach(k=>{
+    const el = box.querySelector('[data-gscnt="'+k+'"]');
+    if(el) el.textContent = (g[k].d + g[k].n) + '공수';
+  });
+  $('gsTotal').innerHTML =
+    `<div>주간<b>${g.dTotal}<i>공수</i></b></div>` +
+    `<div>철야<b>${g.nTotal}<i>공수</i></b></div>` +
+    `<div class="sum">계<b>${g.total}<i>공수</i></b></div>`;
+  $('gsReport').innerHTML = g.total
+    ? '저장하면 시트에 함께 기록됩니다: <b>[공수] ' + gongsuReport().replace('[공수] ','') + '</b>'
+    : '아직 체크한 공수가 없습니다 — 번호별 <b>주간</b>·<b>철야</b>를 눌러 주세요';
+}
+$('gsBox').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-k][data-slot]');
+  if(!b) return;
+  const key = b.dataset.k, slot = b.dataset.slot;
+  const p = personOf(key);
+  if(!p || p.g === 's') return;
+  const cur = gsOf(key);
+  const on = slot === 'd' ? !cur.d : !cur.n;
+  setGs(key, slot, on);
+  const now = gsOf(key);
+  paintGs();
+  paintReport();
+  toast(`${p.label} · ${slot === 'd' ? '주간' : '철야'} ${on ? '체크' : '해제'} — ${(now.d ? 1 : 0) + (now.n ? 1 : 0)}공수`);
+});
+$('gsAllDay').addEventListener('click', ()=>{
+  const r = rosterOf(ban);
+  let n = 0;
+  r.all.forEach(p=>{
+    if(p.g === 's') return;
+    if(!gsOf(p.k).d){ setGs(p.k, 'd', true); n++; }
+  });
+  paintGs();
+  paintReport();
+  toast(n ? `${ban}반 신호수·반원 ${n}명 주간 공수 체크` : '이미 전원 주간이 체크되어 있습니다');
+});
+$('gsClear').addEventListener('click', ()=>{
+  const g = gsStats();
+  if(!g.total){ toast('지울 공수가 없습니다'); return; }
+  if(!confirm(`${ban}반 ${dateKo(currentDate)} 공수 체크 ${g.total}공수를 모두 지울까요?`)) return;
+  if(gsDb[currentDate]) delete gsDb[currentDate][ban];
+  if(gsDb[currentDate] && !Object.keys(gsDb[currentDate]).length) delete gsDb[currentDate];
+  saveJSON(LS_GS, gsDb);
+  paintGs();
+  paintReport();
+  toast('공수 체크를 지웠습니다');
+});
+
+function buildRoster(){
+  const r = rosterOf(ban);
+  const box = $('rosterBox');
+  box.innerHTML = '';
+
+  const section = (title, hint, g, items, gridCls, staffCls)=>{
+    if(!items.length) return;
+    const h = document.createElement('div');
+    h.className = 'grp';
+    h.innerHTML = `<span style="font-size:13px;color:#334155;font-weight:800">${title}</span><span data-cnt="${g}">${items.length}/${items.length} 근무</span>`;
+    box.appendChild(h);
+    const grid = document.createElement('div');
+    grid.className = 'grid ' + gridCls;
+    items.forEach(p=>{
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tile' + (staffCls ? ' ' + staffCls : '');
+      b.dataset.k = p.k;
+      b.dataset.g = p.g;
+      b.textContent = p.g === 's' ? p.label : String(p.n);
+      b.addEventListener('click', ()=>openSheet(p.k));
+      grid.appendChild(b);
+    });
+    box.appendChild(grid);
+  };
+
+  section('간부', '', 's', r.staff, 'gs', 'staff');
+  section('신호수(우) ' + r.ranges.u[0] + '~' + r.ranges.u[1], '', 'u', r.u, 'gu', '');
+  section('반원(반) ' + r.ranges.b[0] + '~' + r.ranges.b[1], '', 'b', r.b, 'gb', '');
+
+  builtBan = ban;
+  $('rosterHint').textContent = `${ban}반 ${r.all.length}명 · 번호를 누르면 상태를 고릅니다`;
+}
+
+/* ── 상태 선택 시트 ── */
+let sheetKey = null;
+function openSheet(key){
+  const p = personOf(key);
+  if(!p) return;
+  sheetKey = key;
+  const cur = statusOf(key);
+  const per = activePeriod(key);
+  $('sheetTitle').textContent = p.g === 's' ? p.label : (p.g === 'u' ? '우 ' : '반 ') + p.n;
+  $('sheetCur').textContent = '지금: ' + ST_BY[cur].label + (p.g === 's' ? ' · 간부' : '') + (per ? ' · 기간' : '');
+  if(per){
+    $('sheetPer').hidden = false;
+    $('sheetPer').innerHTML = `<b>기간 등록: ${ST_BY[per.st].label} ${dateKo(per.start)}~${dateKo(per.end)}</b> (${daysBetweenDate(per.start, per.end)}일)<br>` +
+      '이 날짜는 기간으로 자동 반영 중입니다. 아래에서 다른 상태를 고르면 <b>이 날짜만</b> 바뀌고 기간 등록은 그대로 남습니다.';
+  }else{
+    $('sheetPer').hidden = true;
+    $('sheetPer').innerHTML = '';
+  }
+  const opts = ST.filter(st => !st.staffOnly || p.g === 's');
+  $('sheetOpt').innerHTML = opts.map(st=>
+    `<button type="button" class="${st.cls}${st.k === cur ? ' on' : ''}" data-k="${st.k}">
+       ${st.label}
+       <small>${st.desc}</small>
+     </button>`
+  ).join('');
+  $('sheetWrap').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet(){
+  $('sheetWrap').hidden = true;
+  sheetKey = null;
+  document.body.style.overflow = '';
+}
+$('sheetOpt').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-k]');
+  if(!b || !sheetKey) return;
+  const key = sheetKey, st = b.dataset.k;
+  const p = personOf(key);
+  const hadPer = !!activePeriod(key);
+  setStatus(key, st);
+  closeSheet();
+  paint();
+  const memo = (st === 'in') ? ''
+    : (WORKING.indexOf(st) >= 0) ? ' (근무, 현장·임금 포함)'
+    : (PAID.indexOf(st) >= 0) ? ' (유급, 임금 포함)'
+    : ' (현장·임금 제외)';
+  toast(`${p ? p.label : ''} → ${ST_BY[st].label}` + memo + (hadPer ? ' · 이 날짜만 적용, 기간은 그대로' : ''));
+});
+$('sheetBg').addEventListener('click', closeSheet);
+$('sheetClose').addEventListener('click', closeSheet);
+
+/* ── 전날 기록 ── */
+function prevRecord(){
+  const dates = Object.keys(db)
+    .filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d) && d < currentDate)
+    .filter(d=>dayMap(d, ban))
+    .sort();
+  if(!dates.length) return null;
+  const d = dates[dates.length-1];
+  return {date:d, map:dayMap(d, ban)};
+}
+function applyPrev(){
+  const prev = prevRecord();
+  if(!prev){ toast('불러올 이전 기록이 없습니다 — 전원 출근으로 시작합니다'); return; }
+  if(!confirm(dateKo(prev.date) + ' 기록으로 채울까요?\n지금 ' + dateKo(currentDate) + ' 입력은 이 기록으로 바뀝니다.')) return;
+  if(!db[currentDate] || typeof db[currentDate] !== 'object') db[currentDate] = {};
+  db[currentDate][ban] = JSON.parse(JSON.stringify(prev.map));
+  saveJSON(LS_DB, db);
+  paint();
+  toast(dateKo(prev.date) + ' 기록을 그대로 불러왔습니다');
+}
+$('prevApply').addEventListener('click', applyPrev);
+$('btnPrev2').addEventListener('click', applyPrev);
+
+/* ── 전체 출근 ── */
+$('btnAllIn').addEventListener('click', ()=>{
+  const s = stats();
+  const perN = periodsOfBan(ban).filter(p=>p.start <= currentDate && currentDate <= p.end).length;
+  if(s.other || s.away || s.edu || s.duty || perN){
+    let msg = '모두 출근으로 되돌릴까요?\n(해외휴가·교육·당직·부당직·외부당직·산재·공상·질병·징계·열외 입력이 지워집니다)';
+    if(perN) msg += '\n\n이 날짜의 기간 등록 ' + perN + '건은 지워지지 않고 그대로 반영됩니다. 기간을 지우려면 기간 목록에서 삭제하세요.';
+    if(!confirm(msg)) return;
+  }
+  if(db[currentDate]) delete db[currentDate][ban];
+  if(db[currentDate] && !Object.keys(db[currentDate]).length) delete db[currentDate];
+  saveJSON(LS_DB, db);
+  paint();
+  toast(ban + '반 전원 출근으로 두었습니다');
+});
+
+/* ── 기간 등록 화면 ── */
+let perFormInit = false;
+function buildPeriodCard(){
+  if(!ban) return;
+  const r = rosterOf(ban);
+  $('pKey').innerHTML =
+    '<optgroup label="간부">' + r.staff.map(p=>`<option value="${p.k}">${p.label}</option>`).join('') + '</optgroup>' +
+    '<optgroup label="신호수(우)">' + r.u.map(p=>`<option value="${p.k}">우 ${p.n}</option>`).join('') + '</optgroup>' +
+    '<optgroup label="반원(반)">' + r.b.map(p=>`<option value="${p.k}">반 ${p.n}</option>`).join('') + '</optgroup>';
+  $('pSt').innerHTML = ST.filter(s=>PER_REASONS.indexOf(s.k) >= 0)
+    .map(s=>`<option value="${s.k}">${s.label}</option>`).join('');
+  if(!perFormInit || !$('pStart').value){ $('pStart').value = currentDate; perFormInit = true; }
+  if(!$('pEnd').value) $('pEnd').value = $('pStart').value;
+  renderPeriods();
+}
+function renderPeriods(){
+  const box = $('pList');
+  if(!box || !ban) return;
+  const r = rosterOf(ban);
+  const labelOf = k => { const p = r.all.find(x=>x.k === k); return p ? p.label : k; };
+  const list = periodsOfBan(ban).slice().sort((a,b)=>{
+    const aa = a.start + a.end, bb = b.start + b.end;
+    if(aa !== bb) return aa < bb ? 1 : -1;
+    return String(b.at || '') < String(a.at || '') ? -1 : 1;
+  });
+  if(!list.length){
+    box.innerHTML = '<div class="pempty">등록된 기간이 없습니다. 위에서 번호·사유·기간을 넣고 <b>기간 등록</b>을 누르면 그 날짜들이 자동으로 반영됩니다.</div>';
+    return;
+  }
+  box.innerHTML = `<div class="ph">등록된 기간 ${list.length}건</div>` + list.map(p=>{
+    const st = ST_BY[p.st];
+    const now = (p.start <= currentDate && currentDate <= p.end);
+    const cls = now ? '' : (currentDate < p.start ? ' next' : ' past');
+    const badge = now ? '적용중' : (currentDate < p.start ? '예정' : '지남');
+    return `<div class="pitem">` +
+      `<span class="who">${labelOf(p.key)}</span>` +
+      `<span class="st ${st.cls}">${st.label}</span>` +
+      `<span class="dt">${p.start.slice(5)}~${p.end.slice(5)}</span>` +
+      `<span class="day">${daysBetweenDate(p.start, p.end)}일</span>` +
+      `<span class="now${cls}">${badge}</span>` +
+      `<button class="del" type="button" data-del="${p.id}">삭제</button>` +
+      `</div>`;
+  }).join('');
+}
+$('pAdd').addEventListener('click', ()=>{
+  const key = $('pKey').value;
+  const st  = $('pSt').value;
+  if(!key){ toast('번호를 골라 주세요'); return; }
+  if(PER_REASONS.indexOf(st) < 0){ toast('사유를 골라 주세요'); return; }
+  let s = $('pStart').value, e = $('pEnd').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s) || !/^\d{4}-\d{2}-\d{2}$/.test(e)){ toast('시작일과 종료일을 넣어 주세요'); return; }
+  if(e < s){ const t = s; s = e; e = t; $('pStart').value = s; $('pEnd').value = e; }
+  const p = rosterOf(ban).all.find(x=>x.k === key);
+  const label = p ? p.label : key;
+  const n = daysBetweenDate(s, e);
+  if(n > 366 && !confirm(`기간이 ${n}일입니다. 1년이 넘는데 그대로 등록할까요?`)) return;
+  const overlap = perDb.filter(x=>x.key === key && !(x.end < s || x.start > e));
+  if(overlap.length){
+    const o = overlap[0];
+    if(!confirm(`${label}에는 이미 기간이 있습니다.\n${ST_BY[o.st].label} ${dateKo(o.start)}~${dateKo(o.end)}\n\n겹치면 새로 등록한 기간이 우선 적용됩니다. 그대로 등록할까요?`)) return;
+  }
+  perDb.push({
+    id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    ban: ban, key: key, st: st, start: s, end: e, at: new Date().toISOString()
+  });
+  savePeriods();
+  renderPeriods();
+  paint();
+  toast(`${label} · ${ST_BY[st].label} ${dateKo(s)}~${dateKo(e)} (${n}일) 등록 — 구글 시트로 보냅니다`);
+  syncToSheet();
+});
+$('pList').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-del]');
+  if(!b) return;
+  const id = b.dataset.del;
+  const p = perDb.find(x=>String(x.id) === String(id));
+  if(!p) return;
+  const per = rosterOf(ban).all.find(x=>x.k === p.key);
+  if(!confirm(`${per ? per.label : p.key} · ${ST_BY[p.st].label} ${dateKo(p.start)}~${dateKo(p.end)} 기간 등록을 삭제할까요?`)) return;
+  perDb = perDb.filter(x=>String(x.id) !== String(id));
+  savePeriods();
+  renderPeriods();
+  paint();
+  toast('기간 등록을 삭제했습니다 — 구글 시트로 보냅니다');
+  syncToSheet();
+});
+
+/* ── 저장 (이 폰 + 구글 시트) ── */
+let sigBase = null;          /* 마지막 저장(또는 화면을 연) 시점의 입력 서명 */
+function currentSig(){
+  try{ return JSON.stringify(banSheetPayload()) + '|' + JSON.stringify(periodsSheetPayload()); }
+  catch(e){ return ''; }
+}
+function paintDirty(){
+  const el = $('bbHint');
+  if(!el || !ban) return;
+  if(sigBase === null) sigBase = currentSig();
+  const changed = currentSig() !== sigBase;
+  const rec = (syncDb[currentDate] || {})[ban];
+  if(changed){
+    el.className = 'bbHint on';
+    el.textContent = '저장하지 않은 변경이 있습니다 — 💾 저장하기를 눌러 주세요';
+    return;
+  }
+  if(rec && rec.ok){
+    el.className = 'bbHint ok';
+    el.textContent = '✔ 구글 시트 반영 완료 (' + rec.at + ') · ' + dateKo(currentDate) + ' ' + ban + '반';
+    return;
+  }
+  if(rec && !rec.ok){
+    el.className = 'bbHint on';
+    el.textContent = '☁️ 구글 시트 전송 실패 (' + rec.at + ') — 다시 저장해 주세요';
+    return;
+  }
+  el.className = 'bbHint';
+  el.textContent = '저장하면 총무님 구글 시트에 바로 반영됩니다';
+}
+function saveNow(){
+  saveJSON(LS_DB, db);
+  saveJSON(LS_GS, gsDb);
+  savePeriods();
+  saveJSON(LS_LAST, ban);
+}
+function markSaved(){
+  const t = new Date();
+  const hh = String(t.getHours()).padStart(2, '0');
+  const mm = String(t.getMinutes()).padStart(2, '0');
+  $('saveLine').hidden = false;
+  $('saveState').textContent = `${dateKo(currentDate)} ${ban}반 저장 완료 (${hh}:${mm}) · 이 폰 + 구글 시트`;
+  sigBase = currentSig();
+  paintDirty();
+}
+$('btnSave').addEventListener('click', async ()=>{
+  if(!ban) return;
+  const btn = $('btnSave');
+  const label = btn.textContent;
+  saveNow();
+  btn.disabled = true;
+  btn.style.opacity = '.72';
+  btn.textContent = '☁️ 구글 시트에 저장 중…';
+  const sres = await syncToSheet({ toast:false });
+  btn.disabled = false;
+  btn.style.opacity = '';
+  btn.textContent = label;
+  if(sres.ok){
+    markSaved();
+    toast('저장 완료 — 구글 시트에 반영했습니다');
+  }else{
+    $('saveLine').hidden = false;
+    $('saveState').textContent = `${dateKo(currentDate)} ${ban}반 이 폰에는 저장됨 · 구글 시트 전송은 실패했습니다`;
+    sigBase = null;
+    paintDirty();
+    toast('구글 시트 전송 실패 — 통신 상태를 확인하고 다시 저장해 주세요');
+  }
+});
+$('btnPrevDay').addEventListener('click', ()=>applyPrev());
+
+/* ── 날짜 ── */
+function syncPeriodDates(prev){
+  if(!$('pStart').value || $('pStart').value === prev) $('pStart').value = currentDate;
+  if(!$('pEnd').value || $('pEnd').value === prev) $('pEnd').value = currentDate;
+  if($('pEnd').value < $('pStart').value) $('pEnd').value = $('pStart').value;
+}
+$('dateInput').value = currentDate;
+$('dateInput').addEventListener('change', ()=>{
+  const v = $('dateInput').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+  const prev = currentDate;
+  currentDate = v;
+  syncPeriodDates(prev);
+  paint();
+  toast(dateKo(currentDate) + ' 기준');
+});
+$('btnToday').addEventListener('click', ()=>{
+  const prev = currentDate;
+  currentDate = todayStr();
+  $('dateInput').value = currentDate;
+  syncPeriodDates(prev);
+  paint();
+  toast('오늘(' + dateKo(currentDate) + ') 기준');
+});
+
+/* ── 출근/공수 탭 ── */
+let tab = 'att';
+function setTab(t){
+  tab = (t === 'gs') ? 'gs' : 'att';
+  document.querySelectorAll('#tabs button').forEach(b=>{
+    const on = b.dataset.tab === tab;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const att = tab === 'att';
+  $('hero').hidden = !att;
+  $('rosterCard').hidden = !att;
+  $('periodCard').hidden = !att;
+  $('sumCard').hidden = !att;
+  $('gsCard').hidden = att;
+  $('reportCard').hidden = false;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+$('tabs').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-tab]');
+  if(!b) return;
+  setTab(b.dataset.tab);
+});
+
+/* ── 반 선택 ── */
+function selectBan(b, updateUrl){
+  ban = b;
+  sigBase = null;
+  saveJSON(LS_LAST, b);
+  $('banRow').querySelectorAll('button').forEach(el=>el.classList.toggle('on', +el.dataset.ban === b));
+  $('pickCard').hidden = true;
+  $('tabs').hidden = false;
+  $('hero').hidden = false;
+  $('rosterCard').hidden = false;
+  $('periodCard').hidden = false;
+  $('sumCard').hidden = false;
+  $('reportCard').hidden = false;
+  $('helpCard').hidden = false;
+  $('bottomBar').hidden = false;
+  if(builtBan !== b){ buildRoster(); buildGs(); buildPeriodCard(); }
+  if(updateUrl){
+    try{ history.replaceState(null, '', '?ban=' + b); }catch(e){}
+  }
+  document.title = b + '반 출근 입력 · 울산항운노조';
+  paint();
+  setTab(tab);
+}
+
+(function initBanRow(){
+  const row = $('banRow');
+  BANS.forEach(b=>{
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.ban = b;
+    btn.textContent = b + '반';
+    btn.addEventListener('click', ()=>selectBan(b, true));
+    row.appendChild(btn);
+  });
+  const pick = $('pickGrid');
+  BANS.forEach(b=>{
+    const r = rosterOf(b);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = `${b}반<small>${r.all.length}명</small>`;
+    btn.addEventListener('click', ()=>selectBan(b, true));
+    pick.appendChild(btn);
+  });
+})();
+
+(function init(){
+  const q = new URLSearchParams(location.search);
+  const fromUrl = parseInt(q.get('ban') || q.get('b') || '', 10);
+  if(BD[fromUrl]){ selectBan(fromUrl, true); return; }
+  const last = parseInt(loadJSON(LS_LAST, 0), 10);
+  if(BD[last]){ selectBan(last, true); return; }
+})();
+
+})();
+</script>
+</body>
+</html>
