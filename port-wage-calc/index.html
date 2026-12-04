@@ -470,7 +470,7 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
     </div>
   </section>
 
-  <div class="foot">기록은 이 브라우저에만 저장됩니다 · 서버 전송 없음</div>
+  <div class="foot">기록은 이 브라우저에 저장됩니다 · 반장 웹 입력은 구글 시트에서 불러옵니다(읽기 전용)</div>
 </main>
 
 <div id="printArea"></div>
@@ -1394,9 +1394,11 @@ function updateAttLink(){
   const a = $('attLink');
   if(a) a.href = attUrl();
 }
+let sheetNote = '';        // 마지막 '시트에서 불러오기' 결과 문구(탭을 옮겨도 유지)
 function updateAttHint(){
   const el = $('attHint');
   if(!el) return;
+  if(sheetNote){ el.textContent = sheetNote; el.style.color = '#0f7a4d'; return; }
   const a = attFor(currentDate);
   if(a){
     const whyCnt = (a.r && typeof a.r === 'object')
@@ -1443,6 +1445,7 @@ async function loadSheetWorkers(opts){
   try{
     const day = await BanSheet.fetchDay(currentDate, 10000);
     if(!day.bansWith.length){
+      sheetNote = '';
       if(!o.silent && hint){
         hint.style.color = '#94a3b8';
         hint.textContent = dateKo(currentDate) + ' 반장 웹 저장 기록이 없습니다 — 반장 웹에서 저장하면 바로 받아옵니다.';
@@ -1453,13 +1456,11 @@ async function loadSheetWorkers(opts){
     workers = Math.max(1, Math.round(c.pay));
     saveJSON(LS_WORKERS, workers);
     renderSum();
-    if(hint){
-      hint.style.color = '#0f7a4d';
-      hint.textContent = `반장 웹 ${day.bansWith.join('·')}반(${day.bansWith.length}개 반) — 현장 ${c.field}`
-        + (c.paid ? ` + 유급 ${c.paid}(해외 ${c.away}·교육 ${c.edu})` : '')
-        + ` = 임금 계산 ${c.pay}명`
-        + (day.bansWithout.length ? ` · 미제출 ${day.bansWithout.join('·')}반` : '');
-    }
+    sheetNote = `반장 웹 ${day.bansWith.join('·')}반(${day.bansWith.length}개 반) — 현장 ${c.field}`
+      + (c.paid ? ` + 유급 ${c.paid}(해외 ${c.away}·교육 ${c.edu})` : '')
+      + ` = 임금 계산 ${c.pay}명`
+      + (day.bansWithout.length ? ` · 미제출 ${day.bansWithout.join('·')}반` : '');
+    if(hint){ hint.style.color = '#0f7a4d'; hint.textContent = sheetNote; }
     if(!o.silent) toast(`반장 웹 시트 기준 임금 계산 ${c.pay}명을 불러왔습니다`);
     return true;
   }catch(err){
@@ -1861,6 +1862,7 @@ $('wageInput').addEventListener('change', ()=>{
 $('dateInput').value = currentDate;
 $('dateInput').onchange = ()=>{
   currentDate = $('dateInput').value || todayStr();
+  sheetNote = '';
   saveJSON(LS_DATE, currentDate);
   renderSum();
   loadSheetWorkers({ silent:true });
@@ -1874,6 +1876,7 @@ $('dateInput').onchange = ()=>{
   const d = q.get('date');
   if(d && /^\d{4}-\d{2}-\d{2}$/.test(d)){
     currentDate = d;
+    sheetNote = '';
     saveJSON(LS_DATE, currentDate);
     $('dateInput').value = currentDate;
     touched = true;
