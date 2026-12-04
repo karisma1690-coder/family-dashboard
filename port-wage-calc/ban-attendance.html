@@ -203,7 +203,10 @@ pre.report{margin:0 0 10px;white-space:pre-wrap;word-break:keep-all;overflow-wra
   box-shadow:0 -6px 18px rgba(15,23,42,.06)
 }
 .bottomBar .bbTop{max-width:760px;margin:0 auto}
-.bottomBar .bbSub{max-width:760px;margin:6px auto 0;display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:7px}
+.bottomBar .bbHint{max-width:760px;margin:0 auto 7px;text-align:center;font-size:11.5px;font-weight:800;color:#64748b;line-height:1.4;word-break:keep-all}
+.bottomBar .bbHint.on{color:#b45309}
+.bottomBar .bbHint.ok{color:#0b6f47}
+.bottomBar .bbSub{max-width:760px;margin:6px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .bottomBar .reset{border:1.5px solid var(--line);background:#fff;color:#334155;border-radius:11px;font-size:12px;font-weight:800;padding:10px 4px;line-height:1.2;cursor:pointer;white-space:nowrap}
 .bottomBar .copy{font-size:16px;padding:15px 8px;border-radius:13px;width:100%}
 .bottomBar .bbSub .btn{padding:10px 4px;font-size:12px;border-radius:11px;white-space:nowrap}
@@ -224,15 +227,6 @@ pre.report{margin:0 0 10px;white-space:pre-wrap;word-break:keep-all;overflow-wra
 .opt button.on{box-shadow:0 0 0 2.5px #0b2545 inset;border-color:#0b2545}
 .sheet .per{font-size:12px;font-weight:700;color:#475569;background:#f7fafd;border:1px dashed #cfdcee;border-radius:10px;padding:8px 10px;margin-bottom:10px;line-height:1.5;word-break:keep-all}
 .sheet .per b{color:#0b2545}
-
-/* ── 직접 복사 모달 ── */
-.modalWrap{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.5)}
-.modalWrap[hidden]{display:none}
-.modal{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:520px;box-shadow:0 16px 40px rgba(15,23,42,.25)}
-.modal h3{font-size:15px;margin-bottom:6px}
-.modal p{font-size:12.5px;color:#64748b;margin:0 0 10px;line-height:1.5}
-.modal textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:11px;padding:11px;font-size:13px;line-height:1.6;resize:none;background:#f9fbfe}
-.modal .mbtn{margin-top:10px;width:100%}
 
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:#0f172a;color:#fff;font-size:13.5px;font-weight:600;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -330,7 +324,7 @@ details.help .body b{color:#0b2545}
     <button class="btn blue sm" id="pAdd" type="button" style="width:100%">기간 등록</button>
     <div class="plist" id="pList"></div>
     <div class="hintline">
-      등록한 기간의 날짜는 <b>자동으로 같은 상태</b>가 반영됩니다(현장·임금 집계와 카톡 문구에 그대로 반영).<br>
+      등록한 기간의 날짜는 <b>자동으로 같은 상태</b>가 반영됩니다(현장·임금 집계와 저장 내용에 그대로 반영).<br>
       하루만 다르게 하려면 그 날짜에서 <b>번호를 눌러 상태를 바꾸면</b> 되고, 기간 등록은 그대로 남습니다.
     </div>
   </div>
@@ -356,16 +350,15 @@ details.help .body b{color:#0b2545}
   </div>
 
   <div class="card" id="reportCard" hidden>
-    <h2>카톡 보고용 <span class="hint">총무에게 그대로 붙여넣기</span></h2>
+    <h2>저장 내용 <span class="hint">저장하면 총무님 구글 시트에 바로 반영됩니다</span></h2>
     <pre class="report" id="reportBox"></pre>
     <div class="saveLine" id="saveLine" hidden>✔ <span id="saveState">저장 완료</span></div>
     <div class="saveLine" id="syncLine" hidden></div>
-    <div class="row2">
-      <button class="btn blue sm" id="btnShare" type="button">📤 카톡 등으로 보내기</button>
-      <button class="btn ghost sm" id="btnPrev2" type="button">↩ 어제와 동일</button>
-    </div>
+    <button class="btn ghost sm" id="btnPrev2" type="button" style="width:100%">↩ 어제와 동일</button>
     <div class="hintline">
-      <b>복사</b>를 누른 뒤 카톡 대화창에 붙여넣고 총무에게 보내면 됩니다. 붙여넣기가 안 되면 이 글을 길게 눌러 복사하세요.
+      맨 아래 <b>💾 저장하기</b>를 누르면 이 내용이 총무님 <b>구글 시트</b>에 바로 기록되고,
+      <a href="attendance.html" style="color:#1653a5;font-weight:800">출근 인원 체크</a>와
+      <a href="index.html" style="color:#1653a5;font-weight:800">노임 정산기</a>에서 자동으로 불러와집니다.
     </div>
   </div>
 
@@ -377,12 +370,12 @@ details.help .body b{color:#0b2545}
       3) <b>당직·부당직·외부당직</b>은 <b>간부(연락원·총무·소장)</b> 타일에서만 고를 수 있습니다. 셋 다 <b>근무</b>라서 <b>현장 출근과 임금 계산 인원에 출근과 똑같이 1명씩 들어갑니다</b>(타일 우상단에 <b>당·부·외</b> 표시).<br>
       3-1) <b>신호수(우)·반원(반)</b>은 <b>출근·해외휴가·교육·산재·공상·질병·징계·일반 열외</b> 8종만 고를 수 있습니다. <b>해외휴가·교육</b>은 유급이라 <b>현장 출근에서는 빠지지만 임금 계산 인원에는 들어갑니다</b>(교육은 타일 우상단 <b>교</b>, 금색). 산재·공상·질병·<b>징계</b>·일반 열외는 현장 출근과 임금 계산 <b>둘 다에서 빠집니다</b>(징계는 <b>징</b>, 자주색).<br>
       4) 위의 <b>공수 체크</b> 탭으로 바꾸면 <b>신호수(우)·반원(반)</b>의 <b>주간·철야</b> 공수를 번호별로 체크합니다. 하루 최대 <b>2공수</b>이고 간부는 대상이 아닙니다. <b>전원 주간 체크</b>로 한 번에 채울 수 있고, 위에 <b>주간·철야·계</b> 공수 합계가 나옵니다.<br>
-      5) <b>📋 카톡 보고용 복사</b>를 누르면 <b>[2026-12-04 1반 출근] 현장 20명 / 임금 22명 / 해외휴가: 반3 / 교육: 반5 / 징계: 반9</b> 같은 한 줄이 복사되고, 공수를 체크했으면 뒤에 <b>| [공수] 주간 4 · 철야 2 · 계 6 (주간: 우1~2,반1~2 / 철야: 반3~4)</b>가 붙습니다. 카톡에 붙여넣어 총무에게 보내면 됩니다.<br>
+      5) 아래 <b>저장 내용</b> 카드에 <b>[2026-12-04 1반 출근] 현장 20명 / 임금 22명 / 해외휴가: 반3 / 교육: 반5 / 징계: 반9</b> 같은 한 줄 요약이 나오고, 공수를 체크했으면 뒤에 <b>| [공수] 주간 4 · 철야 2 · 계 6 (주간: 우1~2,반1~2 / 철야: 반3~4)</b>가 붙습니다. 이 내용이 그대로 시트에 저장됩니다.<br>
       6) 입력은 <b>이 폰</b>에 저장되고, <b>저장</b>을 누르면 총무님 <b>구글 시트</b>로도 자동 전송됩니다. 이름·연락처는 없고 <b>번호와 직책만</b> 씁니다.<br>
       7) 다음 날 다시 열면 <b>어제와 동일</b>을 눌러 출근 상태를 그대로 불러올 수 있습니다(공수는 따로 체크).<br>
-      8) <b>기간 등록</b> — 여러 날 계속되는 사유(해외휴가·교육·산재·공상·질병·징계·일반 열외)는 <b>기간 등록</b> 카드에서 <b>번호·사유·시작일·종료일</b>을 넣고 <b>기간 등록</b>을 누르면, 그 기간의 날짜마다 같은 상태가 <b>자동으로 반영</b>됩니다(현장·임금 집계와 카톡 문구에 그대로 들어감). 등록한 기간은 목록에서 <b>삭제</b>할 수 있고, 하루만 다르게 하려면 그 날짜에서 번호를 눌러 상태를 바꾸면 됩니다(기간은 그대로 남습니다). 타일 왼쪽 위 <b>점</b>이 기간으로 반영된 표시입니다.<br>
-      9) <b>💾 저장 + 카톡 전달</b> — 맨 아래 큰 버튼을 누르면 출근·공수 입력을 <b>이 폰에 확실히 저장</b>하고 <b>구글 시트로 자동 전송</b>한 뒤 바로 카톡 공유(또는 복사)로 이어집니다. 옆에 <b>💾 저장 (시트 전송)</b>·<b>📋 복사만</b> 버튼도 있습니다.<br>
-      10) 저장하면 카톡 보고 문구 위에 <b>☁️ 구글 시트 자동 전송 완료 (시각)</b> 표시가 남습니다. 전송이 실패하면 같은 자리에 빨간 글씨로 나오는데, 그때는 통신 상태를 확인하고 <b>저장</b>을 다시 눌러 주세요(같은 반·날짜는 덮어써서 중복되지 않습니다).
+      8) <b>기간 등록</b> — 여러 날 계속되는 사유(해외휴가·교육·산재·공상·질병·징계·일반 열외)는 <b>기간 등록</b> 카드에서 <b>번호·사유·시작일·종료일</b>을 넣고 <b>기간 등록</b>을 누르면, 그 기간의 날짜마다 같은 상태가 <b>자동으로 반영</b>됩니다(현장·임금 집계와 저장 내용에 그대로 들어감). 등록한 기간은 목록에서 <b>삭제</b>할 수 있고, 하루만 다르게 하려면 그 날짜에서 번호를 눌러 상태를 바꾸면 됩니다(기간은 그대로 남습니다). 타일 왼쪽 위 <b>점</b>이 기간으로 반영된 표시입니다.<br>
+      9) <b>💾 저장하기</b> — 맨 아래 큰 버튼 하나만 누르면 됩니다. 출근·공수 입력이 <b>이 폰에 저장</b>되고 동시에 총무님 <b>구글 시트로 바로 전송</b>되어, 총무님 화면과 노임 정산기에 그대로 반영됩니다.<br>
+      10) 저장하면 버튼 위에 <b>✔ 구글 시트 반영 완료 (시각)</b> 표시가 남습니다. 아직 저장하지 않은 변경이 있으면 <b>저장하지 않은 변경이 있습니다</b>라고 나옵니다. 전송이 실패하면 빨간 글씨로 나오는데, 그때는 통신 상태를 확인하고 <b>💾 저장하기</b>를 다시 눌러 주세요(같은 반·날짜는 덮어써서 중복되지 않습니다).
     </div>
   </details>
 
@@ -394,12 +387,12 @@ details.help .body b{color:#0b2545}
 
 <div class="bottomBar" id="bottomBar" hidden>
   <div class="bbTop">
-    <button class="btn primary copy" id="btnSaveSend" type="button">💾 저장 + 카톡 전달</button>
+    <div class="bbHint" id="bbHint">저장하면 총무님 구글 시트에 바로 반영됩니다</div>
+    <button class="btn primary copy" id="btnSave" type="button">💾 저장하기</button>
   </div>
   <div class="bbSub">
     <button class="reset" id="btnAllIn" type="button">전체 출근</button>
-    <button class="btn ghost" id="btnSaveOnly" type="button">💾 저장 (시트 전송)</button>
-    <button class="btn ghost" id="btnCopy" type="button">📋 복사만</button>
+    <button class="btn ghost" id="btnPrevDay" type="button">↩ 어제와 동일</button>
   </div>
 </div>
 
@@ -413,15 +406,6 @@ details.help .body b{color:#0b2545}
     </div>
     <div class="per" id="sheetPer" hidden></div>
     <div class="opt" id="sheetOpt"></div>
-  </div>
-</div>
-
-<div class="modalWrap" id="manualWrap" hidden>
-  <div class="modal">
-    <h3>복사가 막힌 브라우저입니다</h3>
-    <p>아래 글을 길게 눌러 <b>전체 선택 → 복사</b>한 뒤 카톡에 붙여넣어 주세요.</p>
-    <textarea id="manualText" readonly></textarea>
-    <button class="btn ghost mbtn" id="manualClose" type="button">닫기</button>
   </div>
 </div>
 
@@ -639,7 +623,7 @@ function stats(){
   return {by:by, field:field, inOnly:inOnly, duty:duty, away:away, edu:edu, paid:paid, pay:field + paid, other:other, per:per, total:r.all.length};
 }
 
-/* ── 복사 문구 ── */
+/* ── 요약 문구 ── */
 function numbersText(prefix, nums){
   const list = Array.from(new Set(nums)).sort((a,b)=>a-b);
   const out = [];
@@ -803,6 +787,7 @@ function syncMark(date, banNo, ok){
   renderSyncLine();
 }
 function renderSyncLine(){
+  paintDirty();                       /* 버튼 위 안내(변경됨 / 반영 완료) 먼저 갱신 */
   const box = $('syncLine');
   if(!box || !ban) return;
   const rec = (syncDb[currentDate] || {})[ban];
@@ -816,6 +801,7 @@ function renderSyncLine(){
     box.className = 'saveLine err';
     box.textContent = '☁️ 구글 시트 전송 실패 (' + rec.at + ') — 통신 상태를 확인하고 다시 저장해 주세요';
   }
+  paintDirty();
 }
 async function syncToSheet(opts){
   if(!ban) return { ok:false };
@@ -906,7 +892,7 @@ function paint(){
   // 기간 목록(현재 날짜 기준 적용중 표시)
   renderPeriods();
 
-  // 카톡 문구 · 공수
+  // 저장 내용 · 공수
   paintReport();
   paintGs();
   renderSyncLine();
@@ -980,7 +966,7 @@ function paintGs(){
     `<div>철야<b>${g.nTotal}<i>공수</i></b></div>` +
     `<div class="sum">계<b>${g.total}<i>공수</i></b></div>`;
   $('gsReport').innerHTML = g.total
-    ? '카톡 문구에 붙을 내용: <b>[공수] ' + gongsuReport().replace('[공수] ','') + '</b>'
+    ? '저장하면 시트에 함께 기록됩니다: <b>[공수] ' + gongsuReport().replace('[공수] ','') + '</b>'
     : '아직 체크한 공수가 없습니다 — 번호별 <b>주간</b>·<b>철야</b>를 눌러 주세요';
 }
 $('gsBox').addEventListener('click', e=>{
@@ -1212,8 +1198,7 @@ $('pAdd').addEventListener('click', ()=>{
   savePeriods();
   renderPeriods();
   paint();
-  toast(`${label} · ${ST_BY[st].label} ${dateKo(s)}~${dateKo(e)} (${n}일) 등록 — 구글 시트로 보냅니다`);
-  syncToSheet();
+  toast(`${label} · ${ST_BY[st].label} ${dateKo(s)}~${dateKo(e)} (${n}일) 등록 — 💾 저장하기를 누르면 시트에 반영됩니다`);
 });
 $('pList').addEventListener('click', e=>{
   const b = e.target.closest('button[data-del]');
@@ -1227,46 +1212,39 @@ $('pList').addEventListener('click', e=>{
   savePeriods();
   renderPeriods();
   paint();
-  toast('기간 등록을 삭제했습니다 — 구글 시트로 보냅니다');
-  syncToSheet();
+  toast('기간 등록을 삭제했습니다 — 💾 저장하기를 누르면 시트에 반영됩니다');
 });
 
-/* ── 복사 ── */
-function legacyCopy(txt){
-  const ta = document.createElement('textarea');
-  ta.value = txt;
-  ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
-  document.body.appendChild(ta);
-  ta.focus(); ta.select();
-  let ok = false;
-  try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
-  document.body.removeChild(ta);
-  return ok;
+/* ── 저장 (이 폰 + 구글 시트) ── */
+let sigBase = null;          /* 마지막 저장(또는 화면을 연) 시점의 입력 서명 */
+function currentSig(){
+  try{ return JSON.stringify(banSheetPayload()) + '|' + JSON.stringify(periodsSheetPayload()); }
+  catch(e){ return ''; }
 }
-async function copyText(txt){
-  let ok = false;
-  try{
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      await navigator.clipboard.writeText(txt);
-      ok = true;
-    }
-  }catch(e){ ok = false; }
-  if(!ok) ok = legacyCopy(txt);
-  if(!ok){
-    $('manualText').value = txt;
-    $('manualWrap').hidden = false;
-    const ta = $('manualText');
-    setTimeout(()=>{ ta.focus(); ta.select(); }, 60);
+function paintDirty(){
+  const el = $('bbHint');
+  if(!el || !ban) return;
+  if(sigBase === null) sigBase = currentSig();
+  const changed = currentSig() !== sigBase;
+  const rec = (syncDb[currentDate] || {})[ban];
+  if(changed){
+    el.className = 'bbHint on';
+    el.textContent = '저장하지 않은 변경이 있습니다 — 💾 저장하기를 눌러 주세요';
+    return;
   }
-  return ok;
+  if(rec && rec.ok){
+    el.className = 'bbHint ok';
+    el.textContent = '✔ 구글 시트 반영 완료 (' + rec.at + ') · ' + dateKo(currentDate) + ' ' + ban + '반';
+    return;
+  }
+  if(rec && !rec.ok){
+    el.className = 'bbHint on';
+    el.textContent = '☁️ 구글 시트 전송 실패 (' + rec.at + ') — 다시 저장해 주세요';
+    return;
+  }
+  el.className = 'bbHint';
+  el.textContent = '저장하면 총무님 구글 시트에 바로 반영됩니다';
 }
-async function doCopy(){
-  const ok = await copyText(reportText());
-  toast(ok ? '복사했습니다 — 카톡에 붙여넣으세요' : '복사가 막혀 있습니다 — 화면의 글을 길게 눌러 복사해 주세요');
-}
-$('btnCopy').addEventListener('click', doCopy);
-
-/* ── 저장 후 카톡 전달 ── */
 function saveNow(){
   saveJSON(LS_DB, db);
   saveJSON(LS_GS, gsDb);
@@ -1278,47 +1256,34 @@ function markSaved(){
   const hh = String(t.getHours()).padStart(2, '0');
   const mm = String(t.getMinutes()).padStart(2, '0');
   $('saveLine').hidden = false;
-  $('saveState').textContent = `${dateKo(currentDate)} ${ban}반 저장 완료 (${hh}:${mm}) · 이 폰에 저장`;
+  $('saveState').textContent = `${dateKo(currentDate)} ${ban}반 저장 완료 (${hh}:${mm}) · 이 폰 + 구글 시트`;
+  sigBase = currentSig();
+  paintDirty();
 }
-async function shareOrCopy(){
-  const txt = reportText();
-  if(navigator.share){
-    try{ await navigator.share({text: txt}); return 'share'; }
-    catch(e){ if(e && e.name === 'AbortError') return 'cancel'; }
-  }
-  return (await copyText(txt)) ? 'copy' : 'manual';
-}
-$('btnSaveSend').addEventListener('click', async ()=>{
+$('btnSave').addEventListener('click', async ()=>{
+  if(!ban) return;
+  const btn = $('btnSave');
+  const label = btn.textContent;
   saveNow();
-  markSaved();
-  toast('저장 완료! 구글 시트로 보낸 뒤 카톡 전달을 여는 중입니다');
+  btn.disabled = true;
+  btn.style.opacity = '.72';
+  btn.textContent = '☁️ 구글 시트에 저장 중…';
   const sres = await syncToSheet({ toast:false });
-  toast(sres.ok ? '☁️ 구글 시트 자동 전송 완료 — 카톡으로 전달합니다' : '☁️ 구글 시트 전송 실패 · 이 폰에는 저장됐습니다');
-  const res = await shareOrCopy();
-  if(res === 'copy') toast('저장 완료 · 복사했습니다 — 카톡에 붙여넣으세요');
-  else if(res === 'cancel') toast('저장 완료 · 전달을 취소했습니다 (복사만 누르면 복사됩니다)');
-  else if(res === 'manual') toast('저장 완료 · 복사가 막혀 있어 긴 글을 직접 복사해 주세요');
-});
-$('btnSaveOnly').addEventListener('click', async ()=>{
-  saveNow();
-  markSaved();
-  toast('저장 완료 · 구글 시트로 보내는 중입니다');
-  const sres = await syncToSheet({ toast:false });
-  toast(sres.ok
-    ? `☁️ 구글 시트 자동 전송 완료 — ${dateKo(currentDate)} ${ban}반`
-    : `${dateKo(currentDate)} ${ban}반 저장됨 · 구글 시트 전송은 실패했습니다`);
-});
-$('manualClose').addEventListener('click', ()=>{ $('manualWrap').hidden = true; });
-$('manualWrap').addEventListener('click', e=>{ if(e.target === $('manualWrap')) $('manualWrap').hidden = true; });
-
-$('btnShare').addEventListener('click', async ()=>{
-  const txt = reportText();
-  if(navigator.share){
-    try{ await navigator.share({text: txt}); return; }
-    catch(e){ if(e && e.name === 'AbortError') return; }
+  btn.disabled = false;
+  btn.style.opacity = '';
+  btn.textContent = label;
+  if(sres.ok){
+    markSaved();
+    toast('저장 완료 — 구글 시트에 반영했습니다');
+  }else{
+    $('saveLine').hidden = false;
+    $('saveState').textContent = `${dateKo(currentDate)} ${ban}반 이 폰에는 저장됨 · 구글 시트 전송은 실패했습니다`;
+    sigBase = null;
+    paintDirty();
+    toast('구글 시트 전송 실패 — 통신 상태를 확인하고 다시 저장해 주세요');
   }
-  doCopy();
 });
+$('btnPrevDay').addEventListener('click', ()=>applyPrev());
 
 /* ── 날짜 ── */
 function syncPeriodDates(prev){
@@ -1372,6 +1337,7 @@ $('tabs').addEventListener('click', e=>{
 /* ── 반 선택 ── */
 function selectBan(b, updateUrl){
   ban = b;
+  sigBase = null;
   saveJSON(LS_LAST, b);
   $('banRow').querySelectorAll('button').forEach(el=>el.classList.toggle('on', +el.dataset.ban === b));
   $('pickCard').hidden = true;

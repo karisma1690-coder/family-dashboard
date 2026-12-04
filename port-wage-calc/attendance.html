@@ -101,10 +101,17 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .w-ind{background:#fff2e0;border-color:#f5c98a;color:#a1560a}
 .w-sick{background:#e6f0ff;border-color:#a9c6f7;color:#1653a5}
 .w-away{background:#e2f7f3;border-color:#8fd8c8;color:#0b6b58}
+.w-edu{background:#fdf6e2;border-color:#e8cf8a;color:#8a6508}
+.w-disc{background:#fbe9f0;border-color:#dfa9bf;color:#7c2d4a}
+.w-dang{background:#e7edff;border-color:#a9bdf7;color:#1d4ed8}
+.w-budang{background:#e0f4f9;border-color:#8fd0e0;color:#0e7490}
+.w-oehang{background:#e4e6f7;border-color:#a8acdf;color:#312e81}
 .absent .chip.w-inj{background:#f3e8ff;border-color:#cdb0f5;color:#6b21a8}
 .absent .chip.w-ind{background:#fff2e0;border-color:#f5c98a;color:#a1560a}
 .absent .chip.w-sick{background:#e6f0ff;border-color:#a9c6f7;color:#1653a5}
 .absent .chip.w-away{background:#e2f7f3;border-color:#8fd8c8;color:#0b6b58}
+.absent .chip.w-edu{background:#fdf6e2;border-color:#e8cf8a;color:#8a6508}
+.absent .chip.w-disc{background:#fbe9f0;border-color:#dfa9bf;color:#7c2d4a}
 .whyRow{display:grid;grid-template-columns:64px 1fr 60px;gap:7px;align-items:center;margin-bottom:7px}
 .whyRow .txt{padding:9px 10px;font-size:14px}
 .whyTag{display:grid;place-items:center;height:38px;border-radius:10px;font-weight:800;font-size:13px;border-style:solid;border-width:1.5px}
@@ -136,6 +143,21 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .absent .chip{display:inline-block;background:var(--nobg);color:var(--no);border:1px solid var(--noline);border-radius:7px;padding:1px 7px;font-weight:800;font-size:12.5px;margin-right:4px}
 .absent .none{color:var(--ok);font-weight:800}
 pre.sum{margin:8px 0 0;white-space:pre-wrap;word-break:break-all;background:#f7fafd;border:1px dashed #cfdcee;border-radius:12px;padding:11px;font-size:13px;line-height:1.6;color:#1e293b;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+/* ── 반장 웹 시트 연동 ── */
+.banChips{display:flex;flex-wrap:wrap;gap:6px}
+.banChips .bc{display:inline-flex;gap:5px;align-items:center;border:1.5px solid #a9e0bf;background:#e7f7ee;color:#0b6f47;border-radius:9px;padding:5px 9px;font-size:12.5px;font-weight:800}
+.banChips .bc.off{border-color:#e2e8f0;background:#f7fafd;color:#9aa8bb}
+.banChips .bc small{font-weight:700;font-size:10.5px;color:#5c7391}
+.banChips .bc.off small{color:#9aa8bb}
+.syncInfo{margin-top:9px;font-size:12.5px;font-weight:700;color:#334155;background:#f7fafd;border:1px dashed #cfdcee;border-radius:10px;padding:9px 10px;line-height:1.55;word-break:keep-all}
+.syncInfo b{color:#0b2545}
+.syncInfo.err{color:#a83232;background:#fdecec;border-color:#f1b9b9}
+.gsSum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:9px}
+.gsSum div{background:#f4f8fd;border:1px solid #dce7f5;border-radius:11px;padding:8px 10px;font-size:11.5px;font-weight:800;color:#5c7391}
+.gsSum div b{display:block;font-size:20px;color:#0b2545;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:1px}
+.gsSum div.sum{background:#0f7a4d;border-color:#0f7a4d;color:#c7f0da}
+.gsSum div.sum b{color:#fff}
 
 .bottomBar{
   position:fixed;left:0;right:0;bottom:0;z-index:30;
@@ -171,7 +193,8 @@ details.help .body{margin-top:8px;line-height:1.7;background:#f8fafd;border-radi
   </div>
   <div class="topnav">
     <a href="index.html" id="topBack">⚓ 노임 정산기</a>
-    <button type="button" id="topLoadPrev">↩ 전일 불러오기</button>
+    <a href="ban-attendance.html" id="topBan">📋 반장 웹</a>
+    <button type="button" id="topSheet">🔄 반장 웹 불러오기</button>
   </div>
 </header>
 
@@ -194,6 +217,16 @@ details.help .body{margin-top:8px;line-height:1.7;background:#f8fafd;border-radi
     <div><span>추가 인원</span><b><span id="xSum">0</span><i>명</i></b></div>
   </div>
 </div>
+
+  <div class="card" id="sheetCard">
+    <h2>반장 웹 연동 <span class="hint" id="sheetHint">불러오는 중…</span></h2>
+    <div class="banChips" id="sheetBans"></div>
+    <div class="syncInfo" id="sheetInfo">반장님이 저장한 반별 출근·공수를 구글 시트에서 불러옵니다.</div>
+    <div class="row2" style="margin-top:9px">
+      <button class="btn blue sm" id="btnSheet" type="button">🔄 반장 웹 불러오기</button>
+      <a class="btn ghost sm" href="ban-attendance.html" style="text-align:center;text-decoration:none;display:block;line-height:1.3">📋 반장 웹 열기</a>
+    </div>
+  </div>
 
 <main>
   <div class="card">
@@ -236,9 +269,9 @@ details.help .body{margin-top:8px;line-height:1.7;background:#f8fafd;border-radi
   </div>
 
   <div class="card">
-    <h2>산재·공상·질병·해외휴가 <span class="hint">번호·직책만 · 등록하면 열외</span></h2>
+    <h2>산재·공상·질병·해외휴가·교육·징계 <span class="hint">번호·직책만 · 등록하면 열외</span></h2>
     <div class="hintline" style="margin-top:0;margin-bottom:10px">
-      <b>해외휴가는 유급</b>입니다 — 현장 출근에서는 빠지지만 <b>임금 계산 인원에는 그대로 더해집니다</b>(기간은 괄호에 함께 적으면 요약에 표시). 산재·공상·질병은 임금 계산에서 제외됩니다.
+      <b>해외휴가와 교육은 유급</b>입니다 — 현장 출근에서는 빠지지만 <b>임금 계산 인원에는 그대로 더해집니다</b>(기간은 괄호에 함께 적으면 요약에 표시). 산재·공상·질병·징계는 임금 계산에서도 빠집니다.
     </div>
     <div class="whyRow">
       <span class="whyTag w-inj">산재</span>
@@ -260,7 +293,38 @@ details.help .body{margin-top:8px;line-height:1.7;background:#f8fafd;border-radi
       <input class="txt whyIn" id="whyIn_away" inputmode="text" autocomplete="off" placeholder="예) 총무 (12/1~12/5) / 반 44 (12/2~12/9)">
       <button class="btn ghost sm whyAdd" type="button" id="whyAdd_away">등록</button>
     </div>
+    <div class="whyRow">
+      <span class="whyTag w-edu">교육</span>
+      <input class="txt whyIn" id="whyIn_edu" inputmode="text" autocomplete="off" placeholder="예) 반 35 (12/4~12/6) · 유급">
+      <button class="btn ghost sm whyAdd" type="button" id="whyAdd_edu">등록</button>
+    </div>
+    <div class="whyRow">
+      <span class="whyTag w-disc">징계</span>
+      <input class="txt whyIn" id="whyIn_disc" inputmode="text" autocomplete="off" placeholder="예) 반 9">
+      <button class="btn ghost sm whyAdd" type="button" id="whyAdd_disc">등록</button>
+    </div>
     <div class="whyNow" id="whyNow"></div>
+  </div>
+
+  <div class="card">
+    <h2>당직 <span class="hint">간부(소장·총무·반장1~5)만 · 현장·임금 포함</span></h2>
+    <div class="whyRow">
+      <span class="whyTag w-dang">당직</span>
+      <input class="txt whyIn" id="dutyIn_dang" inputmode="text" autocomplete="off" placeholder="예) 총무 / 반장2">
+      <button class="btn ghost sm whyAdd" type="button" id="dutyAdd_dang">등록</button>
+    </div>
+    <div class="whyRow">
+      <span class="whyTag w-budang">부당직</span>
+      <input class="txt whyIn" id="dutyIn_budang" inputmode="text" autocomplete="off" placeholder="예) 반장4">
+      <button class="btn ghost sm whyAdd" type="button" id="dutyAdd_budang">등록</button>
+    </div>
+    <div class="whyRow">
+      <span class="whyTag w-oehang">외부당직</span>
+      <input class="txt whyIn" id="dutyIn_oehang" inputmode="text" autocomplete="off" placeholder="예) 소장">
+      <button class="btn ghost sm whyAdd" type="button" id="dutyAdd_oehang">등록</button>
+    </div>
+    <div class="whyNow" id="dutyNow"></div>
+    <div class="hintline">당직·부당직·외부당직은 셋 다 <b>근무</b>라서 <b>현장 출근과 임금 계산에 그대로 포함</b>됩니다(반장 웹과 같은 규칙).</div>
   </div>
 
   <div class="card">
@@ -280,6 +344,12 @@ details.help .body{margin-top:8px;line-height:1.7;background:#f8fafd;border-radi
     <div class="absent" id="absentList"></div>
   </div>
 
+  <div class="card" id="gsCard">
+    <h2>반장 웹 공수 <span class="hint" id="gsHint">반장님이 체크한 주간·철야</span></h2>
+    <div class="gsSum" id="gsSum"></div>
+    <div class="absent" id="gsList"></div>
+  </div>
+
   <div class="card">
     <h2>카톡용 인원 요약</h2>
     <pre class="sum" id="summaryBox"></pre>
@@ -292,14 +362,16 @@ details.help .body{margin-top:8px;line-height:1.7;background:#f8fafd;border-radi
       1) 카페 공지 그대로 <b>우: 1~13 / 반: 59~5</b>를 넣고 <b>근무 범위로 적용</b>을 누르면 해당 번호가 출근이 되고 나머지는 열외가 됩니다. (임원·반장 체크는 그대로 둡니다)<br>
       2) 공지에 적힌 열외 번호가 있으면 <b>반 66.71.73.74</b>처럼 적고 <b>열외로 적용</b>을 누릅니다.<br>
       3) 빠진 부분은 번호 타일을 직접 눌러 맞춥니다.<br>
-      4) <b>산재·공상·질병·해외휴가</b>는 번호(예: 반 66.71)나 직책(예: 총무)으로 등록하면 자동으로 <b>열외</b>로 잡히고 타일에 사유 글자가 표시됩니다. 타일을 누르면 그 사람의 사유가 풀리고 출근이 됩니다.<br>
-      4-1) <b>해외휴가(유급)</b>는 현장 출근에서는 빠지지만 <b>임금 계산 인원에 다시 더해집니다</b>. 기간은 <b>총무 (12/1~12/5)</b>, <b>반 44 (12/2~12/9)</b>처럼 괄호에 적으면 요약·카톡 문구에 <b>12/1~12/5 (5일)</b>로 함께 표시됩니다. 기간을 바꾸려면 같은 번호를 새 기간으로 다시 등록하면 됩니다(괄호 없이 등록해도 그대로 동작).<br>
-      5) 아래 <b>이 인원(M명)을 정산기에 적용</b>을 누르면 <b>현장 출근 + 해외휴가(유급) = 임금 계산 인원</b>이 노임 정산기로 그대로 들어갑니다.<br>
+      4) <b>산재·공상·질병·해외휴가·교육·징계</b>는 번호(예: 반 66.71)나 직책(예: 총무)으로 등록하면 자동으로 <b>열외</b>로 잡히고 타일에 사유 글자가 표시됩니다. 타일을 누르면 그 사람의 사유가 풀리고 출근이 됩니다.<br>
+      4-1) <b>해외휴가·교육(유급)</b>은 현장 출근에서는 빠지지만 <b>임금 계산 인원에 다시 더해집니다</b>. 기간은 <b>총무 (12/1~12/5)</b>, <b>반 44 (12/2~12/9)</b>처럼 괄호에 적으면 요약·카톡 문구에 <b>12/1~12/5 (5일)</b>로 함께 표시됩니다. 기간을 바꾸려면 같은 번호를 새 기간으로 다시 등록하면 됩니다(괄호 없이 등록해도 그대로 동작).<br>
+      4-2) <b>당직·부당직·외부당직</b>은 <b>간부(소장·총무·반장1~5)</b>만 등록할 수 있고, 셋 다 <b>근무</b>라서 현장 출근과 임금 계산에 그대로 들어갑니다.<br>
+      5) 아래 <b>이 인원(M명)을 정산기에 적용</b>을 누르면 <b>현장 출근 + 해외휴가·교육(유급) = 임금 계산 인원</b>이 노임 정산기로 그대로 들어갑니다.<br>
+      6) <b>반장 웹 연동</b> — 반장님이 <b>반별 출근 입력(ban-attendance.html)</b>에서 💾 저장하기를 누르면 그 내용이 총무님 구글 시트에 들어가고, 이 화면을 열거나 날짜를 바꿀 때, 또는 <b>🔄 반장 웹 불러오기</b>를 누를 때 <b>자동으로 불러와</b> 출근·휴가·교육·당직·징계와 공수에 반영됩니다(반장 웹의 연락원은 각 반 반장1~5로 들어갑니다).<br>
       번호·인원만 저장하며 조합원 이름·연락처는 이 페이지에 없습니다(브라우저 저장소에만 저장).
     </div>
   </details>
 
-  <div class="foot">기록은 이 브라우저에만 저장됩니다 · 서버 전송 없음<br><a href="ban-attendance.html" style="color:#7b8ca1;font-weight:700;text-decoration:none">📋 반장님 반별 입력 화면 열기</a></div>
+  <div class="foot">기록은 이 브라우저에 저장됩니다 · 반장 웹 입력은 총무님 구글 시트에서 불러옵니다(읽기 전용)<br><a href="ban-attendance.html" style="color:#7b8ca1;font-weight:700;text-decoration:none">📋 반장님 반별 입력 화면 열기</a></div>
 </main>
 
 <div class="bottomBar">
@@ -309,6 +381,7 @@ details.help .body{margin-top:8px;line-height:1.7;background:#f8fafd;border-radi
 
 <div class="toast" id="toast"></div>
 
+<script src="ban-sheet.js?v=1"></script>
 <script>
 /* ══════════════════════════════════════════════
    출근 인원 체크 · 번호·직책만 사용 (우 1~21, 반 1~89, 임원·반장 7)
@@ -323,13 +396,20 @@ details.help .body{margin-top:8px;line-height:1.7;background:#f8fafd;border-radi
 const NU = 21, NB = 89;                 // 신호수 21명, 반원 89명
 const STAFF = ['소장', '총무', '반장1', '반장2', '반장3', '반장4', '반장5'];  // 직책만, 실명 없음
 const NS = STAFF.length;                // 임원·반장 7명
-const WHY = [                            // 열외 사유 (4가지)
-  {k:'inj',  label:'산재',     bs:'산', ch:'w-inj'},
-  {k:'ind',  label:'공상',     bs:'공', ch:'w-ind'},
-  {k:'sick', label:'질병',     bs:'질', ch:'w-sick'},
-  {k:'away', label:'해외휴가', bs:'해', ch:'w-away'}
+const WHY = [                            // 열외 사유 — away·edu 는 유급(임금 계산 포함)
+  {k:'inj',  label:'산재',     bs:'산', ch:'w-inj',  paid:false},
+  {k:'ind',  label:'공상',     bs:'공', ch:'w-ind',  paid:false},
+  {k:'sick', label:'질병',     bs:'질', ch:'w-sick', paid:false},
+  {k:'away', label:'해외휴가', bs:'해', ch:'w-away', paid:true},
+  {k:'edu',  label:'교육',     bs:'교', ch:'w-edu',  paid:true},
+  {k:'disc', label:'징계',     bs:'징', ch:'w-disc', paid:false}
 ];
-const emptyReasons = () => ({ inj:[], ind:[], sick:[], away:[] });
+const DUTY = [                           // 당직 — 간부만, 근무(현장·임금 포함)
+  {k:'dang',   label:'당직',     bs:'당', ch:'w-dang'},
+  {k:'budang', label:'부당직',   bs:'부', ch:'w-budang'},
+  {k:'oehang', label:'외부당직', bs:'외', ch:'w-oehang'}
+];
+const emptyReasons = () => { const o = {}; WHY.forEach(w=>{ o[w.k] = []; }); return o; };
 const emptyPeriods = () => ({});
 const LS_ATT  = 'pw_attendance_v1';
 const LS_DATE = 'pw_date_v1';           // 정산기와 같은 날짜 키 공유
@@ -383,7 +463,7 @@ function whyOf(g, n){
   return null;
 }
 
-function blankState(){ return {u:[], b:[], s:[], r:emptyReasons(), per:emptyPeriods(), extra:0}; }
+function blankState(){ return {u:[], b:[], s:[], r:emptyReasons(), per:emptyPeriods(), duty:{}, extra:0}; }
 function getState(date){
   const s = all[date];
   if(!s || typeof s !== 'object') return blankState();
@@ -415,10 +495,21 @@ function getState(date){
     s: Array.isArray(s.s) ? Array.from(new Set(s.s.filter(k=>STAFF.indexOf(String(k)) >= 0))).map(String) : [],
     r: r,
     per: per,
+    duty: (function(){
+      const d = {};
+      if(s.duty && typeof s.duty === 'object' && !Array.isArray(s.duty)){
+        Object.keys(s.duty).forEach(k=>{
+          if(STAFF.indexOf(String(k)) >= 0 && DUTY.some(x=>x.k === s.duty[k])) d[String(k)] = s.duty[k];
+        });
+      }
+      return d;
+    })(),
     extra: Number(s.extra) || 0
   };
 }
 let st = getState(currentDate);
+let sheetDay = null;       // 마지막으로 불러온 반장 웹 하루치
+let sheetAt = '';          // 불러온 시각(HH:MM)
 
 /* 열외 집합 = 일반 열외 + 사유 등록자 (같은 사람은 한 번만) */
 function absentSet(g){
@@ -434,7 +525,10 @@ const presentB = () => NB - absentSet('b').size;
 const presentS = () => NS - absentSet('s').size;
 const totalNow = () => Math.max(0, presentU() + presentB() + presentS() + st.extra);   // 현장 출근
 const awayCount = () => ((st.r && st.r.away) ? st.r.away.length : 0);                  // 해외휴가(유급)
-const payNow = () => totalNow() + awayCount();                                          // 임금 계산
+const eduCount  = () => ((st.r && st.r.edu)  ? st.r.edu.length  : 0);                   // 교육(유급)
+const paidCount = () => awayCount() + eduCount();
+const payNow = () => totalNow() + paidCount();                                          // 임금 계산
+const dutyOf = k => (st.duty && st.duty[k]) ? (DUTY.find(d=>d.k === st.duty[k]) || null) : null;
 
 /* ── 해외휴가 등록 기간: "(12/1~12/5)" → "12/1~12/5" · 일수 계산 ── */
 function baseYMD(){
@@ -529,10 +623,23 @@ function save(){
   const per = emptyPeriods();
   Object.keys(st.per || {}).forEach(k=>{ if(keep.has(k) && st.per[k]) per[k] = st.per[k]; });
   st.per = per;
+  /* 당직: 간부 중 열외가 아닌 사람만 · 당직 계열 상태만 */
+  const duty = {};
+  Object.keys(st.duty || {}).forEach(k=>{
+    const name = String(k);
+    if(STAFF.indexOf(name) < 0) return;
+    if(st.s.indexOf(name) >= 0) return;
+    if(WHY.some(w=>((st.r[w.k] || []).indexOf('s:' + name) >= 0))) return;
+    const dv = st.duty[k];
+    if(!DUTY.some(x=>x.k === dv)) return;
+    duty[name] = dv;
+  });
+  st.duty = duty;
   all[currentDate] = {
-    u: st.u, b: st.b, s: st.s, r: st.r, per: st.per, extra: st.extra,
+    u: st.u, b: st.b, s: st.s, r: st.r, per: st.per, duty: st.duty, extra: st.extra,
     presentU: presentU(), presentB: presentB(), presentS: presentS(),
-    field: totalNow(), away: awayCount(), pay: payNow(), total: totalNow(),
+    field: totalNow(), away: awayCount(), edu: eduCount(), pay: payNow(), total: totalNow(),
+    sheetAt: (sheetDay && sheetDay.bansWith && sheetDay.bansWith.length) ? (sheetAt || '') : (all[currentDate] && all[currentDate].sheetAt) || '',
     at: new Date().toISOString()
   };
   saveJSON(LS_ATT, all);
@@ -580,6 +687,15 @@ function removeWhy(g, n){
 function toggle(which, n){
   const arr = which === 'u' ? st.u : which === 'b' ? st.b : st.s;
   const w = whyOf(which, n);
+  if(which === 's' && dutyOf(n)){           // 당직 → 해제하고 출근으로
+    const d = dutyOf(n);
+    delete st.duty[n];
+    const i = arr.indexOf(n);
+    if(i >= 0) arr.splice(i, 1);
+    save(); render();
+    toast(`${n} ${d.label}을 해제했습니다 — 출근으로 두었습니다`);
+    return;
+  }
   if(w){                                    // 사유 등록자 → 사유를 풀고 출근으로
     removeWhy(which, n);
     const i = arr.indexOf(n);
@@ -672,6 +788,7 @@ function applyWhy(k, text){
     });
     if(list.indexOf(e) < 0){ list.push(e); added++; }
     if(it.period) st.per[e] = it.period;     // 기간을 다시 적으면 그것으로 바뀐다
+    if(it.g === 's' && st.duty && st.duty[it.n]) delete st.duty[it.n];
     const arr = it.g === 'u' ? st.u : it.g === 'b' ? st.b : st.s;
     const i = arr.indexOf(it.n);
     if(i >= 0) arr.splice(i, 1);            // 일반 열외에서 빼고 사유로
@@ -682,7 +799,7 @@ function applyWhy(k, text){
     toast(`${info.label} ${labelOf(one.g, one.n)} 등록 (${periodText(entryOf(one.g, one.n))}) — 열외(사유)`);
   }else{
     const perN = items.filter(it=>it.period).length;
-    toast(`${info.label} ${added}명 등록 — 열외(사유)로 두었습니다${perN ? ` · 기간 ${perN}명` : ''}${(k === 'away' && added) ? ' · 유급(임금 계산 포함)' : ''}`);
+    toast(`${info.label} ${added}명 등록 — 열외(사유)로 두었습니다${perN ? ` · 기간 ${perN}명` : ''}${(info.paid && added) ? ' · 유급(임금 계산 포함)' : ''}`);
   }
   return true;
 }
@@ -708,10 +825,12 @@ function render(){
       const n = g === 's' ? t.dataset.k : +t.dataset.n;
       const arr = g === 'u' ? st.u : g === 'b' ? st.b : st.s;
       const w = whyOf(g, n);
-      t.classList.remove('w-inj', 'w-ind', 'w-sick', 'w-away');
+      const dy = (g === 's') ? dutyOf(n) : null;
+      t.classList.remove.apply(t.classList, WHY.map(x=>x.ch).concat(DUTY.map(x=>x.ch)));
       delete t.dataset.why;
       t.classList.toggle('no', arr.indexOf(n) >= 0);
       if(w){ t.classList.add('no', w.ch); t.dataset.why = w.bs; }
+      else if(dy){ t.classList.add(dy.ch); t.dataset.why = dy.bs; }
     });
   };
   paint('gridU', 'u');
@@ -719,13 +838,16 @@ function render(){
   paint('gridS', 's');
 
   const pu = presentU(), pb = presentB(), ps = presentS(), tot = totalNow();
-  const away = awayCount(), pay = tot + away;
+  const away = awayCount(), edu = eduCount(), pay = tot + away + edu;
   $('totalNum').textContent = tot;
   $('payNum').textContent = pay;
-  $('payNote').textContent = away ? `해외휴가 +${away}` : '해외휴가 0';
-  $('payLine').innerHTML = away
-    ? `현장 출근 <b>${tot}명</b> + 해외휴가 <b>${away}명</b>(유급) = 임금 계산 <b>${pay}명</b>`
-    : `현장 출근 <b>${tot}명</b> = 임금 계산 <b>${pay}명</b> · 해외휴가 없음`;
+  $('payNote').textContent = (away + edu) ? `유급 +${away + edu}` : '유급 0';
+  $('payLine').innerHTML = (function(){
+    const bits = [`현장 출근 <b>${tot}명</b>`];
+    if(away) bits.push(`해외휴가 <b>${away}명</b>(유급)`);
+    if(edu)  bits.push(`교육 <b>${edu}명</b>(유급)`);
+    return bits.join(' + ') + ` = 임금 계산 <b>${pay}명</b>` + ((away + edu) ? '' : ' · 유급 없음');
+  })();
   $('uSum').textContent = pu;
   $('bSum').textContent = pb;
   $('sSum').textContent = ps;
@@ -765,17 +887,30 @@ function render(){
   lines.push(`<div class="line">임원·반장 <b>${ps}명 출근</b> · 열외 ${absentSet('s').size}명 ${chipsFor('s')}</div>`);
   const whyLine = WHY.filter(w=>(st.r[w.k] || []).length).map(w=>`<b class="${w.ch}" style="border:0;background:none;padding:0;font-size:12.5px">${w.label}</b> ${st.r[w.k].length}명`).join(' · ');
   if(whyLine) lines.push(`<div class="line" style="font-size:12.5px;color:#64748b;margin-top:2px">사유 — ${whyLine} (위 열외에 포함)</div>`);
-  else lines.push(`<div class="line" style="font-size:12.5px;color:#94a3b8;margin-top:2px">사유 — 산재·공상·질병·해외휴가 없음</div>`);
+  else lines.push(`<div class="line" style="font-size:12.5px;color:#94a3b8;margin-top:2px">사유 — 산재·공상·질병·해외휴가·교육·징계 없음</div>`);
   const awayText = (st.r.away || []).map(e=>{
     const p = parseEntry(e);
     if(!p) return '';
     const per = periodText(e);
     return per ? `${labelOf(p.g, p.n)} (${per})` : labelOf(p.g, p.n);
   }).filter(Boolean).join(' · ');
+  const textOf = key => (st.r[key] || []).map(e=>{
+    const p = parseEntry(e);
+    if(!p) return '';
+    const per = periodText(e);
+    return per ? `${labelOf(p.g, p.n)} (${per})` : labelOf(p.g, p.n);
+  }).filter(Boolean).join(' · ');
   lines.push(`<div class="line" style="margin-top:5px">해외휴가 <b>${away}명</b> <span style="color:#0b6b58;font-weight:800">(유급 · 임금 계산 포함)</span>${awayText ? ' — ' + awayText : ''}</div>`);
+  const eduText = textOf('edu');
+  lines.push(`<div class="line">교육 <b>${edu}명</b> <span style="color:#8a6508;font-weight:800">(유급 · 임금 계산 포함)</span>${eduText ? ' — ' + eduText : ''}</div>`);
+  const dutyNames = Object.keys(st.duty || {}).map(k=>{
+    const d = dutyOf(k);
+    return d ? `${k}(${d.label})` : '';
+  }).filter(Boolean);
+  if(dutyNames.length) lines.push(`<div class="line">당직 <b>${dutyNames.length}명</b> <span style="color:#1d4ed8;font-weight:800">(현장·임금 포함)</span> — ${dutyNames.join(' · ')}</div>`);
   if(st.extra) lines.push(`<div class="line">추가 인원 <b>${st.extra}명</b></div>`);
   lines.push(`<div class="line" style="margin-top:6px;font-size:14.5px">현장 출근 <b>${tot}명</b> <span style="color:#94a3b8">(기본 ${NU+NB+NS}명 + 추가 ${st.extra}명)</span></div>`);
-  lines.push(`<div class="line" style="font-size:14.5px">임금 계산 <b>${pay}명</b> <span style="color:#94a3b8">(현장 출근 ${tot} + 해외휴가 ${away}명 유급)</span></div>`);
+  lines.push(`<div class="line" style="font-size:14.5px">임금 계산 <b>${pay}명</b> <span style="color:#94a3b8">(현장 출근 ${tot} + 해외휴가 ${away} + 교육 ${edu}명 유급)</span></div>`);
   $('absentList').innerHTML = lines.join('');
 
   // 사유별 등록 현황
@@ -792,6 +927,15 @@ function render(){
                   : ' <span class="none">없음</span>'}</div>`;
   }).join('');
 
+  // 당직 등록 현황
+  const dn = Object.keys(st.duty || {}).map(k=>{
+    const d = dutyOf(k);
+    return d ? `<div class="whyItem"><span class="chip ${d.ch}">${d.label}</span> <b>${k}</b> <button class="whyDel" type="button" data-duty="${k}">해제</button></div>` : '';
+  }).filter(Boolean);
+  $('dutyNow').innerHTML = dn.length
+    ? `<div style="font-size:12px;color:#64748b;font-weight:800;margin-bottom:5px">등록된 당직 ${dn.length}명 (현장·임금 포함)</div>` + dn.join('')
+    : '<span class="none">등록된 당직이 없습니다</span>';
+
   // 카톡용 요약
   const whySummary = WHY.filter(w=>(st.r[w.k] || []).length).map(w=>{
     const items = st.r[w.k].map(e=>{
@@ -800,8 +944,13 @@ function render(){
       const per = periodText(e);
       return per ? `${labelOf(p.g, p.n)} ${per}` : labelOf(p.g, p.n);
     }).filter(Boolean).join('·');
-    return `${w.label} ${st.r[w.k].length}명 (${items})${w.k === 'away' ? ' — 유급' : ''}`;
+    return `${w.label} ${st.r[w.k].length}명 (${items})${w.paid ? ' — 유급' : ''}`;
   });
+  const dutyNames2 = Object.keys(st.duty || {}).map(k=>{
+    const d = dutyOf(k);
+    return d ? `${k}(${d.label})` : '';
+  }).filter(Boolean);
+  if(dutyNames2.length) whySummary.push(`당직 ${dutyNames2.length}명 (${dutyNames2.join('·')}) — 현장·임금 포함`);
   const txt = [
     `[${dateKo(currentDate)} 출근 인원]`,
     `우 ${pu}명 출근 / 열외 ${absentSet('u').size}명${absentSet('u').size ? ' ('+compress(Array.from(absentSet('u')), NU)+')' : ''}`,
@@ -810,7 +959,7 @@ function render(){
     ...whySummary,
     `추가 ${st.extra}명`,
     `▶ 현장 출근 ${tot}명`,
-    away ? `▶ 임금 계산 ${pay}명 (현장 출근 ${tot} + 해외휴가 ${away}명 유급)` : `▶ 임금 계산 ${pay}명 (현장 출근과 동일)`
+    (away + edu) ? `▶ 임금 계산 ${pay}명 (현장 출근 ${tot} + 해외휴가 ${away} + 교육 ${edu}명 유급)` : `▶ 임금 계산 ${pay}명 (현장 출근과 동일)`
   ].join('\n');
   $('summaryBox').textContent = txt;
 
@@ -818,6 +967,10 @@ function render(){
   const q = '?date=' + encodeURIComponent(currentDate);
   $('topBack').href = 'index.html' + q;
   $('botBack').href = 'index.html' + q;
+
+  // 반장 웹 연동 카드 · 공수 카드
+  renderSheetCard();
+  renderGongsu();
 }
 
 /* ── 카페 공지 형식 해석 ── */
@@ -892,13 +1045,14 @@ function applyAbsent(text){
 }
 
 /* ── 전체/전일 ── */
-function allIn(){ st.u = []; st.b = []; st.s = []; st.r = emptyReasons(); st.per = emptyPeriods(); save(); render(); toast('전원 출근으로 두었습니다'); }
+function allIn(){ st.u = []; st.b = []; st.s = []; st.r = emptyReasons(); st.per = emptyPeriods(); st.duty = {}; save(); render(); toast('전원 출근으로 두었습니다'); }
 function allOut(){
   st.u = Array.from({length:NU}, (_,i)=>i+1);
   st.b = Array.from({length:NB}, (_,i)=>i+1);
   st.s = STAFF.slice();
   st.r = emptyReasons();
   st.per = emptyPeriods();
+  st.duty = {};
   save(); render(); toast('전원 열외로 두었습니다');
 }
 function prevDayLoad(){
@@ -906,11 +1060,174 @@ function prevDayLoad(){
   if(!dates.length){ toast('불러올 이전 날짜 기록이 없습니다'); return; }
   const d = dates[dates.length-1];
   const s = getState(d);
-  st = {u:s.u.slice(), b:s.b.slice(), s:s.s.slice(),
-        r:{inj:s.r.inj.slice(), ind:s.r.ind.slice(), sick:s.r.sick.slice(), away:s.r.away.slice()},
-        per:Object.assign({}, s.per || {}), extra:s.extra};
+  const rr = emptyReasons();
+  WHY.forEach(w=>{ rr[w.k] = (s.r[w.k] || []).slice(); });
+  st = {u:s.u.slice(), b:s.b.slice(), s:s.s.slice(), r:rr,
+        per:Object.assign({}, s.per || {}), duty:Object.assign({}, s.duty || {}), extra:s.extra};
   save(); render();
   toast(`${dateKo(d)} 기록을 불러왔습니다`);
+}
+
+/* ══════════ 반장 웹(구글 시트) 연동 ══════════
+   반장 웹(ban-attendance.html)이 저장한 반별 출근·공수·기간을 그대로 받아옵니다.
+   · ban-sheet.js 가 시트(Apps Script)에서 전체를 읽어 날짜로 걸러 줍니다.
+   · 반장 웹의 '연락원'은 총무 화면의 '반장1~5'(각 반 반장)로 들어갑니다.
+   · 보고가 있는 반은 시트 상태가 우선이고, 보고가 없는 반은 화면 값을 그대로 둡니다. */
+const GS_BAN = 'pw_ban_gongsu_v1';   // 반장 웹과 같은 공수 저장 키
+function hhmm(d){ const p = n=>String(n).padStart(2,'0'); return p(d.getHours()) + ':' + p(d.getMinutes()); }
+function sheetStatusKey(k){ return (typeof k === 'string' && k) ? k : ''; }
+
+function applySheetDay(day){
+  if(!day) return 0;
+  const entries = Object.keys(day.status || {});
+  entries.forEach(entry=>{
+    const p = parseEntry(entry);
+    if(!p) return;
+    const k = sheetStatusKey(day.status[entry]);
+    if(!k) return;
+    const arr = p.g === 'u' ? st.u : p.g === 'b' ? st.b : st.s;
+    const i = arr.indexOf(p.n);
+    WHY.forEach(w=>{                       // 한 사람에 사유는 하나
+      const a = st.r[w.k] || [];
+      const j = a.indexOf(entry);
+      if(j >= 0) a.splice(j, 1);
+    });
+    if(st.duty) delete st.duty[p.n];
+    if(st.per) delete st.per[entry];
+    if(k === 'in'){
+      if(i >= 0) arr.splice(i, 1);
+    }else if(k === 'out'){
+      if(i < 0) arr.push(p.n);
+    }else if(DUTY.some(d=>d.k === k)){
+      if(i >= 0) arr.splice(i, 1);
+      if(p.g === 's'){ st.duty[p.n] = k; }
+      else if(i < 0){ arr.push(p.n); }   // 간부가 아니면 당직 대신 열외
+    }else{
+      if(i < 0) arr.push(p.n);
+      if(!st.r[k]) st.r[k] = [];
+      if(st.r[k].indexOf(entry) < 0) st.r[k].push(entry);
+    }
+  });
+  /* 기간 등록 → 요약에 기간 표시 */
+  (day.periods || []).forEach(pp=>{
+    if(!pp || !pp.entry || !pp.label) return;
+    if(!WHY.some(w=>w.k === pp.key)) return;
+    if(!st.per) st.per = emptyPeriods();
+    st.per[pp.entry] = pp.label;
+  });
+  save();
+  return entries.length;
+}
+
+/* 반장 웹 공수 → 같은 저장 키(GS_BAN)에 그 날짜·그 반만 새로 덮어쓰기 */
+function mergeGongsu(day){
+  if(!day || !day.gongsu) return;
+  let gs = loadJSON(GS_BAN, {});
+  if(!gs || typeof gs !== 'object' || Array.isArray(gs)) gs = {};
+  const today = (gs[currentDate] && typeof gs[currentDate] === 'object') ? gs[currentDate] : {};
+  Object.keys(day.gongsu).forEach(banNo=>{
+    const src = day.gongsu[banNo] || {};
+    const dst = {};
+    Object.keys(src).forEach(member=>{
+      const entry = BanSheet.memberEntry(+banNo, member);
+      if(!entry) return;
+      const v = src[member] || {};
+      const d = +v.d ? 1 : 0, n = +v.n ? 1 : 0;
+      if(d || n) dst[entry] = { d: d, n: n };
+    });
+    today[banNo] = dst;
+  });
+  gs[currentDate] = today;
+  saveJSON(GS_BAN, gs);
+}
+
+async function loadSheet(opts){
+  const o = opts || {};
+  const info = $('sheetInfo');
+  if(typeof BanSheet === 'undefined'){
+    if(info){ info.className = 'syncInfo err'; info.textContent = '반장 웹 연동 모듈(ban-sheet.js)을 불러오지 못했습니다. 페이지를 새로 고침해 주세요.'; }
+    return false;
+  }
+  if(!o.silent && info){
+    info.className = 'syncInfo';
+    info.textContent = '반장 웹(구글 시트)에서 불러오는 중…';
+    $('sheetHint').textContent = '불러오는 중…';
+  }
+  try{
+    const data = await BanSheet.fetchAll(10000);
+    const day = BanSheet.buildDay(data, currentDate);
+    sheetDay = day;
+    sheetAt = hhmm(new Date());
+    mergeGongsu(day);
+    const nStatus = Object.keys(day.status || {}).length;
+    if(nStatus) applySheetDay(day);       /* 보고가 없어도 기간 등록이 걸린 날은 반영 */
+    render();
+    if(!o.silent){
+      if(day.bansWith.length) toast(`${day.bansWith.join('·')}반 반장 웹 입력을 불러왔습니다`);
+      else if(nStatus) toast('반장 웹 기간 등록을 불러왔습니다');
+      else toast(dateKo(currentDate) + ' 반장 웹 저장 기록이 없습니다');
+    }
+    return true;
+  }catch(err){
+    if(info){
+      info.className = 'syncInfo err';
+      info.textContent = '반장 웹 시트를 불러오지 못했습니다 — 통신 상태를 확인하고 [🔄 반장 웹 불러오기]를 다시 눌러 주세요.';
+    }
+    const h = $('sheetHint');
+    if(h) h.textContent = '불러오기 실패';
+    if(!o.silent) toast('반장 웹 시트를 불러오지 못했습니다');
+    return false;
+  }
+}
+
+function renderSheetCard(){
+  const box = $('sheetBans');
+  if(!box) return;
+  const hint = $('sheetHint');
+  if(!sheetDay){
+    box.innerHTML = '<span class="bc off">아직 불러오지 않음</span>';
+    if(hint) hint.textContent = '불러오는 중…';
+    return;
+  }
+  box.innerHTML = BanSheet.BAN_NOS.map(b=>{
+    const r = (sheetDay.bans || {})[b];
+    const g = BanSheet.gongsuOf((sheetDay.gongsu || {})[b]);
+    return r
+      ? `<span class="bc">${b}반 <small>${(r.members || 0)}명 · 공수 ${g.total}</small></span>`
+      : `<span class="bc off">${b}반 <small>미제출</small></span>`;
+  }).join('');
+  const c = sheetDay.counts || {};
+  const info = $('sheetInfo');
+  if(info){
+    info.className = 'syncInfo';
+    const paid = (c.paid ? ` + 유급 <b>${c.paid}명</b>(해외 ${c.away} · 교육 ${c.edu})` : '');
+    const nPer = (sheetDay.periods || []).length;
+    const head = sheetDay.bansWith.length
+      ? `<b>${sheetDay.bansWith.length}개 반</b> 반영`
+      : (nPer ? `반장 웹 <b>기간 등록 ${nPer}건</b> 반영` : '반영된 내용 없음');
+    info.innerHTML = head + ` — 현장 출근 <b>${c.field}명</b>${paid} = 임금 계산 <b>${c.pay}명</b>`
+      + (nPer ? `<br>기간 등록: ${sheetDay.periods.map(p=>p.member + ' ' + p.status + ' ' + p.label).join(' · ')}` : '')
+      + (sheetDay.bansWithout.length ? `<br>미제출: ${sheetDay.bansWithout.join('·')}반 — 그 반은 화면 값을 그대로 둡니다` : '')
+      + (sheetAt ? `<br>불러온 시각 ${sheetAt}` : '');
+  }
+  if(hint) hint.textContent = sheetAt ? '시트 ' + sheetAt + ' 기준' : '시트 기준';
+}
+
+function renderGongsu(){
+  const box = $('gsSum');
+  if(!box) return;
+  const gs = loadJSON(GS_BAN, {});
+  const day = (gs && gs[currentDate] && typeof gs[currentDate] === 'object') ? gs[currentDate] : {};
+  let d = 0, n = 0;
+  const rows = [];
+  BanSheet.BAN_NOS.forEach(b=>{
+    const g = BanSheet.gongsuOf(day[b] || {});
+    d += g.d; n += g.n;
+    if(g.total) rows.push(`${b}반 — 주간 ${g.d} · 철야 ${g.n}`);
+  });
+  box.innerHTML = `<div>주간<b>${d}</b></div><div>철야<b>${n}</b></div><div class="sum">계<b>${d + n}</b></div>`;
+  $('gsList').innerHTML = rows.length ? rows.join('<br>') : '<span class="none">이 날짜에 반장 웹에서 체크된 공수가 없습니다.</span>';
+  $('gsHint').textContent = (d + n) ? `주간 ${d} · 철야 ${n}` : '반장님이 체크한 주간·철야';
 }
 
 /* ── 이벤트 ── */
@@ -921,9 +1238,11 @@ $('dateInput').onchange = ()=>{
   save();                        // 이전 날짜 저장
   currentDate = v;
   st = getState(currentDate);
+  sheetDay = null; sheetAt = '';
   saveJSON(LS_DATE, currentDate);
   render();
   toast(dateKo(currentDate) + ' 기록');
+  loadSheet({ silent:true });
 };
 $('btnRange').onclick = ()=>applyRange($('quickInput').value);
 $('btnAbsent').onclick = ()=>applyAbsent($('quickInput').value);
@@ -933,7 +1252,8 @@ $('quickInput').addEventListener('keydown', e=>{
 $('btnAllIn').onclick = allIn;
 $('btnAllOut').onclick = allOut;
 $('btnPrevDay').onclick = prevDayLoad;
-$('topLoadPrev').onclick = prevDayLoad;
+$('topSheet').onclick = ()=>loadSheet({});
+if($('btnSheet')) $('btnSheet').onclick = ()=>loadSheet({});
 
 /* ── 사유 입력·해제 ── */
 WHY.forEach(w=>{
@@ -944,6 +1264,37 @@ WHY.forEach(w=>{
   inp.addEventListener('keydown', e=>{
     if(e.key === 'Enter'){ e.preventDefault(); if(applyWhy(w.k, inp.value)) inp.value = ''; }
   });
+});
+DUTY.forEach(d=>{
+  const btn = $('dutyAdd_' + d.k), inp = $('dutyIn_' + d.k);
+  if(!btn || !inp) return;
+  const add = ()=>{
+    const names = String(inp.value || '').split(/[,\s·、\/]+/).map(x=>x.trim()).filter(Boolean);
+    let n = 0;
+    names.forEach(nm=>{
+      const k = STAFF.find(x=>x === nm || x === nm.replace(/\s+/g, ''));
+      if(!k) return;
+      removeWhy('s', k);                 // 사유가 있으면 사유를 풀고
+      const i = st.s.indexOf(k);
+      if(i >= 0) st.s.splice(i, 1);      // 일반 열외에서도 빼고
+      if(!st.duty) st.duty = {};
+      st.duty[k] = d.k;
+      n++;
+    });
+    save(); render();
+    if(n){ inp.value = ''; toast(`${d.label} ${n}명 등록 — 현장·임금에 포함됩니다`); }
+    else toast(`직책을 찾지 못했습니다 (예: 총무, 반장2)`);
+  };
+  btn.onclick = add;
+  inp.addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); add(); } });
+});
+$('dutyNow').addEventListener('click', e=>{
+  const b = e.target.closest ? e.target.closest('[data-duty]') : null;
+  if(!b) return;
+  const k = b.dataset.duty;
+  if(st.duty) delete st.duty[k];
+  save(); render();
+  toast(`${k} 당직을 해제했습니다 — 출근으로 두었습니다`);
 });
 $('whyNow').addEventListener('click', e=>{
   const b = e.target.closest ? e.target.closest('.whyDel') : null;
@@ -979,7 +1330,7 @@ $('btnCopy').onclick = async ()=>{
 };
 $('btnApply').onclick = ()=>{
   save();
-  const p = payNow(), f = totalNow(), a = awayCount();
+  const p = payNow(), f = totalNow(), a = paidCount();
   location.href = 'index.html?date=' + encodeURIComponent(currentDate)
     + '&workers=' + p + '&field=' + f + '&away=' + a;
 };
@@ -989,6 +1340,7 @@ buildGrid('gridU', NU, 'u');
 buildGrid('gridB', NB, 'b');
 buildStaffGrid('gridS');
 render();
+setTimeout(()=>loadSheet({ silent:true }), 150);
 </script>
 </body>
 </html>

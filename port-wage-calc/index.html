@@ -33,8 +33,8 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .dateRow label{font-size:12px;color:#bcd3f0}
 .dateRow input{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:9px 12px;font-weight:600}
 .dateRow input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.85}
-.quickNav{display:flex;gap:8px;margin-top:10px}
-.quickNav a,.quickNav button{flex:1;text-align:center;text-decoration:none;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#fff;font-size:12.5px;font-weight:700;padding:9px 6px;border-radius:10px;cursor:pointer;font-family:inherit;line-height:1.25}
+.quickNav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.quickNav a,.quickNav button{flex:1 1 45%;text-align:center;text-decoration:none;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#fff;font-size:12.5px;font-weight:700;padding:9px 6px;border-radius:10px;cursor:pointer;font-family:inherit;line-height:1.25}
 
 .notice{margin:10px 12px 0;background:#fff7e6;border:1px solid #f5d9a8;color:#7c4a03;font-size:12.5px;padding:10px 12px;border-radius:12px;line-height:1.5}
 .notice b{color:#8a4b00}
@@ -238,12 +238,14 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
   </div>
   <div class="quickNav">
     <a href="attendance.html" id="attLink">👥 출근 인원 체크</a>
-    <button type="button" id="loadAttTop">↙ 출근 인원 불러오기</button>
+    <a href="ban-attendance.html">📋 반장 웹</a>
+    <button type="button" id="loadAttTop">↙ 출근 체크 인원</button>
+    <button type="button" id="loadSheetTop">🔄 출근 시트 불러오기</button>
   </div>
 </header>
 
 <div class="notice">
-  <b>단가표</b>는 2026년 공식 단가표(2026-12-02 반영) 기준입니다 — 선내·선측·직하차·직상차·입고·상차를 시트 그대로 넣었고, 2026 시트에 요율이 없는 품목만 2023년 단가표를 남겨 두었습니다. <b>임금 계산 인원</b>은 <b>출근 인원 체크</b> 페이지에서 번호로 체크해 바로 넘겨받을 수 있고, <b>해외휴가는 유급</b>이라 현장 출근에 더해져 1/N 배분 인원에 들어갑니다(산재·공상·질병·일반 열외는 제외). 단가표 탭에서 고친 단가는 이 브라우저에 저장되어 그대로 유지됩니다.
+  <b>단가표</b>는 2026년 공식 단가표(2026-12-02 반영) 기준입니다 — 선내·선측·직하차·직상차·입고·상차를 시트 그대로 넣었고, 2026 시트에 요율이 없는 품목만 2023년 단가표를 남겨 두었습니다. <b>임금 계산 인원</b>은 <b>출근 인원 체크</b> 페이지에서 번호로 체크해 바로 넘겨받을 수 있고, <b>해외휴가·교육은 유급</b>이라 현장 출근에 더해져 1/N 배분 인원에 들어갑니다(산재·공상·질병·징계·일반 열외는 제외). 반장님이 <b>반장 웹</b>에서 저장한 반별 출근은 <b>🔄 출근 시트 불러오기</b>로 바로 받아옵니다. 단가표 탭에서 고친 단가는 이 브라우저에 저장되어 그대로 유지됩니다.
 </div>
 
 <main>
@@ -402,6 +404,7 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
         <button class="btn ghost sm" id="openAtt" style="margin-top:0">👥 출근 인원 체크 페이지</button>
         <button class="btn blue sm" id="loadAtt" style="margin-top:0">↙ 출근 체크 인원 불러오기</button>
       </div>
+      <button class="btn ghost sm" id="loadSheet" style="margin-top:8px">🔄 출근 시트 불러오기 (반장 웹)</button>
       <div id="attHint" style="font-size:12px;color:#0f7a4d;margin-top:7px;font-weight:700"></div>
     </div>
 
@@ -483,6 +486,7 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
 
 <div class="toast" id="toast"></div>
 
+<script src="ban-sheet.js?v=1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════
    기본 단가 (원/톤, 일용 원/일) — 2026년 공식 단가표 (2026-12-02 반영)
@@ -1378,7 +1382,13 @@ function attField(a){
   if(!a) return 0;
   return typeof a.field === 'number' ? a.field : (typeof a.total === 'number' ? a.total : 0);
 }
-function attPay(a){ return attField(a) + attAway(a); }
+function attEdu(a){ return (a && a.r && Array.isArray(a.r.edu)) ? a.r.edu.length : 0; }
+/* 저장된 임금 계산 인원(pay)을 우선 쓰고, 옛 기록은 현장 + 해외휴가 + 교육으로 계산 */
+function attPay(a){
+  if(!a) return 0;
+  if(typeof a.pay === 'number') return a.pay;
+  return attField(a) + attAway(a) + attEdu(a);
+}
 function attUrl(){ return 'attendance.html?date=' + encodeURIComponent(currentDate); }
 function updateAttLink(){
   const a = $('attLink');
@@ -1390,7 +1400,7 @@ function updateAttHint(){
   const a = attFor(currentDate);
   if(a){
     const whyCnt = (a.r && typeof a.r === 'object')
-      ? [['inj','산재'],['ind','공상'],['sick','질병'],['away','해외휴가']]
+      ? [['inj','산재'],['ind','공상'],['sick','질병'],['away','해외휴가'],['edu','교육'],['disc','징계']]
           .map(([k,label])=>[label, Array.isArray(a.r[k]) ? a.r[k].length : 0])
           .filter(([,n])=>n>0).map(([label,n])=>`${label} ${n}`).join('·')
       : '';
@@ -1416,7 +1426,7 @@ function loadAttendanceWorkers(silent){
   saveJSON(LS_WORKERS, workers);
   renderSum();
   if(!silent) toast(away
-    ? `임금 계산 인원 ${workers}명(현장 ${attField(a)} + 해외휴가 ${away}명 유급)을 불러왔습니다`
+    ? `임금 계산 인원 ${workers}명(현장 ${attField(a)} + 유급 ${away}명)을 불러왔습니다`
     : `출근 체크 인원 ${workers}명을 불러왔습니다`);
   return true;
 }
@@ -1424,6 +1434,44 @@ $('openAtt').onclick = ()=>{ location.href = attUrl(); };
 $('openAtt2').onclick = ()=>{ location.href = attUrl(); };
 $('loadAtt').onclick = ()=>loadAttendanceWorkers(false);
 $('loadAttTop').onclick = ()=>loadAttendanceWorkers(false);
+
+/* ── 반장 웹(구글 시트)에서 바로 인원 받기 ── */
+async function loadSheetWorkers(opts){
+  const o = opts || {};
+  if(typeof BanSheet === 'undefined') return false;
+  const hint = $('attHint');
+  try{
+    const day = await BanSheet.fetchDay(currentDate, 10000);
+    if(!day.bansWith.length){
+      if(!o.silent && hint){
+        hint.style.color = '#94a3b8';
+        hint.textContent = dateKo(currentDate) + ' 반장 웹 저장 기록이 없습니다 — 반장 웹에서 저장하면 바로 받아옵니다.';
+      }
+      return false;
+    }
+    const c = day.counts;
+    workers = Math.max(1, Math.round(c.pay));
+    saveJSON(LS_WORKERS, workers);
+    renderSum();
+    if(hint){
+      hint.style.color = '#0f7a4d';
+      hint.textContent = `반장 웹 ${day.bansWith.join('·')}반(${day.bansWith.length}개 반) — 현장 ${c.field}`
+        + (c.paid ? ` + 유급 ${c.paid}(해외 ${c.away}·교육 ${c.edu})` : '')
+        + ` = 임금 계산 ${c.pay}명`
+        + (day.bansWithout.length ? ` · 미제출 ${day.bansWithout.join('·')}반` : '');
+    }
+    if(!o.silent) toast(`반장 웹 시트 기준 임금 계산 ${c.pay}명을 불러왔습니다`);
+    return true;
+  }catch(err){
+    if(!o.silent && hint){
+      hint.style.color = '#a83232';
+      hint.textContent = '반장 웹 시트를 불러오지 못했습니다 — 통신 상태를 확인하고 다시 눌러 주세요.';
+    }
+    return false;
+  }
+}
+if($('loadSheet')) $('loadSheet').onclick = ()=>loadSheetWorkers({});
+if($('loadSheetTop')) $('loadSheetTop').onclick = ()=>loadSheetWorkers({});
 
 /* ══════════ 요약 텍스트 ══════════ */
 function summaryText(){
@@ -1815,6 +1863,7 @@ $('dateInput').onchange = ()=>{
   currentDate = $('dateInput').value || todayStr();
   saveJSON(LS_DATE, currentDate);
   renderSum();
+  loadSheetWorkers({ silent:true });
 };
 
 /* ══════════ 주소 파라미터 (?date=YYYY-MM-DD&workers=N) ══════════ */
@@ -1835,7 +1884,7 @@ $('dateInput').onchange = ()=>{
   if(aw > 0) appliedAway = aw;
   else if(w > 0){
     const a = attFor(currentDate);
-    if(a){ appliedAway = attAway(a); appliedField = attField(a); }
+    if(a){ appliedAway = Math.max(0, attPay(a) - attField(a)); appliedField = attField(a); }
   }
   if(fld > 0) appliedField = fld;
   if(touched){
@@ -1844,7 +1893,7 @@ $('dateInput').onchange = ()=>{
       const f = appliedField > 0 ? appliedField : (appliedW - appliedAway);
       toast(appliedW
         ? (appliedAway > 0
-            ? `임금 계산 ${appliedW}명 (현장 ${f} + 해외휴가 ${appliedAway}명 유급) · ${dateKo(currentDate)} 적용`
+            ? `임금 계산 ${appliedW}명 (현장 ${f} + 유급 ${appliedAway}명) · ${dateKo(currentDate)} 적용`
             : `출근 체크 ${appliedW}명 · ${dateKo(currentDate)} 적용`)
         : `${dateKo(currentDate)} 작업으로 이동`);
     }, 350);
@@ -1860,6 +1909,7 @@ updateLaborPreview();
 updateBulkPreview();
 renderSum();
 renderPrices();
+setTimeout(()=>loadSheetWorkers({ silent:true }), 200);
 </script>
 </body>
 </html>
