@@ -1159,12 +1159,13 @@ async function loadSheet(opts){
     sheetDay = day;
     sheetAt = hhmm(new Date());
     mergeGongsu(day);
-    if(day.bansWith.length) applySheetDay(day);
+    const nStatus = Object.keys(day.status || {}).length;
+    if(nStatus) applySheetDay(day);       /* 보고가 없어도 기간 등록이 걸린 날은 반영 */
     render();
     if(!o.silent){
-      toast(day.bansWith.length
-        ? `${day.bansWith.join('·')}반 반장 웹 입력을 불러왔습니다`
-        : dateKo(currentDate) + ' 반장 웹 저장 기록이 없습니다');
+      if(day.bansWith.length) toast(`${day.bansWith.join('·')}반 반장 웹 입력을 불러왔습니다`);
+      else if(nStatus) toast('반장 웹 기간 등록을 불러왔습니다');
+      else toast(dateKo(currentDate) + ' 반장 웹 저장 기록이 없습니다');
     }
     return true;
   }catch(err){
@@ -1200,7 +1201,12 @@ function renderSheetCard(){
   if(info){
     info.className = 'syncInfo';
     const paid = (c.paid ? ` + 유급 <b>${c.paid}명</b>(해외 ${c.away} · 교육 ${c.edu})` : '');
-    info.innerHTML = `<b>${sheetDay.bansWith.length}개 반</b> 반영 — 현장 출근 <b>${c.field}명</b>${paid} = 임금 계산 <b>${c.pay}명</b>`
+    const nPer = (sheetDay.periods || []).length;
+    const head = sheetDay.bansWith.length
+      ? `<b>${sheetDay.bansWith.length}개 반</b> 반영`
+      : (nPer ? `반장 웹 <b>기간 등록 ${nPer}건</b> 반영` : '반영된 내용 없음');
+    info.innerHTML = head + ` — 현장 출근 <b>${c.field}명</b>${paid} = 임금 계산 <b>${c.pay}명</b>`
+      + (nPer ? `<br>기간 등록: ${sheetDay.periods.map(p=>p.member + ' ' + p.status + ' ' + p.label).join(' · ')}` : '')
       + (sheetDay.bansWithout.length ? `<br>미제출: ${sheetDay.bansWithout.join('·')}반 — 그 반은 화면 값을 그대로 둡니다` : '')
       + (sheetAt ? `<br>불러온 시각 ${sheetAt}` : '');
   }
