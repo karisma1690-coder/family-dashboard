@@ -81,9 +81,11 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:3px;vertical-align:-2px;border:1.5px solid}
 .legend .c-in{background:#e7f7ee;border-color:#a9e0bf}
 .legend .c-away{background:#e2f7f3;border-color:#8fd8c8}
+.legend .c-edu{background:#fdf6e2;border-color:#e8cf8a}
 .legend .c-inj{background:#f3e8ff;border-color:#cdb0f5}
 .legend .c-ind{background:#fff2e0;border-color:#f5c98a}
 .legend .c-sick{background:#e6f0ff;border-color:#a9c6f7}
+.legend .c-disc{background:#fbe9f0;border-color:#dfa9bf}
 .legend .c-out{background:#fdecec;border-color:#f1b9b9}
 .legend .c-dang{background:#e7edff;border-color:#a9bdf7}
 .legend .c-budang{background:#e0f4f9;border-color:#8fd0e0}
@@ -101,11 +103,17 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .tile.staff{font-size:13px;letter-spacing:-.04em}
 .tile[data-badge]::after{content:attr(data-badge);position:absolute;top:1px;right:4px;font-size:9px;font-weight:900;opacity:.95;letter-spacing:0}
 .tile.st-out{text-decoration:line-through;text-decoration-thickness:2px}
+/* 기간 등록으로 자동 반영된 타일 — 왼쪽 위 점 */
+.tile[data-per]::before{content:'';position:absolute;left:3px;top:3px;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55}
 .st-in{--c:#0f7a4d;--b:#a9e0bf;--bg2:#e7f7ee}
 .st-away{--c:#0b6b58;--b:#8fd8c8;--bg2:#e2f7f3}
+/* 교육 — 해외휴가와 같은 유급 계열이지만 금색으로 구분 */
+.st-edu{--c:#8a6508;--b:#e8cf8a;--bg2:#fdf6e2}
 .st-inj{--c:#6b21a8;--b:#cdb0f5;--bg2:#f3e8ff}
 .st-ind{--c:#a1560a;--b:#f5c98a;--bg2:#fff2e0}
 .st-sick{--c:#1653a5;--b:#a9c6f7;--bg2:#e6f0ff}
+/* 징계 — 제외 계열이지만 붉은 열외와 다른 자주색으로 구분 */
+.st-disc{--c:#7c2d4a;--b:#dfa9bf;--bg2:#fbe9f0}
 .st-out{--c:#c02b2b;--b:#f1b9b9;--bg2:#fdecec}
 /* 당직 계열 — 근무 상태(현장·임금 모두 포함). 색은 파랑·남색 계열로 구분 */
 .st-dang{--c:#1d4ed8;--b:#a9bdf7;--bg2:#e7edff}
@@ -115,6 +123,24 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
   .grid.gb{grid-template-columns:repeat(10,1fr)}
   .tile{height:46px}
 }
+
+/* ── 기간 등록 ── */
+.pform{display:grid;grid-template-columns:1.2fr 1.2fr;gap:8px;margin-bottom:9px}
+.pform label{display:block;font-size:11.5px;font-weight:800;color:#64748b}
+.pform select,.pform input{width:100%;margin-top:4px;border:1.5px solid var(--line);border-radius:10px;padding:9px 8px;font-size:14px;font-weight:700;background:#fff;color:var(--ink)}
+.pform select:focus,.pform input:focus{outline:2px solid #a9c6f7;outline-offset:0}
+.plist{margin-top:12px}
+.plist .ph{font-size:11.5px;font-weight:800;color:#64748b;margin-bottom:6px}
+.pitem{display:flex;gap:7px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:8px 9px;margin-bottom:6px;font-size:12.5px;font-weight:700;color:#334155;background:#fbfcfe;flex-wrap:wrap}
+.pitem .who{font-weight:800;color:#0b2545;white-space:nowrap}
+.pitem .st{flex:0 0 auto;border-radius:7px;padding:1px 7px;font-size:11.5px;font-weight:800;border:1.5px solid var(--b);background:var(--bg2);color:var(--c)}
+.pitem .dt{color:#475569;font-variant-numeric:tabular-nums;font-size:12px}
+.pitem .day{color:#94a3b8;font-size:11.5px}
+.pitem .now{font-size:10.5px;font-weight:800;border-radius:20px;padding:1px 7px;background:#e7f7ee;color:#0b6f47;border:1px solid #a9e0bf}
+.pitem .now.next{background:#eef4ff;color:#1653a5;border-color:#b9cdf2}
+.pitem .now.past{background:#f1f5f9;color:#94a3b8;border-color:#e2e8f0}
+.pitem .del{margin-left:auto;border:1.5px solid #f1b9b9;background:#fff;color:#c02b2b;border-radius:9px;padding:5px 9px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.pempty{font-size:12px;color:#94a3b8;font-weight:700;padding:2px 0;line-height:1.5}
 
 /* ── 공수 체크 ── */
 .gsTotal{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:6px;margin-bottom:11px}
@@ -192,6 +218,8 @@ pre.report{margin:0 0 10px;white-space:pre-wrap;word-break:keep-all;overflow-wra
 .opt button{border:1.5px solid var(--b);background:var(--bg2);color:var(--c);border-radius:13px;padding:12px 10px;text-align:left;cursor:pointer;font-weight:800}
 .opt button small{display:block;font-size:10.5px;font-weight:700;opacity:.8;margin-top:2px;line-height:1.35}
 .opt button.on{box-shadow:0 0 0 2.5px #0b2545 inset;border-color:#0b2545}
+.sheet .per{font-size:12px;font-weight:700;color:#475569;background:#f7fafd;border:1px dashed #cfdcee;border-radius:10px;padding:8px 10px;margin-bottom:10px;line-height:1.5;word-break:keep-all}
+.sheet .per b{color:#0b2545}
 
 /* ── 직접 복사 모달 ── */
 .modalWrap{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.5)}
@@ -272,17 +300,35 @@ details.help .body b{color:#0b2545}
       <span><i class="c-budang"></i>부당직</span>
       <span><i class="c-oehang"></i>외부당직</span>
       <span><i class="c-away"></i>해외휴가</span>
+      <span><i class="c-edu"></i>교육</span>
       <span><i class="c-inj"></i>산재</span>
       <span><i class="c-ind"></i>공상</span>
       <span><i class="c-sick"></i>질병</span>
+      <span><i class="c-disc"></i>징계</span>
       <span><i class="c-out"></i>일반 열외</span>
     </div>
-    <div class="legendNote">※ 당직·부당직·외부당직은 간부(연락원·총무·소장)만 고를 수 있습니다</div>
+    <div class="legendNote">※ 당직·부당직·외부당직은 간부(연락원·총무·소장)만 고를 수 있습니다 · 타일 왼쪽 위 점은 <b>기간 등록</b>으로 자동 반영된 상태입니다</div>
     <div class="banner" id="prevBanner" hidden>
       <span>어제 <b id="prevDate"></b> 입력이 있습니다.</span>
       <button type="button" id="prevApply">어제와 동일</button>
     </div>
     <div id="rosterBox"></div>
+  </div>
+
+  <div class="card" id="periodCard" hidden>
+    <h2>기간 등록 <span class="hint">여러 날 계속되는 사유</span></h2>
+    <div class="pform">
+      <label>번호<select id="pKey"></select></label>
+      <label>사유<select id="pSt"></select></label>
+      <label>시작일<input type="date" id="pStart"></label>
+      <label>종료일<input type="date" id="pEnd"></label>
+    </div>
+    <button class="btn blue sm" id="pAdd" type="button" style="width:100%">기간 등록</button>
+    <div class="plist" id="pList"></div>
+    <div class="hintline">
+      등록한 기간의 날짜는 <b>자동으로 같은 상태</b>가 반영됩니다(현장·임금 집계와 카톡 문구에 그대로 반영).<br>
+      하루만 다르게 하려면 그 날짜에서 <b>번호를 눌러 상태를 바꾸면</b> 되고, 기간 등록은 그대로 남습니다.
+    </div>
   </div>
 
   <div class="card" id="sumCard" hidden>
@@ -323,11 +369,12 @@ details.help .body b{color:#0b2545}
       1) 위에서 <b>반</b>을 고르면 그 반 명단만 나옵니다. 반장님 링크(<b>?ban=1</b> ~ <b>?ban=5</b>)로 열면 바로 그 반이 열립니다.<br>
       2) <b>출근 체크</b> 탭에서 <b>번호를 누르면</b> 상태를 고를 수 있습니다. 처음에는 <b>전부 출근</b>입니다.<br>
       3) <b>당직·부당직·외부당직</b>은 <b>간부(연락원·총무·소장)</b> 타일에서만 고를 수 있습니다. 셋 다 <b>근무</b>라서 <b>현장 출근과 임금 계산 인원에 출근과 똑같이 1명씩 들어갑니다</b>(타일 우상단에 <b>당·부·외</b> 표시).<br>
-      3-1) <b>신호수(우)·반원(반)</b>은 <b>출근·해외휴가·산재·공상·질병·일반 열외</b> 6종만 고를 수 있습니다. <b>해외휴가</b>는 유급이라 <b>현장 출근에서는 빠지지만 임금 계산 인원에는 들어갑니다</b>. 산재·공상·질병·일반 열외는 현장 출근과 임금 계산 <b>둘 다에서 빠집니다</b>.<br>
+      3-1) <b>신호수(우)·반원(반)</b>은 <b>출근·해외휴가·교육·산재·공상·질병·징계·일반 열외</b> 8종만 고를 수 있습니다. <b>해외휴가·교육</b>은 유급이라 <b>현장 출근에서는 빠지지만 임금 계산 인원에는 들어갑니다</b>(교육은 타일 우상단 <b>교</b>, 금색). 산재·공상·질병·<b>징계</b>·일반 열외는 현장 출근과 임금 계산 <b>둘 다에서 빠집니다</b>(징계는 <b>징</b>, 자주색).<br>
       4) 위의 <b>공수 체크</b> 탭으로 바꾸면 <b>신호수(우)·반원(반)</b>의 <b>주간·철야</b> 공수를 번호별로 체크합니다. 하루 최대 <b>2공수</b>이고 간부는 대상이 아닙니다. <b>전원 주간 체크</b>로 한 번에 채울 수 있고, 위에 <b>주간·철야·계</b> 공수 합계가 나옵니다.<br>
-      5) <b>📋 카톡 보고용 복사</b>를 누르면 <b>[2026-12-04 1반 출근] 현장 22명 / 임금 23명 / 해외휴가: 반3</b> 같은 한 줄이 복사되고, 공수를 체크했으면 뒤에 <b>| [공수] 주간 4 · 철야 2 · 계 6 (주간: 우1~2,반1~2 / 철야: 반3~4)</b>가 붙습니다. 카톡에 붙여넣어 총무에게 보내면 됩니다.<br>
+      5) <b>📋 카톡 보고용 복사</b>를 누르면 <b>[2026-12-04 1반 출근] 현장 20명 / 임금 22명 / 해외휴가: 반3 / 교육: 반5 / 징계: 반9</b> 같은 한 줄이 복사되고, 공수를 체크했으면 뒤에 <b>| [공수] 주간 4 · 철야 2 · 계 6 (주간: 우1~2,반1~2 / 철야: 반3~4)</b>가 붙습니다. 카톡에 붙여넣어 총무에게 보내면 됩니다.<br>
       6) 입력은 <b>이 폰에만</b> 저장됩니다(서버로 보내지 않음). 이름·연락처는 없고 <b>번호와 직책만</b> 씁니다.<br>
-      7) 다음 날 다시 열면 <b>어제와 동일</b>을 눌러 출근 상태를 그대로 불러올 수 있습니다(공수는 따로 체크).
+      7) 다음 날 다시 열면 <b>어제와 동일</b>을 눌러 출근 상태를 그대로 불러올 수 있습니다(공수는 따로 체크).<br>
+      8) <b>기간 등록</b> — 여러 날 계속되는 사유(해외휴가·교육·산재·공상·질병·징계·일반 열외)는 <b>기간 등록</b> 카드에서 <b>번호·사유·시작일·종료일</b>을 넣고 <b>기간 등록</b>을 누르면, 그 기간의 날짜마다 같은 상태가 <b>자동으로 반영</b>됩니다(현장·임금 집계와 카톡 문구에 그대로 들어감). 등록한 기간은 목록에서 <b>삭제</b>할 수 있고, 하루만 다르게 하려면 그 날짜에서 번호를 눌러 상태를 바꾸면 됩니다(기간은 그대로 남습니다). 타일 왼쪽 위 <b>점</b>이 기간으로 반영된 표시입니다.
     </div>
   </details>
 
@@ -350,6 +397,7 @@ details.help .body b{color:#0b2545}
       <span class="cur" id="sheetCur"></span>
       <button class="x" id="sheetClose" type="button">닫기</button>
     </div>
+    <div class="per" id="sheetPer" hidden></div>
     <div class="opt" id="sheetOpt"></div>
   </div>
 </div>
@@ -374,9 +422,12 @@ details.help .body b{color:#0b2545}
      3반: 연락원, 총무,   우10~13, 반35~52
      4반: 연락원, 소장,   우14~17, 반53~71
      5반: 연락원, 우18~21, 반72~89
-   - 상태: 출근(기본) · 해외휴가(유급) · 산재 · 공상 · 질병 · 일반 열외
+   - 상태: 출근(기본) · 해외휴가(유급) · 교육(유급) · 산재 · 공상 · 질병 · 징계 · 일반 열외
           + 당직 · 부당직 · 외부당직 (근무 — 현장·임금 모두 1명으로 포함, 간부만)
-   - 현장 출근 = 출근 + 당직 + 부당직 + 외부당직 / 임금 계산 = 현장 출근 + 해외휴가
+   - 현장 출근 = 출근 + 당직 + 부당직 + 외부당직 / 임금 계산 = 현장 출근 + 해외휴가 + 교육
+   - 기간 등록: localStorage 'pw_ban_periods_v1'
+     [ { id, ban, key:'b35', st:'edu', start:'YYYY-MM-DD', end:'YYYY-MM-DD', at:ISO }, ... ]
+     해당 날짜가 기간 안이면 그 상태가 자동 반영(그 날짜에 직접 고른 상태가 우선)
    - 공수: 신호수(우)·반원(반) 주간/철야 각 1, 하루 최대 2공수 (간부 제외)
    저장: localStorage 'pw_ban_att_v1'
      { "YYYY-MM-DD": { "1": { "u3":"away", "b12":"inj" } } }   (출근은 저장하지 않음)
@@ -401,20 +452,27 @@ const ST = [
   {k:'budang', label:'부당직',    short:'부', cls:'st-budang', desc:'간부 · 현장·임금 포함', staffOnly:true},
   {k:'oehang', label:'외부당직',  short:'외', cls:'st-oehang', desc:'간부 · 현장·임금 포함', staffOnly:true},
   {k:'away',   label:'해외휴가',  short:'해', cls:'st-away',   desc:'유급 · 임금 계산 포함'},
+  {k:'edu',    label:'교육',      short:'교', cls:'st-edu',    desc:'유급 · 임금 계산 포함'},
   {k:'inj',    label:'산재',      short:'산', cls:'st-inj',    desc:'현장·임금 모두 제외'},
   {k:'ind',    label:'공상',      short:'공', cls:'st-ind',    desc:'현장·임금 모두 제외'},
   {k:'sick',   label:'질병',      short:'질', cls:'st-sick',   desc:'현장·임금 모두 제외'},
+  {k:'disc',   label:'징계',      short:'징', cls:'st-disc',   desc:'현장·임금 모두 제외'},
   {k:'out',    label:'일반 열외', short:'열', cls:'st-out',    desc:'현장·임금 모두 제외'}
 ];
 const ST_BY = {};
 ST.forEach(s=>{ ST_BY[s.k] = s; });
-const REPORT_ORDER = ['dang','budang','oehang','away','inj','ind','sick','out'];
+const REPORT_ORDER = ['dang','budang','oehang','away','edu','inj','ind','sick','disc','out'];
 /* 현장 출근·임금 계산에 1명으로 들어가는 근무 상태 */
 const WORKING = ['in','dang','budang','oehang'];
+/* 임금 계산에만 더해지는 유급 상태 */
+const PAID = ['away','edu'];
+/* 기간 등록으로 고를 수 있는 사유 */
+const PER_REASONS = ['away','edu','inj','ind','sick','disc','out'];
 
 const LS_DB   = 'pw_ban_att_v1';
 const LS_GS   = 'pw_ban_gongsu_v1';
 const LS_LAST = 'pw_ban_last_v1';
+const LS_PER  = 'pw_ban_periods_v1';
 
 const $ = id => document.getElementById(id);
 
@@ -475,6 +533,30 @@ function personOf(key){
   return rosterOf(ban).all.find(p => p.k === key) || null;
 }
 
+/* ── 기간 등록(연속 반영) ── */
+let perDb = loadJSON(LS_PER, []);
+if(!Array.isArray(perDb)) perDb = [];
+perDb = perDb.filter(p => p && typeof p === 'object' && BD[+p.ban] && typeof p.key === 'string'
+  && PER_REASONS.indexOf(p.st) >= 0
+  && /^\d{4}-\d{2}-\d{2}$/.test(p.start || '') && /^\d{4}-\d{2}-\d{2}$/.test(p.end || '') && p.start <= p.end);
+function savePeriods(){ saveJSON(LS_PER, perDb); }
+function periodsOfBan(banNo){ return perDb.filter(p => +p.ban === +banNo); }
+/* 그 날짜에 이 번호로 적용되는 기간 (겹치면 가장 나중에 등록한 것) */
+function periodOn(key, date){
+  const ds = date || currentDate;
+  let hit = null;
+  perDb.forEach(p=>{
+    if(p.key !== key) return;
+    if(!(p.start <= ds && ds <= p.end)) return;
+    if(!hit || String(p.at || '') >= String(hit.at || '')) hit = p;
+  });
+  return hit;
+}
+function activePeriod(key){ return periodOn(key, currentDate); }
+function daysBetweenDate(a, b){
+  return Math.round((Date.parse(b + 'T00:00:00') - Date.parse(a + 'T00:00:00')) / 86400000) + 1;
+}
+
 /* ── 상태 읽기/쓰기 ── */
 function dayMap(date, banNo){
   const d = db[date];
@@ -488,18 +570,21 @@ function getMap(){
 function statusOf(key){
   const m = dayMap(currentDate, ban);
   const v = m ? m[key] : null;
-  if(!ST_BY[v]) return 'in';
-  if(ST_BY[v].staffOnly){
+  if(ST_BY[v]){
+    if(!ST_BY[v].staffOnly) return v;
     const p = personOf(key);
-    if(!p || p.g !== 's') return 'in';   /* 당직 3종은 간부만 */
+    if(p && p.g === 's') return v;   /* 당직 3종은 간부만 */
   }
-  return v;
+  const per = activePeriod(key);
+  if(per) return per.st;
+  return 'in';
 }
 function setStatus(key, st){
   if(!db[currentDate] || typeof db[currentDate] !== 'object') db[currentDate] = {};
   if(!db[currentDate][ban] || typeof db[currentDate][ban] !== 'object') db[currentDate][ban] = {};
   const m = db[currentDate][ban];
-  if(st === 'in') delete m[key];
+  /* 기간 등록이 걸린 날짜는 '출근'도 그 날짜만의 예외로 저장해야 기간이 다시 덮지 않음 */
+  if(st === 'in' && !activePeriod(key)) delete m[key];
   else m[key] = st;
   if(!Object.keys(m).length) delete db[currentDate][ban];
   if(!Object.keys(db[currentDate]).length) delete db[currentDate];
@@ -510,20 +595,21 @@ function setStatus(key, st){
 /* ── 집계 ── */
 function stats(){
   const r = rosterOf(ban);
-  const m = getMap();
-  const by = {in:[], dang:[], budang:[], oehang:[], away:[], inj:[], ind:[], sick:[], out:[]};
+  const by = {};
+  ST.forEach(s=>{ by[s.k] = []; });
   r.all.forEach(p=>{
-    const s = statusOf(p.k);
-    by[s].push(p);
+    by[statusOf(p.k)].push(p);
   });
   const field = WORKING.reduce((a,k)=>a + by[k].length, 0);   // 출근 + 당직 계열
   const inOnly = by.in.length;
   const duty  = by.dang.length + by.budang.length + by.oehang.length;
   const away  = by.away.length;
-  const other = by.inj.length + by.ind.length + by.sick.length + by.out.length;
+  const edu   = by.edu.length;
+  const paid  = PAID.reduce((a,k)=>a + by[k].length, 0);       // 해외휴가 + 교육
+  const other = by.inj.length + by.ind.length + by.sick.length + by.disc.length + by.out.length;
   const per = {s:0, u:0, b:0};
   WORKING.forEach(k=>{ by[k].forEach(p=>{ per[p.g]++; }); });
-  return {by:by, field:field, inOnly:inOnly, duty:duty, away:away, pay:field + away, other:other, per:per, total:r.all.length};
+  return {by:by, field:field, inOnly:inOnly, duty:duty, away:away, edu:edu, paid:paid, pay:field + paid, other:other, per:per, total:r.all.length};
 }
 
 /* ── 복사 문구 ── */
@@ -623,10 +709,12 @@ function paint(){
   const box = $('rosterBox');
   box.querySelectorAll('.tile').forEach(t=>{
     const st = statusOf(t.dataset.k);
+    const per = activePeriod(t.dataset.k);
     t.className = 'tile ' + ST_BY[st].cls + (t.dataset.g === 's' ? ' staff' : '');
     if(ST_BY[st].short) t.dataset.badge = ST_BY[st].short;
     else delete t.dataset.badge;
-    t.setAttribute('aria-label', (personOf(t.dataset.k) || {}).label + ' ' + ST_BY[st].label);
+    if(per) t.dataset.per = '1'; else delete t.dataset.per;
+    t.setAttribute('aria-label', (personOf(t.dataset.k) || {}).label + ' ' + ST_BY[st].label + (per ? ' (기간 등록)' : ''));
   });
   // 그룹별 근무 수(출근 + 당직 계열)
   const r = rosterOf(ban);
@@ -641,14 +729,18 @@ function paint(){
   $('heroDate').textContent = dateKo(currentDate);
   $('fieldNum').textContent = s.field;
   $('payNum').textContent = s.pay;
-  $('awayNote').textContent = (s.away ? '해외휴가 +' + s.away : '해외휴가 0') + (s.duty ? ' · 당직 ' + s.duty : '');
-  if(s.away){
-    $('payLine').innerHTML = `현장 출근 <b>${s.field}명</b>${s.duty ? ` <span style="opacity:.85">(당직 ${s.duty} 포함)</span>` : ''} + 해외휴가 <b>${s.away}명</b>(유급) = 임금 계산 <b>${s.pay}명</b>`;
-  }else if(s.duty){
-    $('payLine').innerHTML = `현장 출근 <b>${s.field}명</b> <span style="opacity:.85">(출근 ${s.inOnly} + 당직 ${s.duty})</span> = 임금 계산 <b>${s.pay}명</b> · 해외휴가 없음`;
-  }else{
-    $('payLine').innerHTML = `현장 출근 <b>${s.field}명</b> = 임금 계산 <b>${s.pay}명</b> · 해외휴가 없음`;
-  }
+  const noteParts = [];
+  if(s.away) noteParts.push('해외휴가 +' + s.away);
+  if(s.edu)  noteParts.push('교육 +' + s.edu);
+  if(s.duty) noteParts.push('당직 ' + s.duty);
+  $('awayNote').textContent = noteParts.length ? noteParts.join(' · ') : '해외휴가 0';
+  let line = `현장 출근 <b>${s.field}명</b>`;
+  if(s.duty) line += ` <span style="opacity:.85">(출근 ${s.inOnly} + 당직 ${s.duty})</span>`;
+  if(s.away) line += ` + 해외휴가 <b>${s.away}명</b>(유급)`;
+  if(s.edu)  line += ` + 교육 <b>${s.edu}명</b>(유급)`;
+  line += ` = 임금 계산 <b>${s.pay}명</b>`;
+  if(!s.paid) line += ' · 유급 없음';
+  $('payLine').innerHTML = line;
   $('uSum').textContent = gcnt('u');
   $('bSum').textContent = gcnt('b');
   $('sSum').textContent = gcnt('s');
@@ -662,20 +754,25 @@ function paint(){
     const txt = items.length ? itemsText(items).join(' · ') : '<span class="none">없음</span>';
     return `<div class="srow"><span class="tag ${st.cls}">${st.label}</span><b>${items.length}명</b><span class="nums">${txt}</span></div>`;
   }).join('');
-  $('sumHint').textContent = (s.other + s.away) ? `제외 ${s.other + s.away}명` : (s.duty ? `당직 ${s.duty}명 포함` : '전원 출근');
+  $('sumHint').textContent = (s.away + s.edu + s.other) ? `현장 제외 ${s.away + s.edu + s.other}명` : (s.duty ? `당직 ${s.duty}명 포함` : '전원 출근');
   const otherTxt = [
     s.by.inj.length ? '산재 ' + s.by.inj.length : '',
     s.by.ind.length ? '공상 ' + s.by.ind.length : '',
     s.by.sick.length ? '질병 ' + s.by.sick.length : '',
+    s.by.disc.length ? '징계 ' + s.by.disc.length : '',
     s.by.out.length ? '일반 열외 ' + s.by.out.length : ''
   ].filter(Boolean).join(' · ');
   const totParts = [`출근 <b>${s.inOnly}</b>`];
   if(s.duty) totParts.push(`당직 <b>${s.duty}</b>`);
   totParts.push(`해외휴가 <b>${s.away}</b>`);
+  totParts.push(`교육 <b>${s.edu}</b>`);
   totParts.push(`기타 <b>${s.other}</b>`);
   $('totalBox').innerHTML =
     `<div class="big">${ban}반 <b>${s.total}명</b> = ` + totParts.join(' + ') + `</div>` +
     `<div>현장 출근 <b>${s.field}명</b> · 임금 계산 <b>${s.pay}명</b>${otherTxt ? ' (' + otherTxt + ' 제외)' : ''}</div>`;
+
+  // 기간 목록(현재 날짜 기준 적용중 표시)
+  renderPeriods();
 
   // 카톡 문구 · 공수
   paintReport();
@@ -831,8 +928,17 @@ function openSheet(key){
   if(!p) return;
   sheetKey = key;
   const cur = statusOf(key);
+  const per = activePeriod(key);
   $('sheetTitle').textContent = p.g === 's' ? p.label : (p.g === 'u' ? '우 ' : '반 ') + p.n;
-  $('sheetCur').textContent = '지금: ' + ST_BY[cur].label + (p.g === 's' ? ' · 간부' : '');
+  $('sheetCur').textContent = '지금: ' + ST_BY[cur].label + (p.g === 's' ? ' · 간부' : '') + (per ? ' · 기간' : '');
+  if(per){
+    $('sheetPer').hidden = false;
+    $('sheetPer').innerHTML = `<b>기간 등록: ${ST_BY[per.st].label} ${dateKo(per.start)}~${dateKo(per.end)}</b> (${daysBetweenDate(per.start, per.end)}일)<br>` +
+      '이 날짜는 기간으로 자동 반영 중입니다. 아래에서 다른 상태를 고르면 <b>이 날짜만</b> 바뀌고 기간 등록은 그대로 남습니다.';
+  }else{
+    $('sheetPer').hidden = true;
+    $('sheetPer').innerHTML = '';
+  }
   const opts = ST.filter(st => !st.staffOnly || p.g === 's');
   $('sheetOpt').innerHTML = opts.map(st=>
     `<button type="button" class="${st.cls}${st.k === cur ? ' on' : ''}" data-k="${st.k}">
@@ -853,10 +959,15 @@ $('sheetOpt').addEventListener('click', e=>{
   if(!b || !sheetKey) return;
   const key = sheetKey, st = b.dataset.k;
   const p = personOf(key);
+  const hadPer = !!activePeriod(key);
   setStatus(key, st);
   closeSheet();
   paint();
-  toast(`${p ? p.label : ''} → ${ST_BY[st].label}` + (st === 'away' ? ' (유급, 임금 포함)' : (WORKING.indexOf(st) >= 0 && st !== 'in' ? ' (근무, 현장·임금 포함)' : '')));
+  const memo = (st === 'in') ? ''
+    : (WORKING.indexOf(st) >= 0) ? ' (근무, 현장·임금 포함)'
+    : (PAID.indexOf(st) >= 0) ? ' (유급, 임금 포함)'
+    : ' (현장·임금 제외)';
+  toast(`${p ? p.label : ''} → ${ST_BY[st].label}` + memo + (hadPer ? ' · 이 날짜만 적용, 기간은 그대로' : ''));
 });
 $('sheetBg').addEventListener('click', closeSheet);
 $('sheetClose').addEventListener('click', closeSheet);
@@ -887,14 +998,102 @@ $('btnPrev2').addEventListener('click', applyPrev);
 /* ── 전체 출근 ── */
 $('btnAllIn').addEventListener('click', ()=>{
   const s = stats();
-  if(s.other || s.away || s.duty){
-    if(!confirm('모두 출근으로 되돌릴까요? (해외휴가·당직·부당직·외부당직·산재·공상·질병·열외 입력이 지워집니다)')) return;
+  const perN = periodsOfBan(ban).filter(p=>p.start <= currentDate && currentDate <= p.end).length;
+  if(s.other || s.away || s.edu || s.duty || perN){
+    let msg = '모두 출근으로 되돌릴까요?\n(해외휴가·교육·당직·부당직·외부당직·산재·공상·질병·징계·열외 입력이 지워집니다)';
+    if(perN) msg += '\n\n이 날짜의 기간 등록 ' + perN + '건은 지워지지 않고 그대로 반영됩니다. 기간을 지우려면 기간 목록에서 삭제하세요.';
+    if(!confirm(msg)) return;
   }
   if(db[currentDate]) delete db[currentDate][ban];
   if(db[currentDate] && !Object.keys(db[currentDate]).length) delete db[currentDate];
   saveJSON(LS_DB, db);
   paint();
   toast(ban + '반 전원 출근으로 두었습니다');
+});
+
+/* ── 기간 등록 화면 ── */
+let perFormInit = false;
+function buildPeriodCard(){
+  if(!ban) return;
+  const r = rosterOf(ban);
+  $('pKey').innerHTML =
+    '<optgroup label="간부">' + r.staff.map(p=>`<option value="${p.k}">${p.label}</option>`).join('') + '</optgroup>' +
+    '<optgroup label="신호수(우)">' + r.u.map(p=>`<option value="${p.k}">우 ${p.n}</option>`).join('') + '</optgroup>' +
+    '<optgroup label="반원(반)">' + r.b.map(p=>`<option value="${p.k}">반 ${p.n}</option>`).join('') + '</optgroup>';
+  $('pSt').innerHTML = ST.filter(s=>PER_REASONS.indexOf(s.k) >= 0)
+    .map(s=>`<option value="${s.k}">${s.label}</option>`).join('');
+  if(!perFormInit || !$('pStart').value){ $('pStart').value = currentDate; perFormInit = true; }
+  if(!$('pEnd').value) $('pEnd').value = $('pStart').value;
+  renderPeriods();
+}
+function renderPeriods(){
+  const box = $('pList');
+  if(!box || !ban) return;
+  const r = rosterOf(ban);
+  const labelOf = k => { const p = r.all.find(x=>x.k === k); return p ? p.label : k; };
+  const list = periodsOfBan(ban).slice().sort((a,b)=>{
+    const aa = a.start + a.end, bb = b.start + b.end;
+    if(aa !== bb) return aa < bb ? 1 : -1;
+    return String(b.at || '') < String(a.at || '') ? -1 : 1;
+  });
+  if(!list.length){
+    box.innerHTML = '<div class="pempty">등록된 기간이 없습니다. 위에서 번호·사유·기간을 넣고 <b>기간 등록</b>을 누르면 그 날짜들이 자동으로 반영됩니다.</div>';
+    return;
+  }
+  box.innerHTML = `<div class="ph">등록된 기간 ${list.length}건</div>` + list.map(p=>{
+    const st = ST_BY[p.st];
+    const now = (p.start <= currentDate && currentDate <= p.end);
+    const cls = now ? '' : (currentDate < p.start ? ' next' : ' past');
+    const badge = now ? '적용중' : (currentDate < p.start ? '예정' : '지남');
+    return `<div class="pitem">` +
+      `<span class="who">${labelOf(p.key)}</span>` +
+      `<span class="st ${st.cls}">${st.label}</span>` +
+      `<span class="dt">${p.start.slice(5)}~${p.end.slice(5)}</span>` +
+      `<span class="day">${daysBetweenDate(p.start, p.end)}일</span>` +
+      `<span class="now${cls}">${badge}</span>` +
+      `<button class="del" type="button" data-del="${p.id}">삭제</button>` +
+      `</div>`;
+  }).join('');
+}
+$('pAdd').addEventListener('click', ()=>{
+  const key = $('pKey').value;
+  const st  = $('pSt').value;
+  if(!key){ toast('번호를 골라 주세요'); return; }
+  if(PER_REASONS.indexOf(st) < 0){ toast('사유를 골라 주세요'); return; }
+  let s = $('pStart').value, e = $('pEnd').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s) || !/^\d{4}-\d{2}-\d{2}$/.test(e)){ toast('시작일과 종료일을 넣어 주세요'); return; }
+  if(e < s){ const t = s; s = e; e = t; $('pStart').value = s; $('pEnd').value = e; }
+  const p = rosterOf(ban).all.find(x=>x.k === key);
+  const label = p ? p.label : key;
+  const n = daysBetweenDate(s, e);
+  if(n > 366 && !confirm(`기간이 ${n}일입니다. 1년이 넘는데 그대로 등록할까요?`)) return;
+  const overlap = perDb.filter(x=>x.key === key && !(x.end < s || x.start > e));
+  if(overlap.length){
+    const o = overlap[0];
+    if(!confirm(`${label}에는 이미 기간이 있습니다.\n${ST_BY[o.st].label} ${dateKo(o.start)}~${dateKo(o.end)}\n\n겹치면 새로 등록한 기간이 우선 적용됩니다. 그대로 등록할까요?`)) return;
+  }
+  perDb.push({
+    id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    ban: ban, key: key, st: st, start: s, end: e, at: new Date().toISOString()
+  });
+  savePeriods();
+  renderPeriods();
+  paint();
+  toast(`${label} · ${ST_BY[st].label} ${dateKo(s)}~${dateKo(e)} (${n}일) 등록`);
+});
+$('pList').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-del]');
+  if(!b) return;
+  const id = b.dataset.del;
+  const p = perDb.find(x=>String(x.id) === String(id));
+  if(!p) return;
+  const per = rosterOf(ban).all.find(x=>x.k === p.key);
+  if(!confirm(`${per ? per.label : p.key} · ${ST_BY[p.st].label} ${dateKo(p.start)}~${dateKo(p.end)} 기간 등록을 삭제할까요?`)) return;
+  perDb = perDb.filter(x=>String(x.id) !== String(id));
+  savePeriods();
+  renderPeriods();
+  paint();
+  toast('기간 등록을 삭제했습니다');
 });
 
 /* ── 복사 ── */
@@ -941,17 +1140,26 @@ $('btnShare').addEventListener('click', async ()=>{
 });
 
 /* ── 날짜 ── */
+function syncPeriodDates(prev){
+  if(!$('pStart').value || $('pStart').value === prev) $('pStart').value = currentDate;
+  if(!$('pEnd').value || $('pEnd').value === prev) $('pEnd').value = currentDate;
+  if($('pEnd').value < $('pStart').value) $('pEnd').value = $('pStart').value;
+}
 $('dateInput').value = currentDate;
 $('dateInput').addEventListener('change', ()=>{
   const v = $('dateInput').value;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+  const prev = currentDate;
   currentDate = v;
+  syncPeriodDates(prev);
   paint();
   toast(dateKo(currentDate) + ' 기준');
 });
 $('btnToday').addEventListener('click', ()=>{
+  const prev = currentDate;
   currentDate = todayStr();
   $('dateInput').value = currentDate;
+  syncPeriodDates(prev);
   paint();
   toast('오늘(' + dateKo(currentDate) + ') 기준');
 });
@@ -968,6 +1176,7 @@ function setTab(t){
   const att = tab === 'att';
   $('hero').hidden = !att;
   $('rosterCard').hidden = !att;
+  $('periodCard').hidden = !att;
   $('sumCard').hidden = !att;
   $('gsCard').hidden = att;
   $('reportCard').hidden = false;
@@ -988,11 +1197,12 @@ function selectBan(b, updateUrl){
   $('tabs').hidden = false;
   $('hero').hidden = false;
   $('rosterCard').hidden = false;
+  $('periodCard').hidden = false;
   $('sumCard').hidden = false;
   $('reportCard').hidden = false;
   $('helpCard').hidden = false;
   $('bottomBar').hidden = false;
-  if(builtBan !== b){ buildRoster(); buildGs(); }
+  if(builtBan !== b){ buildRoster(); buildGs(); buildPeriodCard(); }
   if(updateUrl){
     try{ history.replaceState(null, '', '?ban=' + b); }catch(e){}
   }
