@@ -40,6 +40,11 @@ input,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .banRow button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#fff;border-radius:10px;padding:11px 0;font-size:14px;font-weight:800;cursor:pointer}
 .banRow button.on{background:#fff;color:#0b2545;border-color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.18)}
 
+/* ── 출근/공수 탭 ── */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:12px;background:rgba(0,0,0,.18);border-radius:12px;padding:4px}
+.tabs button{border:0;background:transparent;color:#c9dcf5;border-radius:9px;padding:9px 0;font-size:13.5px;font-weight:800;cursor:pointer}
+.tabs button.on{background:#fff;color:#0b2545;box-shadow:0 2px 8px rgba(0,0,0,.16)}
+
 /* ── 요약 ── */
 .hero{margin:12px 12px 0;background:linear-gradient(160deg,#0f7a4d,#0b6a43);color:#fff;border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
 .hero .who{font-size:12.5px;font-weight:800;color:#c7f0da;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -83,6 +88,7 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .legend .c-dang{background:#e7edff;border-color:#a9bdf7}
 .legend .c-budang{background:#e0f4f9;border-color:#8fd0e0}
 .legend .c-oehang{background:#e4e6f7;border-color:#a8acdf}
+.legendNote{font-size:11.5px;color:#94a3b8;font-weight:700;margin:-4px 0 10px;line-height:1.45}
 .grp{font-size:13px;color:#334155;font-weight:800;margin:14px 0 7px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .grp:first-of-type{margin-top:0}
 .grp span{font-size:11.5px;color:#94a3b8;font-weight:700}
@@ -109,6 +115,28 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
   .grid.gb{grid-template-columns:repeat(10,1fr)}
   .tile{height:46px}
 }
+
+/* ── 공수 체크 ── */
+.gsTotal{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:6px;margin-bottom:11px}
+.gsTotal div{background:#f4f8fd;border:1px solid #dce7f5;border-radius:11px;padding:8px 10px;font-size:11.5px;font-weight:800;color:#5c7391;white-space:nowrap}
+.gsTotal div b{display:block;font-size:21px;color:#0b2545;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.2;margin-top:1px}
+.gsTotal div b i{font-style:normal;font-size:11px;font-weight:800;color:#7d93ad;margin-left:2px}
+.gsTotal div.sum{background:#0f7a4d;border-color:#0f7a4d;color:#c7f0da}
+.gsTotal div.sum b{color:#fff}
+.gsTotal div.sum b i{color:#d9f5e6}
+.gsTop{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:12px}
+.gcellGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:6px}
+.gcell{border:1.5px solid var(--line);border-radius:11px;background:#fff;padding:5px 5px 6px;text-align:center}
+.gcell .n{font-size:13.5px;font-weight:800;color:#334155;font-variant-numeric:tabular-nums;line-height:1.2;padding-bottom:4px}
+.gcell .n small{font-size:10px;font-weight:800;color:#94a3b8;margin-right:1px}
+.gcell .bs{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.gcell .bs button{border:1.5px solid #dbe3ee;background:#f7fafd;color:#7b8ca1;border-radius:8px;font-size:11px;font-weight:800;padding:8px 0;cursor:pointer;line-height:1}
+.gcell .bs button:active{transform:scale(.96)}
+.gcell .bs button.on[data-slot="d"]{border-color:#0f7a4d;background:#e7f7ee;color:#0b6a43}
+.gcell .bs button.on[data-slot="n"]{border-color:#1d4ed8;background:#e7edff;color:#1d4ed8}
+.gcell.has{border-color:#b9e5ca;background:#fbfefc}
+.gsPrev{margin-top:11px;background:#f7fafd;border:1px dashed #cfdcee;border-radius:11px;padding:9px 11px;font-size:12px;line-height:1.55;color:#475569;font-weight:700;word-break:keep-all}
+.gsPrev b{color:#0b2545}
 
 /* ── 어제 안내 ── */
 .banner{display:flex;gap:8px;align-items:center;background:#f2f8ff;border:1px solid #cddff7;border-radius:11px;padding:9px 11px;margin-bottom:10px;font-size:12.5px;color:#1e3a5f;font-weight:700;flex-wrap:wrap}
@@ -201,6 +229,10 @@ details.help .body b{color:#0b2545}
     <button type="button" class="todayBtn" id="btnToday">오늘</button>
   </div>
   <div class="banRow" id="banRow"></div>
+  <div class="tabs" id="tabs" role="tablist" hidden>
+    <button type="button" data-tab="att" class="on" role="tab" aria-selected="true">출근 체크</button>
+    <button type="button" data-tab="gs" role="tab" aria-selected="false">공수 체크</button>
+  </div>
 </header>
 
 <div class="hero" id="hero" hidden>
@@ -222,7 +254,7 @@ details.help .body b{color:#0b2545}
   <div class="split">
     <div><span>신호수(우)</span><b><span id="uSum">0</span><i id="uAll">/5</i></b></div>
     <div><span>반원(반)</span><b><span id="bSum">0</span><i id="bAll">/17</i></b></div>
-    <div><span>임원</span><b><span id="sSum">0</span><i id="sAll">/1</i></b></div>
+    <div><span>간부</span><b><span id="sSum">0</span><i id="sAll">/1</i></b></div>
   </div>
 </div>
 
@@ -238,13 +270,14 @@ details.help .body b{color:#0b2545}
       <span><i class="c-in"></i>출근</span>
       <span><i class="c-dang"></i>당직</span>
       <span><i class="c-budang"></i>부당직</span>
-      <span><i class="c-oehang"></i>외항당직</span>
+      <span><i class="c-oehang"></i>외부당직</span>
       <span><i class="c-away"></i>해외휴가</span>
       <span><i class="c-inj"></i>산재</span>
       <span><i class="c-ind"></i>공상</span>
       <span><i class="c-sick"></i>질병</span>
       <span><i class="c-out"></i>일반 열외</span>
     </div>
+    <div class="legendNote">※ 당직·부당직·외부당직은 간부(연락원·총무·소장)만 고를 수 있습니다</div>
     <div class="banner" id="prevBanner" hidden>
       <span>어제 <b id="prevDate"></b> 입력이 있습니다.</span>
       <button type="button" id="prevApply">어제와 동일</button>
@@ -256,6 +289,20 @@ details.help .body b{color:#0b2545}
     <h2>상태별 정리 <span class="hint" id="sumHint"></span></h2>
     <div id="sumBox"></div>
     <div class="totalRow" id="totalBox"></div>
+  </div>
+
+  <div class="card" id="gsCard" hidden>
+    <h2>공수 체크 <span class="hint">신호수·반원 · 하루 최대 2공수</span></h2>
+    <div class="gsTotal" id="gsTotal"></div>
+    <div class="gsTop">
+      <button class="btn primary sm" id="gsAllDay" type="button">전원 주간 체크</button>
+      <button class="btn ghost sm" id="gsClear" type="button">공수 지우기</button>
+    </div>
+    <div id="gsBox"></div>
+    <div class="gsPrev" id="gsReport"></div>
+    <div class="hintline">
+      번호별로 <b>주간</b>·<b>철야</b>를 누를 때마다 체크·해제됩니다. 둘 다 누르면 <b>2공수</b>이고, <b>간부는 공수 대상이 아닙니다</b>.
+    </div>
   </div>
 
   <div class="card" id="reportCard" hidden>
@@ -274,12 +321,13 @@ details.help .body b{color:#0b2545}
     <summary>이 화면 사용법</summary>
     <div class="body">
       1) 위에서 <b>반</b>을 고르면 그 반 명단만 나옵니다. 반장님 링크(<b>?ban=1</b> ~ <b>?ban=5</b>)로 열면 바로 그 반이 열립니다.<br>
-      2) <b>번호를 누르면</b> 상태를 고를 수 있습니다. 처음에는 <b>전부 출근</b>입니다.<br>
-      3) <b>당직·부당직·외항당직</b>은 모두 <b>근무</b>라서 <b>현장 출근과 임금 계산 인원에 출근과 똑같이 1명씩 들어갑니다</b>(타일 우상단에 <b>당·부·외</b> 표시).<br>
-      3-1) <b>해외휴가</b>는 유급이라 <b>현장 출근에서는 빠지지만 임금 계산 인원에는 들어갑니다</b>. 산재·공상·질병·일반 열외는 현장 출근과 임금 계산 <b>둘 다에서 빠집니다</b>.<br>
-      4) <b>📋 카톡 보고용 복사</b>를 누르면 <b>[2026-12-04 1반 출근] 현장 22명 / 임금 23명 / 해외휴가: 반3</b> 같은 한 줄이 복사됩니다. 카톡에 붙여넣어 총무에게 보내면 됩니다.<br>
-      5) 입력은 <b>이 폰에만</b> 저장됩니다(서버로 보내지 않음). 이름·연락처는 없고 <b>번호와 직책만</b> 씁니다.<br>
-      6) 다음 날 다시 열면 <b>어제와 동일</b>을 눌러 그대로 불러올 수 있습니다.
+      2) <b>출근 체크</b> 탭에서 <b>번호를 누르면</b> 상태를 고를 수 있습니다. 처음에는 <b>전부 출근</b>입니다.<br>
+      3) <b>당직·부당직·외부당직</b>은 <b>간부(연락원·총무·소장)</b> 타일에서만 고를 수 있습니다. 셋 다 <b>근무</b>라서 <b>현장 출근과 임금 계산 인원에 출근과 똑같이 1명씩 들어갑니다</b>(타일 우상단에 <b>당·부·외</b> 표시).<br>
+      3-1) <b>신호수(우)·반원(반)</b>은 <b>출근·해외휴가·산재·공상·질병·일반 열외</b> 6종만 고를 수 있습니다. <b>해외휴가</b>는 유급이라 <b>현장 출근에서는 빠지지만 임금 계산 인원에는 들어갑니다</b>. 산재·공상·질병·일반 열외는 현장 출근과 임금 계산 <b>둘 다에서 빠집니다</b>.<br>
+      4) 위의 <b>공수 체크</b> 탭으로 바꾸면 <b>신호수(우)·반원(반)</b>의 <b>주간·철야</b> 공수를 번호별로 체크합니다. 하루 최대 <b>2공수</b>이고 간부는 대상이 아닙니다. <b>전원 주간 체크</b>로 한 번에 채울 수 있고, 위에 <b>주간·철야·계</b> 공수 합계가 나옵니다.<br>
+      5) <b>📋 카톡 보고용 복사</b>를 누르면 <b>[2026-12-04 1반 출근] 현장 22명 / 임금 23명 / 해외휴가: 반3</b> 같은 한 줄이 복사되고, 공수를 체크했으면 뒤에 <b>| [공수] 주간 4 · 철야 2 · 계 6 (주간: 우1~2,반1~2 / 철야: 반3~4)</b>가 붙습니다. 카톡에 붙여넣어 총무에게 보내면 됩니다.<br>
+      6) 입력은 <b>이 폰에만</b> 저장됩니다(서버로 보내지 않음). 이름·연락처는 없고 <b>번호와 직책만</b> 씁니다.<br>
+      7) 다음 날 다시 열면 <b>어제와 동일</b>을 눌러 출근 상태를 그대로 불러올 수 있습니다(공수는 따로 체크).
     </div>
   </details>
 
@@ -327,10 +375,13 @@ details.help .body b{color:#0b2545}
      4반: 연락원, 소장,   우14~17, 반53~71
      5반: 연락원, 우18~21, 반72~89
    - 상태: 출근(기본) · 해외휴가(유급) · 산재 · 공상 · 질병 · 일반 열외
-          + 당직 · 부당직 · 외항당직 (근무 — 현장·임금 모두 1명으로 포함)
-   - 현장 출근 = 출근 + 당직 + 부당직 + 외항당직 / 임금 계산 = 현장 출근 + 해외휴가
+          + 당직 · 부당직 · 외부당직 (근무 — 현장·임금 모두 1명으로 포함, 간부만)
+   - 현장 출근 = 출근 + 당직 + 부당직 + 외부당직 / 임금 계산 = 현장 출근 + 해외휴가
+   - 공수: 신호수(우)·반원(반) 주간/철야 각 1, 하루 최대 2공수 (간부 제외)
    저장: localStorage 'pw_ban_att_v1'
      { "YYYY-MM-DD": { "1": { "u3":"away", "b12":"inj" } } }   (출근은 저장하지 않음)
+   공수: localStorage 'pw_ban_gongsu_v1'
+     { "YYYY-MM-DD": { "3": { "u10":{"d":1,"n":1}, "b35":{"d":1} } } }
 ══════════════════════════════════════════════════════════════ */
 (function(){
 'use strict';
@@ -346,9 +397,9 @@ const BANS = [1,2,3,4,5];
 
 const ST = [
   {k:'in',     label:'출근',      short:'',   cls:'st-in',     desc:'정상 출근'},
-  {k:'dang',   label:'당직',      short:'당', cls:'st-dang',   desc:'근무 · 현장·임금 포함'},
-  {k:'budang', label:'부당직',    short:'부', cls:'st-budang', desc:'근무 · 현장·임금 포함'},
-  {k:'oehang', label:'외항당직',  short:'외', cls:'st-oehang', desc:'근무 · 현장·임금 포함'},
+  {k:'dang',   label:'당직',      short:'당', cls:'st-dang',   desc:'간부 · 현장·임금 포함', staffOnly:true},
+  {k:'budang', label:'부당직',    short:'부', cls:'st-budang', desc:'간부 · 현장·임금 포함', staffOnly:true},
+  {k:'oehang', label:'외부당직',  short:'외', cls:'st-oehang', desc:'간부 · 현장·임금 포함', staffOnly:true},
   {k:'away',   label:'해외휴가',  short:'해', cls:'st-away',   desc:'유급 · 임금 계산 포함'},
   {k:'inj',    label:'산재',      short:'산', cls:'st-inj',    desc:'현장·임금 모두 제외'},
   {k:'ind',    label:'공상',      short:'공', cls:'st-ind',    desc:'현장·임금 모두 제외'},
@@ -362,6 +413,7 @@ const REPORT_ORDER = ['dang','budang','oehang','away','inj','ind','sick','out'];
 const WORKING = ['in','dang','budang','oehang'];
 
 const LS_DB   = 'pw_ban_att_v1';
+const LS_GS   = 'pw_ban_gongsu_v1';
 const LS_LAST = 'pw_ban_last_v1';
 
 const $ = id => document.getElementById(id);
@@ -436,7 +488,12 @@ function getMap(){
 function statusOf(key){
   const m = dayMap(currentDate, ban);
   const v = m ? m[key] : null;
-  return ST_BY[v] ? v : 'in';
+  if(!ST_BY[v]) return 'in';
+  if(ST_BY[v].staffOnly){
+    const p = personOf(key);
+    if(!p || p.g !== 's') return 'in';   /* 당직 3종은 간부만 */
+  }
+  return v;
 }
 function setStatus(key, st){
   if(!db[currentDate] || typeof db[currentDate] !== 'object') db[currentDate] = {};
@@ -456,7 +513,7 @@ function stats(){
   const m = getMap();
   const by = {in:[], dang:[], budang:[], oehang:[], away:[], inj:[], ind:[], sick:[], out:[]};
   r.all.forEach(p=>{
-    const s = ST_BY[m[p.k]] ? m[p.k] : 'in';
+    const s = statusOf(p.k);
     by[s].push(p);
   });
   const field = WORKING.reduce((a,k)=>a + by[k].length, 0);   // 출근 + 당직 계열
@@ -497,7 +554,62 @@ function reportText(){
     const items = s.by[k];
     if(items.length) parts.push(`${ST_BY[k].label}: ${itemsText(items).join(',')}`);
   });
-  return `[${currentDate} ${ban}반 출근] ` + parts.join(' / ');
+  let txt = `[${currentDate} ${ban}반 출근] ` + parts.join(' / ');
+  const gs = gongsuReport();
+  if(gs) txt += ' | ' + gs;
+  return txt;
+}
+
+/* ── 공수 (신호수·반원 주간/철야, 하루 최대 2공수) ── */
+let gsDb = loadJSON(LS_GS, {});
+if(!gsDb || typeof gsDb !== 'object' || Array.isArray(gsDb)) gsDb = {};
+
+function gsDayMap(date, banNo){
+  const d = gsDb[date];
+  if(!d || typeof d !== 'object') return null;
+  const m = d[banNo];
+  return (m && typeof m === 'object' && !Array.isArray(m)) ? m : null;
+}
+function gsOf(key){
+  const m = gsDayMap(currentDate, ban);
+  const v = m ? m[key] : null;
+  return { d: !!(v && v.d), n: !!(v && v.n) };
+}
+function setGs(key, slot, on){
+  if(!gsDb[currentDate] || typeof gsDb[currentDate] !== 'object') gsDb[currentDate] = {};
+  const day = gsDb[currentDate];
+  if(!day[ban] || typeof day[ban] !== 'object') day[ban] = {};
+  const m = day[ban];
+  const cur = (m[key] && typeof m[key] === 'object') ? m[key] : {};
+  if(on) cur[slot] = 1; else delete cur[slot];
+  if(cur.d || cur.n) m[key] = cur;
+  else delete m[key];
+  if(!Object.keys(m).length) delete day[ban];
+  if(!Object.keys(day).length) delete gsDb[currentDate];
+  saveJSON(LS_GS, gsDb);
+}
+function gsStats(){
+  const r = rosterOf(ban);
+  const out = {day:[], night:[], u:{d:0,n:0}, b:{d:0,n:0}, dTotal:0, nTotal:0, total:0};
+  r.all.forEach(p=>{
+    if(p.g === 's') return;                 /* 간부는 공수 대상 아님 */
+    const g = gsOf(p.k);
+    if(g.d){ out.day.push(p); out[p.g].d++; }
+    if(g.n){ out.night.push(p); out[p.g].n++; }
+  });
+  out.dTotal = out.day.length;
+  out.nTotal = out.night.length;
+  out.total = out.dTotal + out.nTotal;
+  return out;
+}
+function gongsuReport(){
+  const g = gsStats();
+  if(!g.total) return '';
+  const head = `주간 ${g.dTotal} · 철야 ${g.nTotal} · 계 ${g.total}`;
+  const det = [];
+  if(g.dTotal) det.push('주간: ' + itemsText(g.day).join(','));
+  if(g.nTotal) det.push('철야: ' + itemsText(g.night).join(','));
+  return `[공수] ${head}` + (det.length ? ` (${det.join(' / ')})` : '');
 }
 
 /* ── 화면 ── */
@@ -565,8 +677,9 @@ function paint(){
     `<div class="big">${ban}반 <b>${s.total}명</b> = ` + totParts.join(' + ') + `</div>` +
     `<div>현장 출근 <b>${s.field}명</b> · 임금 계산 <b>${s.pay}명</b>${otherTxt ? ' (' + otherTxt + ' 제외)' : ''}</div>`;
 
-  // 카톡 문구
-  $('reportBox').textContent = reportText();
+  // 카톡 문구 · 공수
+  paintReport();
+  paintGs();
 
   // 링크에 날짜 넘기기
   $('linkAll').href = 'attendance.html?date=' + encodeURIComponent(currentDate);
@@ -580,6 +693,102 @@ function paint(){
     $('prevBanner').hidden = true;
   }
 }
+
+function paintReport(){
+  $('reportBox').textContent = reportText();
+}
+
+/* ── 공수 화면 ── */
+function buildGs(){
+  const r = rosterOf(ban);
+  const box = $('gsBox');
+  box.innerHTML = '';
+  const section = (title, g, items, rangeTxt)=>{
+    if(!items.length) return;
+    const h = document.createElement('div');
+    h.className = 'grp';
+    h.innerHTML = `<span style="font-size:13px;color:#334155;font-weight:800">${title} <small style="font-size:11px;color:#94a3b8;font-weight:800">${rangeTxt}</small></span><span data-gscnt="${g}">0공수</span>`;
+    box.appendChild(h);
+    const grid = document.createElement('div');
+    grid.className = 'gcellGrid';
+    items.forEach(p=>{
+      const cell = document.createElement('div');
+      cell.className = 'gcell';
+      cell.dataset.k = p.k;
+      cell.innerHTML = `<div class="n"><small>${p.g === 'u' ? '우' : '반'}</small>${p.n}</div>` +
+        `<div class="bs">` +
+          `<button type="button" data-k="${p.k}" data-slot="d" aria-label="${p.label} 주간" aria-pressed="false">주간</button>` +
+          `<button type="button" data-k="${p.k}" data-slot="n" aria-label="${p.label} 철야" aria-pressed="false">철야</button>` +
+        `</div>`;
+      grid.appendChild(cell);
+    });
+    box.appendChild(grid);
+  };
+  section('신호수(우)', 'u', r.u, r.ranges.u[0] + '~' + r.ranges.u[1]);
+  section('반원(반)', 'b', r.b, r.ranges.b[0] + '~' + r.ranges.b[1]);
+  paintGs();
+}
+function paintGs(){
+  if(!ban) return;
+  const g = gsStats();
+  const box = $('gsBox');
+  box.querySelectorAll('.gcell').forEach(cell=>{
+    const v = gsOf(cell.dataset.k);
+    cell.classList.toggle('has', v.d || v.n);
+    cell.querySelectorAll('button[data-slot]').forEach(b=>{
+      const on = b.dataset.slot === 'd' ? v.d : v.n;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  });
+  ['u','b'].forEach(k=>{
+    const el = box.querySelector('[data-gscnt="'+k+'"]');
+    if(el) el.textContent = (g[k].d + g[k].n) + '공수';
+  });
+  $('gsTotal').innerHTML =
+    `<div>주간<b>${g.dTotal}<i>공수</i></b></div>` +
+    `<div>철야<b>${g.nTotal}<i>공수</i></b></div>` +
+    `<div class="sum">계<b>${g.total}<i>공수</i></b></div>`;
+  $('gsReport').innerHTML = g.total
+    ? '카톡 문구에 붙을 내용: <b>[공수] ' + gongsuReport().replace('[공수] ','') + '</b>'
+    : '아직 체크한 공수가 없습니다 — 번호별 <b>주간</b>·<b>철야</b>를 눌러 주세요';
+}
+$('gsBox').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-k][data-slot]');
+  if(!b) return;
+  const key = b.dataset.k, slot = b.dataset.slot;
+  const p = personOf(key);
+  if(!p || p.g === 's') return;
+  const cur = gsOf(key);
+  const on = slot === 'd' ? !cur.d : !cur.n;
+  setGs(key, slot, on);
+  const now = gsOf(key);
+  paintGs();
+  paintReport();
+  toast(`${p.label} · ${slot === 'd' ? '주간' : '철야'} ${on ? '체크' : '해제'} — ${(now.d ? 1 : 0) + (now.n ? 1 : 0)}공수`);
+});
+$('gsAllDay').addEventListener('click', ()=>{
+  const r = rosterOf(ban);
+  let n = 0;
+  r.all.forEach(p=>{
+    if(p.g === 's') return;
+    if(!gsOf(p.k).d){ setGs(p.k, 'd', true); n++; }
+  });
+  paintGs();
+  paintReport();
+  toast(n ? `${ban}반 신호수·반원 ${n}명 주간 공수 체크` : '이미 전원 주간이 체크되어 있습니다');
+});
+$('gsClear').addEventListener('click', ()=>{
+  const g = gsStats();
+  if(!g.total){ toast('지울 공수가 없습니다'); return; }
+  if(!confirm(`${ban}반 ${dateKo(currentDate)} 공수 체크 ${g.total}공수를 모두 지울까요?`)) return;
+  if(gsDb[currentDate]) delete gsDb[currentDate][ban];
+  if(gsDb[currentDate] && !Object.keys(gsDb[currentDate]).length) delete gsDb[currentDate];
+  saveJSON(LS_GS, gsDb);
+  paintGs();
+  paintReport();
+  toast('공수 체크를 지웠습니다');
+});
 
 function buildRoster(){
   const r = rosterOf(ban);
@@ -607,7 +816,7 @@ function buildRoster(){
     box.appendChild(grid);
   };
 
-  section('임원', '', 's', r.staff, 'gs', 'staff');
+  section('간부', '', 's', r.staff, 'gs', 'staff');
   section('신호수(우) ' + r.ranges.u[0] + '~' + r.ranges.u[1], '', 'u', r.u, 'gu', '');
   section('반원(반) ' + r.ranges.b[0] + '~' + r.ranges.b[1], '', 'b', r.b, 'gb', '');
 
@@ -623,8 +832,9 @@ function openSheet(key){
   sheetKey = key;
   const cur = statusOf(key);
   $('sheetTitle').textContent = p.g === 's' ? p.label : (p.g === 'u' ? '우 ' : '반 ') + p.n;
-  $('sheetCur').textContent = '지금: ' + ST_BY[cur].label;
-  $('sheetOpt').innerHTML = ST.map(st=>
+  $('sheetCur').textContent = '지금: ' + ST_BY[cur].label + (p.g === 's' ? ' · 간부' : '');
+  const opts = ST.filter(st => !st.staffOnly || p.g === 's');
+  $('sheetOpt').innerHTML = opts.map(st=>
     `<button type="button" class="${st.cls}${st.k === cur ? ' on' : ''}" data-k="${st.k}">
        ${st.label}
        <small>${st.desc}</small>
@@ -678,7 +888,7 @@ $('btnPrev2').addEventListener('click', applyPrev);
 $('btnAllIn').addEventListener('click', ()=>{
   const s = stats();
   if(s.other || s.away){
-    if(!confirm('모두 출근으로 되돌릴까요? (해외휴가·당직·부당직·외항당직·산재·공상·질병·열외 입력이 지워집니다)')) return;
+    if(!confirm('모두 출근으로 되돌릴까요? (해외휴가·당직·부당직·외부당직·산재·공상·질병·열외 입력이 지워집니다)')) return;
   }
   if(db[currentDate]) delete db[currentDate][ban];
   if(db[currentDate] && !Object.keys(db[currentDate]).length) delete db[currentDate];
@@ -746,24 +956,49 @@ $('btnToday').addEventListener('click', ()=>{
   toast('오늘(' + dateKo(currentDate) + ') 기준');
 });
 
+/* ── 출근/공수 탭 ── */
+let tab = 'att';
+function setTab(t){
+  tab = (t === 'gs') ? 'gs' : 'att';
+  document.querySelectorAll('#tabs button').forEach(b=>{
+    const on = b.dataset.tab === tab;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const att = tab === 'att';
+  $('hero').hidden = !att;
+  $('rosterCard').hidden = !att;
+  $('sumCard').hidden = !att;
+  $('gsCard').hidden = att;
+  $('reportCard').hidden = false;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+$('tabs').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-tab]');
+  if(!b) return;
+  setTab(b.dataset.tab);
+});
+
 /* ── 반 선택 ── */
 function selectBan(b, updateUrl){
   ban = b;
   saveJSON(LS_LAST, b);
   $('banRow').querySelectorAll('button').forEach(el=>el.classList.toggle('on', +el.dataset.ban === b));
   $('pickCard').hidden = true;
+  $('tabs').hidden = false;
   $('hero').hidden = false;
   $('rosterCard').hidden = false;
   $('sumCard').hidden = false;
   $('reportCard').hidden = false;
   $('helpCard').hidden = false;
   $('bottomBar').hidden = false;
-  if(builtBan !== b) buildRoster();
+  if(builtBan !== b){ buildRoster(); buildGs(); }
   if(updateUrl){
     try{ history.replaceState(null, '', '?ban=' + b); }catch(e){}
   }
   document.title = b + '반 출근 입력 · 울산항운노조';
   paint();
+  setTab(tab);
 }
 
 (function initBanRow(){
