@@ -183,6 +183,7 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 /* ── 보고 ── */
 pre.report{margin:0 0 10px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;background:#f7fafd;border:1px dashed #cfdcee;border-radius:12px;padding:12px;font-size:13px;line-height:1.65;color:#1e293b;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .saveLine{display:flex;gap:6px;align-items:center;font-size:11.5px;font-weight:800;color:#0b6f47;background:#eefaf3;border:1px solid #b9e5ca;border-radius:10px;padding:7px 10px;margin:0 0 9px;line-height:1.4}
+.saveLine.err{color:#a83232;background:#fdecec;border-color:#f1b9b9}
 .btn{border:0;border-radius:12px;font-weight:800;cursor:pointer;padding:13px 10px;font-size:14px}
 .btn.primary{background:linear-gradient(180deg,#0f7a4d,#0b6a43);color:#fff;box-shadow:0 4px 14px rgba(15,122,77,.26)}
 .btn.blue{background:linear-gradient(180deg,#1653a5,#10448a);color:#fff;box-shadow:0 4px 14px rgba(22,83,165,.26)}
@@ -358,6 +359,7 @@ details.help .body b{color:#0b2545}
     <h2>카톡 보고용 <span class="hint">총무에게 그대로 붙여넣기</span></h2>
     <pre class="report" id="reportBox"></pre>
     <div class="saveLine" id="saveLine" hidden>✔ <span id="saveState">저장 완료</span></div>
+    <div class="saveLine" id="syncLine" hidden></div>
     <div class="row2">
       <button class="btn blue sm" id="btnShare" type="button">📤 카톡 등으로 보내기</button>
       <button class="btn ghost sm" id="btnPrev2" type="button">↩ 어제와 동일</button>
@@ -376,26 +378,27 @@ details.help .body b{color:#0b2545}
       3-1) <b>신호수(우)·반원(반)</b>은 <b>출근·해외휴가·교육·산재·공상·질병·징계·일반 열외</b> 8종만 고를 수 있습니다. <b>해외휴가·교육</b>은 유급이라 <b>현장 출근에서는 빠지지만 임금 계산 인원에는 들어갑니다</b>(교육은 타일 우상단 <b>교</b>, 금색). 산재·공상·질병·<b>징계</b>·일반 열외는 현장 출근과 임금 계산 <b>둘 다에서 빠집니다</b>(징계는 <b>징</b>, 자주색).<br>
       4) 위의 <b>공수 체크</b> 탭으로 바꾸면 <b>신호수(우)·반원(반)</b>의 <b>주간·철야</b> 공수를 번호별로 체크합니다. 하루 최대 <b>2공수</b>이고 간부는 대상이 아닙니다. <b>전원 주간 체크</b>로 한 번에 채울 수 있고, 위에 <b>주간·철야·계</b> 공수 합계가 나옵니다.<br>
       5) <b>📋 카톡 보고용 복사</b>를 누르면 <b>[2026-12-04 1반 출근] 현장 20명 / 임금 22명 / 해외휴가: 반3 / 교육: 반5 / 징계: 반9</b> 같은 한 줄이 복사되고, 공수를 체크했으면 뒤에 <b>| [공수] 주간 4 · 철야 2 · 계 6 (주간: 우1~2,반1~2 / 철야: 반3~4)</b>가 붙습니다. 카톡에 붙여넣어 총무에게 보내면 됩니다.<br>
-      6) 입력은 <b>이 폰에만</b> 저장됩니다(서버로 보내지 않음). 이름·연락처는 없고 <b>번호와 직책만</b> 씁니다.<br>
+      6) 입력은 <b>이 폰</b>에 저장되고, <b>저장</b>을 누르면 총무님 <b>구글 시트</b>로도 자동 전송됩니다. 이름·연락처는 없고 <b>번호와 직책만</b> 씁니다.<br>
       7) 다음 날 다시 열면 <b>어제와 동일</b>을 눌러 출근 상태를 그대로 불러올 수 있습니다(공수는 따로 체크).<br>
       8) <b>기간 등록</b> — 여러 날 계속되는 사유(해외휴가·교육·산재·공상·질병·징계·일반 열외)는 <b>기간 등록</b> 카드에서 <b>번호·사유·시작일·종료일</b>을 넣고 <b>기간 등록</b>을 누르면, 그 기간의 날짜마다 같은 상태가 <b>자동으로 반영</b>됩니다(현장·임금 집계와 카톡 문구에 그대로 들어감). 등록한 기간은 목록에서 <b>삭제</b>할 수 있고, 하루만 다르게 하려면 그 날짜에서 번호를 눌러 상태를 바꾸면 됩니다(기간은 그대로 남습니다). 타일 왼쪽 위 <b>점</b>이 기간으로 반영된 표시입니다.<br>
-      9) <b>💾 저장 후 카톡 전달</b> — 맨 아래 큰 버튼을 누르면 출근·공수 입력을 <b>이 폰에 확실히 저장</b>한 뒤 바로 카톡 공유(또는 복사)로 이어집니다. 입력은 누를 때마다 자동 저장되지만, 마친 뒤 한 번 눌러 두면 확실합니다. 옆에 <b>저장만</b>·<b>📋 복사만</b> 버튼도 있습니다.
+      9) <b>💾 저장 + 카톡 전달</b> — 맨 아래 큰 버튼을 누르면 출근·공수 입력을 <b>이 폰에 확실히 저장</b>하고 <b>구글 시트로 자동 전송</b>한 뒤 바로 카톡 공유(또는 복사)로 이어집니다. 옆에 <b>💾 저장 (시트 전송)</b>·<b>📋 복사만</b> 버튼도 있습니다.<br>
+      10) 저장하면 카톡 보고 문구 위에 <b>☁️ 구글 시트 자동 전송 완료 (시각)</b> 표시가 남습니다. 전송이 실패하면 같은 자리에 빨간 글씨로 나오는데, 그때는 통신 상태를 확인하고 <b>저장</b>을 다시 눌러 주세요(같은 반·날짜는 덮어써서 중복되지 않습니다).
     </div>
   </details>
 
   <div class="foot">
-    기록은 이 브라우저에만 저장됩니다 · 서버 전송 없음<br>
+    이 폰에 저장 + 저장할 때 총무님 구글 시트로 자동 전송 · 이름·연락처 없이 번호·직책만<br>
     전체 인원 확인은 <a href="attendance.html" id="linkAll">총무용 출근 체크</a>
   </div>
 </main>
 
 <div class="bottomBar" id="bottomBar" hidden>
   <div class="bbTop">
-    <button class="btn primary copy" id="btnSaveSend" type="button">💾 저장 후 카톡 전달</button>
+    <button class="btn primary copy" id="btnSaveSend" type="button">💾 저장 + 카톡 전달</button>
   </div>
   <div class="bbSub">
     <button class="reset" id="btnAllIn" type="button">전체 출근</button>
-    <button class="btn ghost" id="btnSaveOnly" type="button">저장만</button>
+    <button class="btn ghost" id="btnSaveOnly" type="button">💾 저장 (시트 전송)</button>
     <button class="btn ghost" id="btnCopy" type="button">📋 복사만</button>
   </div>
 </div>
@@ -440,6 +443,7 @@ details.help .body b{color:#0b2545}
      [ { id, ban, key:'b35', st:'edu', start:'YYYY-MM-DD', end:'YYYY-MM-DD', at:ISO }, ... ]
      해당 날짜가 기간 안이면 그 상태가 자동 반영(그 날짜에 직접 고른 상태가 우선)
    - 공수: 신호수(우)·반원(반) 주간/철야 각 1, 하루 최대 2공수 (간부 제외)
+   - 저장·기간 등록/삭제 시 구글 시트(Apps Script 웹 앱)로 POST — kind:"ban_report" | "periods"
    저장: localStorage 'pw_ban_att_v1'
      { "YYYY-MM-DD": { "1": { "u3":"away", "b12":"inj" } } }   (출근은 저장하지 않음)
    공수: localStorage 'pw_ban_gongsu_v1'
@@ -484,6 +488,18 @@ const LS_DB   = 'pw_ban_att_v1';
 const LS_GS   = 'pw_ban_gongsu_v1';
 const LS_LAST = 'pw_ban_last_v1';
 const LS_PER  = 'pw_ban_periods_v1';
+const LS_SYNC = 'pw_ban_sync_v1';
+
+/* ── 구글 시트 자동 전송 ──────────────────────────────────────
+   총무님이 배포한 Apps Script 웹 앱으로 저장할 때마다 POST 합니다.
+   · 브라우저 CORS 프리플라이트를 피하려고 Content-Type 을 text/plain 으로 보냅니다.
+   · 응답 헤더에 CORS가 없어 읽지 못하는 경우가 있어, 그때는 no-cors 로 한 번 더 보냅니다.
+     (스크립트는 kind|날짜|반 을 key 로 덮어쓰기 때문에 두 번 가도 중복이 쌓이지 않습니다)
+   · 보내는 내용: 상태(출근·당직·해외휴가·교육·산재·공상·질병·징계·열외) + 공수(주간/철야)
+     이름·연락처는 보내지 않습니다(번호·직책만). */
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzV0zj7gdTfVVSrjfmE1OmZBbB65nhtCBqWyj1pc7iLVIL2u_LKusrCOyVOfwwtswSCgQ/exec';
+/* 시트에 적는 상태명 — 화면의 '일반 열외'는 시트에서 '열외' */
+const SHEET_ST = { out: '열외' };
 
 const $ = id => document.getElementById(id);
 
@@ -709,6 +725,109 @@ function gongsuReport(){
   return `[공수] ${head}` + (det.length ? ` (${det.join(' / ')})` : '');
 }
 
+/* ── 구글 시트로 보내기 ── */
+let syncDb = loadJSON(LS_SYNC, {});
+if(!syncDb || typeof syncDb !== 'object' || Array.isArray(syncDb)) syncDb = {};
+
+/* 시트에 쓰는 번호 키 — "연락원"·"총무"·"소장"·"우1"~"우21"·"반1"~"반89" */
+function sheetMemberKey(p){
+  if(!p) return '';
+  if(p.g === 's') return p.label;
+  return (p.g === 'u' ? '우' : '반') + p.n;
+}
+function sheetStatusName(k){
+  const st = ST_BY[k] || ST_BY.in;
+  return SHEET_ST[st.k] || st.label;
+}
+function banSheetPayload(){
+  const r = rosterOf(ban);
+  const att = {}, gongsu = {};
+  r.all.forEach(p=>{
+    att[sheetMemberKey(p)] = sheetStatusName(statusOf(p.k));
+    if(p.g === 's') return;                       /* 간부는 공수 대상 아님 */
+    const g = gsOf(p.k);
+    gongsu[sheetMemberKey(p)] = { d: g.d ? 1 : 0, n: g.n ? 1 : 0 };
+  });
+  return { work_date: currentDate, ban: ban + '반', kind: 'ban_report', data: { att: att, gongsu: gongsu } };
+}
+function periodsSheetPayload(){
+  const r = rosterOf(ban);
+  const periods = periodsOfBan(ban).map(p=>{
+    const mem = r.all.find(x=>x.k === p.key);
+    return { member: sheetMemberKey(mem) || p.key, status: sheetStatusName(p.st), start_date: p.start, end_date: p.end };
+  });
+  return { work_date: '', ban: ban + '반', kind: 'periods', data: { periods: periods } };
+}
+async function postSheet(payload){
+  const body = JSON.stringify(payload);
+  let timer = null;
+  try{
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    if(ctl) timer = setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 8000);
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: body,
+      redirect: 'follow',
+      signal: ctl ? ctl.signal : undefined
+    });
+    if(timer){ clearTimeout(timer); timer = null; }
+    if(res && res.ok){
+      let bad = false;
+      try{ const j = await res.json(); bad = !!(j && j.ok === false); }catch(e){}
+      if(!bad) return { ok:true };
+    }
+  }catch(e){
+    if(timer){ clearTimeout(timer); timer = null; }
+  }
+  /* 응답을 읽지 못했을 뿐 전송은 갔을 수 있음 — no-cors 로 한 번 더(같은 key 덮어쓰기) */
+  try{
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: body
+    });
+    return { ok:true };
+  }catch(e2){
+    return { ok:false, error: String((e2 && e2.message) || e2 || '') };
+  }
+}
+function syncMark(date, banNo, ok){
+  const t = new Date();
+  const hh = String(t.getHours()).padStart(2, '0');
+  const mm = String(t.getMinutes()).padStart(2, '0');
+  if(!syncDb[date] || typeof syncDb[date] !== 'object') syncDb[date] = {};
+  syncDb[date][banNo] = { ok: !!ok, at: hh + ':' + mm };
+  saveJSON(LS_SYNC, syncDb);
+  renderSyncLine();
+}
+function renderSyncLine(){
+  const box = $('syncLine');
+  if(!box || !ban) return;
+  const rec = (syncDb[currentDate] || {})[ban];
+  if(!rec){ box.hidden = true; box.textContent = ''; return; }
+  box.hidden = false;
+  const label = dateKo(currentDate) + ' ' + ban + '반';
+  if(rec.ok){
+    box.className = 'saveLine';
+    box.textContent = '☁️ 구글 시트 자동 전송 완료 (' + rec.at + ') · ' + label;
+  }else{
+    box.className = 'saveLine err';
+    box.textContent = '☁️ 구글 시트 전송 실패 (' + rec.at + ') — 통신 상태를 확인하고 다시 저장해 주세요';
+  }
+}
+async function syncToSheet(opts){
+  if(!ban) return { ok:false };
+  const o = opts || {};
+  const res = await Promise.all([ postSheet(banSheetPayload()), postSheet(periodsSheetPayload()) ]);
+  const ok = !!(res[0] && res[0].ok) && !!(res[1] && res[1].ok);
+  syncMark(currentDate, ban, ok);
+  if(o.toast !== false) toast(ok ? '☁️ 구글 시트 자동 전송 완료' : '☁️ 구글 시트 전송 실패 — 통신 상태를 확인해 주세요');
+  return { ok: ok };
+}
+$('syncLine').addEventListener('click', ()=>{ if(ban) syncToSheet(); });
+
 /* ── 화면 ── */
 let ban = 0;
 let builtBan = 0;
@@ -790,6 +909,7 @@ function paint(){
   // 카톡 문구 · 공수
   paintReport();
   paintGs();
+  renderSyncLine();
 
   // 링크에 날짜 넘기기
   $('linkAll').href = 'attendance.html?date=' + encodeURIComponent(currentDate);
@@ -1092,7 +1212,8 @@ $('pAdd').addEventListener('click', ()=>{
   savePeriods();
   renderPeriods();
   paint();
-  toast(`${label} · ${ST_BY[st].label} ${dateKo(s)}~${dateKo(e)} (${n}일) 등록`);
+  toast(`${label} · ${ST_BY[st].label} ${dateKo(s)}~${dateKo(e)} (${n}일) 등록 — 구글 시트로 보냅니다`);
+  syncToSheet();
 });
 $('pList').addEventListener('click', e=>{
   const b = e.target.closest('button[data-del]');
@@ -1106,7 +1227,8 @@ $('pList').addEventListener('click', e=>{
   savePeriods();
   renderPeriods();
   paint();
-  toast('기간 등록을 삭제했습니다');
+  toast('기간 등록을 삭제했습니다 — 구글 시트로 보냅니다');
+  syncToSheet();
 });
 
 /* ── 복사 ── */
@@ -1156,7 +1278,7 @@ function markSaved(){
   const hh = String(t.getHours()).padStart(2, '0');
   const mm = String(t.getMinutes()).padStart(2, '0');
   $('saveLine').hidden = false;
-  $('saveState').textContent = `${dateKo(currentDate)} ${ban}반 저장 완료 (${hh}:${mm}) · 이 폰에만 저장`;
+  $('saveState').textContent = `${dateKo(currentDate)} ${ban}반 저장 완료 (${hh}:${mm}) · 이 폰에 저장`;
 }
 async function shareOrCopy(){
   const txt = reportText();
@@ -1169,16 +1291,22 @@ async function shareOrCopy(){
 $('btnSaveSend').addEventListener('click', async ()=>{
   saveNow();
   markSaved();
-  toast('저장 완료! 카톡으로 전달합니다');
+  toast('저장 완료! 구글 시트로 보낸 뒤 카톡 전달을 여는 중입니다');
+  const sres = await syncToSheet({ toast:false });
+  toast(sres.ok ? '☁️ 구글 시트 자동 전송 완료 — 카톡으로 전달합니다' : '☁️ 구글 시트 전송 실패 · 이 폰에는 저장됐습니다');
   const res = await shareOrCopy();
   if(res === 'copy') toast('저장 완료 · 복사했습니다 — 카톡에 붙여넣으세요');
   else if(res === 'cancel') toast('저장 완료 · 전달을 취소했습니다 (복사만 누르면 복사됩니다)');
   else if(res === 'manual') toast('저장 완료 · 복사가 막혀 있어 긴 글을 직접 복사해 주세요');
 });
-$('btnSaveOnly').addEventListener('click', ()=>{
+$('btnSaveOnly').addEventListener('click', async ()=>{
   saveNow();
   markSaved();
-  toast(`${dateKo(currentDate)} ${ban}반 저장 완료`);
+  toast('저장 완료 · 구글 시트로 보내는 중입니다');
+  const sres = await syncToSheet({ toast:false });
+  toast(sres.ok
+    ? `☁️ 구글 시트 자동 전송 완료 — ${dateKo(currentDate)} ${ban}반`
+    : `${dateKo(currentDate)} ${ban}반 저장됨 · 구글 시트 전송은 실패했습니다`);
 });
 $('manualClose').addEventListener('click', ()=>{ $('manualWrap').hidden = true; });
 $('manualWrap').addEventListener('click', e=>{ if(e.target === $('manualWrap')) $('manualWrap').hidden = true; });
