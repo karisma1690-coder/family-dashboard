@@ -500,9 +500,10 @@ function paint(){
   // 그룹별 출근 수
   const r = rosterOf(ban);
   const gcnt = g => s.by.in.filter(p=>p.g===g).length;
-  [['gs','s'],['gu','u'],['gb','b']].forEach(([id,g])=>{
+  const grpLen = g => (g === 's' ? r.staff : g === 'u' ? r.u : r.b).length;
+  ['s','u','b'].forEach(g=>{
     const el = document.querySelector('[data-cnt="'+g+'"]');
-    if(el) el.textContent = gcnt(g) + '/' + (r[g] || []).length + ' 출근';
+    if(el) el.textContent = gcnt(g) + '/' + grpLen(g) + ' 출근';
   });
   // 히어로
   $('heroBan').textContent = ban + '반 · ' + s.total + '명';
@@ -526,7 +527,7 @@ function paint(){
     const txt = items.length ? itemsText(items).join(' · ') : '<span class="none">없음</span>';
     return `<div class="srow"><span class="tag ${st.cls}">${st.label}</span><b>${items.length}명</b><span class="nums">${txt}</span></div>`;
   }).join('');
-  $('sumHint').textContent = s.other ? `열외 ${s.other}명 포함` : '전원 출근';
+  $('sumHint').textContent = (s.other + s.away) ? `제외 ${s.other + s.away}명` : '전원 출근';
   const otherTxt = [
     s.by.inj.length ? '산재 ' + s.by.inj.length : '',
     s.by.ind.length ? '공상 ' + s.by.ind.length : '',
