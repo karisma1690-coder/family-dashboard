@@ -718,14 +718,16 @@ function paint(){
   const s = stats();
   // 타일
   const box = $('rosterBox');
+  const daym = dayMap(currentDate, ban);
   box.querySelectorAll('.tile').forEach(t=>{
     const st = statusOf(t.dataset.k);
     const per = activePeriod(t.dataset.k);
+    const byHand = !!(daym && ST_BY[daym[t.dataset.k]]);   /* 그 날짜에 직접 고른 상태 */
     t.className = 'tile ' + ST_BY[st].cls + (t.dataset.g === 's' ? ' staff' : '');
     if(ST_BY[st].short) t.dataset.badge = ST_BY[st].short;
     else delete t.dataset.badge;
-    if(per) t.dataset.per = '1'; else delete t.dataset.per;
-    t.setAttribute('aria-label', (personOf(t.dataset.k) || {}).label + ' ' + ST_BY[st].label + (per ? ' (기간 등록)' : ''));
+    if(per && !byHand) t.dataset.per = '1'; else delete t.dataset.per;
+    t.setAttribute('aria-label', (personOf(t.dataset.k) || {}).label + ' ' + ST_BY[st].label + (per && !byHand ? ' (기간 등록)' : ''));
   });
   // 그룹별 근무 수(출근 + 당직 계열)
   const r = rosterOf(ban);
@@ -1170,7 +1172,7 @@ $('btnSaveSend').addEventListener('click', async ()=>{
   toast('저장 완료! 카톡으로 전달합니다');
   const res = await shareOrCopy();
   if(res === 'copy') toast('저장 완료 · 복사했습니다 — 카톡에 붙여넣으세요');
-  else if(res === 'cancel') toast('저장 완료 · 전달을 취소했습니다');
+  else if(res === 'cancel') toast('저장 완료 · 전달을 취소했습니다 (복사만 누르면 복사됩니다)');
   else if(res === 'manual') toast('저장 완료 · 복사가 막혀 있어 긴 글을 직접 복사해 주세요');
 });
 $('btnSaveOnly').addEventListener('click', ()=>{
