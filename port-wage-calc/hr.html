@@ -1007,11 +1007,11 @@
     btn.disabled = true; btn.textContent = "저장 중…";
     api("save_member", { member: m }).then(function(j){
       var saved = j.member || m;
+      if(!saved.code && j.code) saved.code = j.code;
       var list = members();
       var hit = -1;
       for(var i = 0; i < list.length; i++){ if(list[i].code === saved.code){ hit = i; break; } }
       if(hit >= 0) list[hit] = saved; else list.push(saved);
-      if(j.columns) S.data.columns = j.columns;
       renderAll();
       closeSheets();
       toast(String(saved.name || m.name) + " 저장했습니다" + (j.is_new ? " (" + saved.code + ")" : ""));
