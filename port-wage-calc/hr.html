@@ -746,7 +746,7 @@
   }
 
   /* ── 잠금 화면 ── */
-  function showLock(msg){
+  function showLock(msg, quiet){
     $("app").hidden = true;
     $("lock").hidden = false;
     S.pin = "";
@@ -755,7 +755,7 @@
     $("urlInput").value = url;
     $("setup").hidden = !!url;
     $("lockErr").textContent = msg || "";
-    $("lockErr").className = "lockerr";
+    $("lockErr").className = "lockerr" + (quiet ? " ok" : "");
     setTimeout(function(){ try{ $("pin").focus(); }catch(e){} }, 120);
   }
   function showApp(){
@@ -1163,7 +1163,7 @@
   $("refreshBtn").addEventListener("click", function(){ refresh(false); });
   $("gearBtn").addEventListener("click", openSettings);
   $("setUrlSave").addEventListener("click", saveSettingsUrl);
-  $("lockNow").addEventListener("click", function(){ closeSheets(); showLock("잠갔습니다"); });
+  $("lockNow").addEventListener("click", function(){ closeSheets(); showLock("잠갔습니다", true); });
   $("scrim").addEventListener("click", closeSheets);
   document.querySelectorAll("[data-close]").forEach(function(b){ b.addEventListener("click", closeSheets); });
   document.addEventListener("keydown", function(e){
