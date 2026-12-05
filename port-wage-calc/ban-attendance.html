@@ -98,11 +98,16 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .grid.gu{grid-template-columns:repeat(5,1fr)}
 .grid.gb{grid-template-columns:repeat(7,1fr)}
 .grid.gs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
-.tile{position:relative;height:44px;border-radius:10px;border:1.5px solid var(--b,#a9e0bf);background:var(--bg2,#e7f7ee);color:var(--c,#0f7a4d);font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .08s;padding:0}
+.tile{position:relative;height:52px;border-radius:10px;border:1.5px solid var(--b,#a9e0bf);background:var(--bg2,#e7f7ee);color:var(--c,#0f7a4d);font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .08s;padding:0;gap:0}
 .tile:active{transform:scale(.93)}
-.tile.staff{font-size:13px;letter-spacing:-.04em}
-.tile[data-badge]::after{content:attr(data-badge);position:absolute;top:1px;right:4px;font-size:9px;font-weight:900;opacity:.95;letter-spacing:0}
-.tile.st-out{text-decoration:line-through;text-decoration-thickness:2px}
+.tile .tn{font-size:15.5px;line-height:1.05;display:block;max-width:100%;overflow:hidden;white-space:nowrap}
+/* 번호·직책 아래 작은 실명 */
+.tile .nm{display:block;max-width:100%;overflow:hidden;white-space:nowrap;font-size:9.5px;font-weight:700;line-height:1.05;margin-top:1.5px;letter-spacing:-.04em;color:currentColor;opacity:.75}
+.tile.staff{letter-spacing:-.04em}
+.tile.staff .tn{font-size:13px;letter-spacing:-.04em}
+.tile[data-badge]::after{content:attr(data-badge);position:absolute;top:0;right:3px;font-size:9px;line-height:1.1;font-weight:900;opacity:.95;letter-spacing:0}
+.tile.st-out .tn{text-decoration:line-through;text-decoration-thickness:2px}
+.tile.st-out .nm{opacity:.55}
 /* 기간 등록으로 자동 반영된 타일 — 왼쪽 위 점 */
 .tile[data-per]::before{content:'';position:absolute;left:3px;top:3px;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55}
 .st-in{--c:#0f7a4d;--b:#a9e0bf;--bg2:#e7f7ee}
@@ -121,7 +126,8 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .st-oehang{--c:#312e81;--b:#a8acdf;--bg2:#e4e6f7}
 @media(min-width:640px){
   .grid.gb{grid-template-columns:repeat(10,1fr)}
-  .tile{height:46px}
+  .tile{height:54px}
+  .tile .nm{font-size:10px}
 }
 
 /* ── 기간 등록 ── */
@@ -153,8 +159,10 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .gsTop{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:12px}
 .gcellGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:6px}
 .gcell{border:1.5px solid var(--line);border-radius:11px;background:#fff;padding:5px 5px 6px;text-align:center}
-.gcell .n{font-size:13.5px;font-weight:800;color:#334155;font-variant-numeric:tabular-nums;line-height:1.2;padding-bottom:4px}
+.gcell .n{font-size:13.5px;font-weight:800;color:#334155;font-variant-numeric:tabular-nums;line-height:1.2}
 .gcell .n small{font-size:10px;font-weight:800;color:#94a3b8;margin-right:1px}
+/* 번호 아래 작은 실명 */
+.gcell .nm{font-size:9.5px;font-weight:800;color:#64748b;line-height:1.15;margin:0 0 4px;letter-spacing:-.04em;white-space:nowrap;overflow:hidden}
 .gcell .bs{display:grid;grid-template-columns:1fr 1fr;gap:3px}
 .gcell .bs button{border:1.5px solid #dbe3ee;background:#f7fafd;color:#7b8ca1;border-radius:8px;font-size:11px;font-weight:800;padding:8px 0;cursor:pointer;line-height:1}
 .gcell .bs button:active{transform:scale(.96)}
@@ -445,6 +453,42 @@ const BD = {
 };
 const BANS = [1,2,3,4,5];
 
+/* ── 조합원 이름 (2026.10.01 명판 기준 · work/port-hr-app-build/members.json) ──
+   타일의 번호·직책 아래에 작게 표시합니다. 117명 전원.
+   s: 직책(연락원·총무·소장) / u: 신호수 번호 / b: 반원 번호 */
+const NAMES = {
+  1:{
+    s:{'연락원':'이현우'},
+    u:{1:'김구태',2:'남창모',3:'곽일권',4:'이성일',5:'강동원'},
+    b:{1:'박준영',2:'우용석',3:'유재관',4:'김영훈',5:'김다위',6:'안종영',7:'안재경',8:'김대엽',9:'양승호',10:'허성우',
+       11:'황영호',12:'최성우',13:'김정훈',14:'이효형',15:'최상수',16:'석남우',17:'도건학'}
+  },
+  2:{
+    s:{'연락원':'이상진'},
+    u:{6:'지상락',7:'김홍기',8:'임장평',9:'김필광'},
+    b:{18:'정찬훈',19:'정홍교',20:'김기만',21:'고윤동',22:'한희성',23:'최수빈',24:'김상만',25:'이상화',26:'김재도',27:'김한종',
+       28:'한조웅',29:'김종학',30:'이태형',31:'이석우',32:'장재호',33:'이영춘',34:'편승화'}
+  },
+  3:{
+    s:{'연락원':'이영식','총무':'서성영'},
+    u:{10:'이대근',11:'이상곤',12:'김한수',13:'김동훈'},
+    b:{35:'유원근',36:'이은기',37:'조진욱',38:'차성훈',39:'이충기',40:'박정식',41:'김성덕',42:'이주승',43:'이동경',44:'김정수',
+       45:'하용근',46:'채수혁',47:'한형록',48:'신용주',49:'임채식',50:'김종협',51:'남영관',52:'정영진'}
+  },
+  4:{
+    s:{'연락원':'박종철','소장':'윤정민'},
+    u:{14:'신석호',15:'김도완',16:'김봉춘',17:'한경칠'},
+    b:{53:'김성규',54:'권용환',55:'김진성',56:'양동민',57:'이상철',58:'차승훈',59:'오흥만',60:'정병길',61:'박진우',62:'서승완',
+       63:'사공순',64:'최명환',65:'김성완',66:'김영일',67:'김락경',68:'김세종',69:'박기석',70:'이강용',71:'전진성'}
+  },
+  5:{
+    s:{'연락원':'조병창'},
+    u:{18:'김지완',19:'이상호',20:'김경섭',21:'이영걸'},
+    b:{72:'강진형',73:'정용활',74:'송상흔',75:'박원기',76:'전순우',77:'최만호',78:'송현섭',79:'김현수',80:'김정환',81:'이지철',
+       82:'김종문',83:'신상진',84:'이강민',85:'정유동',86:'우정석',87:'유대산',88:'이찬호',89:'이장걸'}
+  }
+};
+
 const ST = [
   {k:'in',     label:'출근',      short:'',   cls:'st-in',     desc:'정상 출근'},
   {k:'dang',   label:'당직',      short:'당', cls:'st-dang',   desc:'간부 · 현장·임금 포함', staffOnly:true},
@@ -542,6 +586,13 @@ function rosterOf(ban){
 function personOf(key){
   if(!ban) return null;
   return rosterOf(ban).all.find(p => p.k === key) || null;
+}
+/* 타일 아래에 표시할 실명 */
+function nameOf(p){
+  if(!p) return '';
+  const m = NAMES[ban] && NAMES[ban][p.g];
+  if(!m) return '';
+  return m[p.g === 's' ? p.label : p.n] || '';
 }
 
 /* ── 기간 등록(연속 반영) ── */
@@ -832,7 +883,11 @@ function paint(){
     if(ST_BY[st].short) t.dataset.badge = ST_BY[st].short;
     else delete t.dataset.badge;
     if(per && !byHand) t.dataset.per = '1'; else delete t.dataset.per;
-    t.setAttribute('aria-label', (personOf(t.dataset.k) || {}).label + ' ' + ST_BY[st].label + (per && !byHand ? ' (기간 등록)' : ''));
+    t.setAttribute('aria-label', (function(){
+      const p = personOf(t.dataset.k) || {};
+      const nm = nameOf(p);
+      return (p.label || '') + (nm ? ' ' + nm : '') + ' ' + ST_BY[st].label + (per && !byHand ? ' (기간 등록)' : '');
+    })());
   });
   // 그룹별 근무 수(출근 + 당직 계열)
   const r = rosterOf(ban);
@@ -932,6 +987,7 @@ function buildGs(){
       cell.className = 'gcell';
       cell.dataset.k = p.k;
       cell.innerHTML = `<div class="n"><small>${p.g === 'u' ? '우' : '반'}</small>${p.n}</div>` +
+        `<div class="nm">${nameOf(p)}</div>` +
         `<div class="bs">` +
           `<button type="button" data-k="${p.k}" data-slot="d" aria-label="${p.label} 주간" aria-pressed="false">주간</button>` +
           `<button type="button" data-k="${p.k}" data-slot="n" aria-label="${p.label} 철야" aria-pressed="false">철야</button>` +
@@ -1025,7 +1081,10 @@ function buildRoster(){
       b.className = 'tile' + (staffCls ? ' ' + staffCls : '');
       b.dataset.k = p.k;
       b.dataset.g = p.g;
-      b.textContent = p.g === 's' ? p.label : String(p.n);
+      const nm = nameOf(p);
+      b.innerHTML = `<span class="tn">${p.g === 's' ? p.label : p.n}</span>` +
+        (nm ? `<span class="nm">${nm}</span>` : '');
+      b.setAttribute('aria-label', p.label + (nm ? ' ' + nm : ''));
       b.addEventListener('click', ()=>openSheet(p.k));
       grid.appendChild(b);
     });
