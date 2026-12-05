@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Apps Script 자체 점검 (임시)</title>
+<style>body{font-family:ui-monospace,monospace;font-size:13px;padding:16px;line-height:1.6}
+.ok{color:#1b7a45}.ng{color:#c0392b}pre{background:#f4f4f4;padding:10px;white-space:pre-wrap}</style>
+</head>
+<body>
+<h3>Apps Script 자체 점검 (가짜 시트 · 가짜 데이터)</h3>
+<pre id="out">실행 중…</pre>
+<script>
+/* ── 가짜 구글 시트 ── */
+const HEAD = ["식별코드","반","직책","성명","입사날짜","연락처","비상연락망","주소","생일","자격증","교육이수","급여은행","계좌번호","근무복_동복","근무복_하복","안전화","출입증","추가항목JSON","비고","보험번호","동거가족","학자금수령여부","포상(상)","징계"];
+
+function blank(n){ return new Array(n).fill(""); }
+function rowFrom(obj){
+  const r = blank(HEAD.length);
+  HEAD.forEach((h, i) => { if (obj[h] !== undefined) r[i] = obj[h]; });
+  return r;
+}
+
+const grid = [HEAD.slice()];
+grid.push(rowFrom({"식별코드":"1반-연락원","반":"1반","직책":"연락원","성명":"테스트A","입사날짜":"2020-01-02","연락처":"010-1111-0001","생일":"1980-02-03","추가항목JSON":'{"보험번호": "11122233344"}'}));
+grid.push(rowFrom({"식별코드":"우-1","반":"1반","직책":"신호수","성명":"테스트B","입사날짜":"2019-05-06","연락처":"010-1111-0002","추가항목JSON":'{"보험번호": "55566677788"}'}));
+grid.push(rowFrom({"식별코드":"반-1","반":"1반","직책":"반원","성명":"테스트C","입사날짜":"2021-03-04","연락처":"010-1111-0003","추가항목JSON":'{"보험번호": "99900011122"}',"보험번호":"99900011122","비고":"메모"}));
+
+const colGrid = [
+  ["항목키","라벨","타입","입력인원","설명"],
+  ["보험번호","보험번호","text","2","미니앱 추가 항목"],
+  ["동거가족","동거가족","text","0",""],
+  ["학자금수령여부","학자금수령여부","yn","0",""],
+  ["포상_상","포상(상)","memo","0",""],
+  ["징계","징계","memo","0",""],
+  [],
+  ["식별코드","성명","반","보험번호"],
+  ["반-1","테스트C","1반","99900011122"]
+];
+
+function Sheet(g, name){
+  this.g = g; this.name = name;
+}
+Sheet.prototype.getName = function(){ return this.name; };
+Sheet.prototype.getDataRange = function(){ const g = this.g; return { getValues: function(){ return g.map(r => r.slice()); } }; };
+Sheet.prototype.getLastRow = function(){
+  let last = 0;
+  for (let i = 0; i < this.g.length; i++) if (this.g[i].some(v => v !== "" && v !== null && v !== undefined)) last = i + 1;
+  return last;
+};
+Sheet.prototype.getLastColumn = function(){
+  let last = 0;
+  for (let i = 0; i < this.g.length; i++) for (let j = 0; j < this.g[i].length; j++) if (this.g[i][j] !== "" && this.g[i][j] != null) last = Math.max(last, j + 1);
+  return last;
+};
+Sheet.prototype.getRange = function(r, c, nr, nc){
+  nr = nr || 1; nc = nc || 1;
+  const g = this.g;
+  return {
+    getValues: function(){
+      const out = [];
+      for (let i = 0; i < nr; i++){
+        const row = [];
+        for (let j = 0; j < nc; j++){
+          const rr = g[r - 1 + i] || [];
+          row.push(rr[c - 1 + j] === undefined ? "" : rr[c - 1 + j]);
+        }
+        out.push(row);
+      }
+      return out;
+    },
+    setValue: function(v){
+      while (g.length < r) g.push([]);
+      const row = g[r - 1];
+      while (row.length < c) row.push("");
+      row[c - 1] = v;
+    },
+    setValues: function(vals){
+      for (let i = 0; i < vals.length; i++){
+        while (g.length < r + i) g.push([]);
+        const row = g[r - 1 + i];
+        for (let j = 0; j < vals[i].length; j++){
+          while (row.length < c + j) row.push("");
+          row[c - 1 + j] = vals[i][j];
+        }
+      }
+    }
+  };
+};
+Sheet.prototype.appendRow = function(vals){
+  const r = this.getLastRow() + 1;
+  this.getRange(r, 1, 1, vals.length).setValues([vals]);
+};
+Sheet.prototype.insertColumnAfter = function(idx){
+  this.g.forEach((row, i) => { while (row.length < idx) row.push(""); row.splice(idx, 0, ""); });
+};
+
+const sheets = { "인사명부": new Sheet(grid, "인사명부"), "추가항목": new Sheet(colGrid, "추가항목") };
+const ss = {
+  getName: () => "가짜_일반연락소_조합원_인사관리",
+  getSheetByName: (n) => sheets[n] || null,
+  getSheets: () => Object.keys(sheets).map(k => sheets[k]),
+  insertSheet: (n) => { sheets[n] = new Sheet([[]], n); return sheets[n]; }
+};
+
+window.SpreadsheetApp = {
+  openById: () => ss,
+  getActiveSpreadsheet: () => ss,
+  flush: function(){}
+};
+window.Utilities = { formatDate: (d, tz, f) => {
+  const p = n => String(n).padStart(2, "0");
+  return f.replace("yyyy", d.getFullYear()).replace("MM", p(d.getMonth() + 1)).replace("dd", p(d.getDate()))
+          .replace("HH", p(d.getHours())).replace("mm", p(d.getMinutes())).replace("ss", p(d.getSeconds()));
+} };
+window.Session = { getScriptTimeZone: () => "Asia/Seoul" };
+window.LockService = { getScriptLock: () => ({ tryLock: () => true, waitLock: () => true, releaseLock: () => {} }) };
+window.ContentService = {
+  MimeType: { JSON: "application/json" },
+  createTextOutput: (s) => ({ _s: s, setMimeType: function(){ return this; }, getContent: function(){ return this._s; } })
+};
+window.Logger = { log: () => {} };
+
+/* ── 서버 코드 불러와 실행 ── */
+async function run(){
+  const lines = [];
+  const ok = (t, c) => lines.push((c ? "✅ " : "❌ ") + t);
+  try{
+    const src = await (await fetch("_hr-selftest.gs", { cache: "no-store" })).text();
+    (0, eval)(src + "\n;window.__api = { doGet: doGet, doPost: doPost, load_: load_, saveMember_: saveMember_, addColumn_: addColumn_, nextCode_: nextCode_ };");
+  }catch(e){
+    document.getElementById("out").textContent = "코드 로드/실행 실패: " + e.message;
+    return;
+  }
+  const A = window.__api;
+  const parse = (r) => JSON.parse(r.getContent ? r.getContent() : r._s);
+
+  /* 1) 핀 검사 */
+  const bad = parse(A.doPost({ postData: { contents: JSON.stringify({ action: "load", pin: "0000" }) } }));
+  ok("잘못된 비밀번호 → unauthorized", bad.ok === false && bad.error === "unauthorized");
+  const badGet = parse(A.doGet({ parameter: { action: "load", pin: "0000" } }));
+  ok("doGet 잘못된 비밀번호 → unauthorized", badGet.ok === false && badGet.error === "unauthorized");
+
+  /* 2) 불러오기 */
+  const l1 = parse(A.doPost({ postData: { contents: JSON.stringify({ action: "load", pin: "TESTPIN" }) } }));
+  ok("load ok", l1.ok === true);
+  ok("조합원 3명", l1.members.length === 3);
+  ok("추가항목 5개(도움용 표는 제외)", l1.columns.length === 5);
+  const labels = l1.columns.map(c => c.label).join(",");
+  ok("추가항목 라벨 = 보험번호,동거가족,학자금수령여부,포상(상),징계", labels === "보험번호,동거가족,학자금수령여부,포상(상),징계");
+  const law = l1.columns.filter(c => c.label === "포상(상)")[0];
+  ok("포상(상) 타입이 memo", law && law.type === "memo");
+  ok("JSON+열 중복 없이 보험번호 1개", l1.members[2].custom["보험번호"] === "99900011122");
+  ok("비고 읽기", l1.members[2].note === "메모");
+
+  /* 3) 기존 조합원 수정 */
+  const target = JSON.parse(JSON.stringify(l1.members[2]));
+  target.phone = "010-9999-8888";
+  target.custom["보험번호"] = "12345678901";
+  const s1 = parse(A.doPost({ postData: { contents: JSON.stringify({ action: "save_member", pin: "TESTPIN", member: target }) } }));
+  ok("수정 저장 ok", s1.ok === true);
+  ok("수정: 신규 아님", s1.is_new === false);
+  ok("수정: 응답 연락처 반영", s1.member.phone === "010-9999-8888");
+  const l2 = parse(A.doGet({ parameter: { action: "load", pin: "TESTPIN" } }));
+  const m2 = l2.members.filter(m => m.code === "반-1")[0];
+  ok("수정: 시트에 저장됨", m2.phone === "010-9999-8888");
+  ok("수정: 추가열에도 저장됨", m2.custom["보험번호"] === "12345678901");
+  ok("수정: 비고 유지", m2.note === "메모");
+  ok("수정: 인원 3명 그대로", l2.members.length === 3);
+
+  /* 4) 신규 조합원 (반원 → 반-2) */
+  const neu = { name: "신규반원", ban: "1반", role: "반원", phone: "010-0000-0009", custom: { "보험번호": "70000000000" } };
+  const s2 = parse(A.doPost({ postData: { contents: JSON.stringify({ action: "save_member", pin: "TESTPIN", member: neu }) } }));
+  ok("신규 저장 ok", s2.ok === true);
+  ok("신규: 코드 반-2", s2.code === "반-2");
+  ok("신규: is_new", s2.is_new === true);
+
+  /* 5) 신규 신호수 → 우-2 */
+  const s3 = parse(A.doPost({ postData: { contents: JSON.stringify({ action: "save_member", pin: "TESTPIN", member: { name: "신규신호수", ban: "2반", role: "신호수" } }) } }));
+  ok("신규 신호수: 우-2", s3.code === "우-2");
+
+  /* 6) 신규 연락원 → 3반-연락원 */
+  const s4 = parse(A.doPost({ postData: { contents: JSON.stringify({ action: "save_member", pin: "TESTPIN", member: { name: "신규연락원", ban: "3반", role: "연락원" } }) } }));
+  ok("신규 연락원: 3반-연락원", s4.code === "3반-연락원");
+
+  /* 7) 항목 추가 */
+  const c1 = parse(A.doPost({ postData: { contents: JSON.stringify({ action: "add_column", pin: "TESTPIN", label: "건강검진일", type: "date" }) } }));
+  ok("항목 추가 ok", c1.ok === true);
+  ok("항목 6개", c1.columns.length === 6);
+  const l3 = parse(A.doGet({ parameter: { action: "load", pin: "TESTPIN" } }));
+  ok("새 항목이 명부에 노출", l3.columns.filter(c => c.label === "건강검진일").length === 1);
+  ok("새 항목 타입 date", l3.columns.filter(c => c.label === "건강검진일")[0].type === "date");
+  ok("인원 6명(3+신규3)", l3.members.length === 6);
+
+  /* 8) 새 항목 값 저장 */
+  const withNew = l3.members.filter(m => m.code === "반-2")[0];
+  withNew.custom["건강검진일"] = "2026-11-20";
+  const s5 = parse(A.doPost({ postData: { contents: JSON.stringify({ action: "save_member", pin: "TESTPIN", member: withNew }) } }));
+  ok("새 항목 값 저장 ok", s5.ok === true && s5.member.custom["건강검진일"] === "2026-11-20");
+
+  /* 9) 이름만 있고 코드 없음 → 같은 이름+반이면 덮어쓰기 */
+  const dup = parse(A.doPost({ postData: { contents: JSON.stringify({ action: "save_member", pin: "TESTPIN", member: { name: "신규반원", ban: "1반", role: "반원", phone: "010-0000-0010" } }) } }));
+  ok("같은 이름·반은 중복 생성 안 함", dup.is_new === false && dup.code === "반-2");
+  const l4 = parse(A.doGet({ parameter: { action: "ping", pin: "TESTPIN" } }));
+  ok("ping ok (탭 2개)", l4.ok === true && l4.tabs.length === 2);
+
+  /* 10) 헤더 상태 */
+  const head = grid[0].slice(0, 26).join(",");
+  ok("헤더 25열로 늘어남(마지막=건강검진일)", grid[0].length >= 25 && grid[0][24] === "건강검진일");
+
+  lines.push("");
+  lines.push("총 " + lines.filter(x => x.startsWith("✅")).length + " 통과 / " + lines.filter(x => x.startsWith("❌")).length + " 실패");
+  lines.push("");
+  lines.push("최종 헤더: " + head);
+  document.getElementById("out").textContent = lines.join("\n");
+  document.title = (lines.filter(x => x.startsWith("❌")).length ? "FAIL " : "PASS ") + "hr selftest";
+}
+run();
+</script>
+</body>
+</html>
