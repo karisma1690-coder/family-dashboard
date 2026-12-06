@@ -10,6 +10,14 @@ const WEATHER_CACHE_KEY = 'family-dashboard.weather.v1';
 const FUN_KEY = 'family-dashboard.fun.v1';
 const ULSAN = { lat: 35.5384, lon: 129.3114, label: '울산' };
 
+/* 피클 미니앱으로 만들 때는 바깥 인터넷이 막혀 있어요. 그때는 날씨·유튜브 대신
+   기기에 들어 있는 기능(8비트 멜로디·외부 열기 링크)으로 조용히 바꿔 동작합니다. */
+const FB_MINI = document.documentElement.hasAttribute('data-mini');
+
+/* 웹 ↔ 미니앱이 함께 쓰는 백업 파일 형식 */
+const BACKUP_KIND = '가족보드_백업';
+const BACKUP_FILE = '가족보드_백업.json';
+
 /* 아빠 현재 상태 · 댄스 */
 const DAD_STATUSES = [
   { id: 'work',    emoji: '💼', label: '일하는 중', cls: 'st-work' },
@@ -27,14 +35,55 @@ const DANCE_LINES = [
 const DANCE_EMOJI = ['🎵', '🎶', '✨', '💫', '⭐'];
 const DANCE_MS = 4500;
 
-/* 주크박스 — 추천 노래(유튜브 영상 ID 직접 확인) */
+/* 주크박스 — 기기에 들어 있는 8비트 멜로디
+   인터넷이 막힌 피클 미니앱에서도 이 멜로디는 그대로 재생돼요. */
+const MELODIES = {
+  'm-star': {
+    label: '반짝반짝 왈츠', bpm: 138, wave: 'square',
+    notes: [[72, 1], [72, 1], [79, 1], [79, 1], [81, 1], [81, 1], [79, 2],
+      [77, 1], [77, 1], [76, 1], [76, 1], [74, 1], [74, 1], [72, 2],
+      [79, 1], [79, 1], [77, 1], [77, 1], [76, 1], [76, 1], [74, 2],
+      [79, 1], [79, 1], [77, 1], [77, 1], [76, 1], [76, 1], [74, 2]],
+  },
+  'm-walk': {
+    label: '엉금엉금 행진곡', bpm: 116, wave: 'square',
+    notes: [[67, 1], [67, 1], [69, 1], [71, 1], [72, 1], [71, 1], [69, 1], [67, 1],
+      [65, 1], [65, 1], [67, 1], [69, 1], [67, 2], [0, 1],
+      [64, 1], [67, 1], [72, 1], [71, 1], [69, 1], [67, 1], [64, 2]],
+  },
+  'm-swim': {
+    label: '둥실둥실 물결', bpm: 124, wave: 'triangle',
+    notes: [[72, .5], [74, .5], [76, .5], [77, .5], [79, 1], [77, .5], [76, .5], [74, 1],
+      [72, .5], [74, .5], [76, .5], [74, .5], [72, 1.5], [0, .5],
+      [76, .5], [79, .5], [84, .5], [79, .5], [81, 1], [79, 1], [76, 2]],
+  },
+  'm-train': {
+    label: '칙칙폭폭 기차', bpm: 142, wave: 'square',
+    notes: [[60, .5], [60, .5], [64, .5], [64, .5], [67, .5], [67, .5], [72, 1],
+      [72, .5], [71, .5], [72, .5], [74, .5], [76, 1], [74, 1],
+      [72, .5], [67, .5], [64, .5], [67, .5], [72, 2]],
+  },
+  'm-hop': {
+    label: '토끼처럼 폴짝', bpm: 150, wave: 'square',
+    notes: [[76, .5], [79, .5], [84, .5], [79, .5], [81, .5], [84, .5], [88, 1],
+      [86, .5], [84, .5], [81, .5], [79, .5], [84, 1.5],
+      [79, .5], [81, .5], [84, .5], [86, .5], [88, 2]],
+  },
+  'm-party': {
+    label: '신나는 가족 파티', bpm: 146, wave: 'square',
+    notes: [[72, .5], [76, .5], [79, .5], [84, .5], [83, .5], [79, .5], [84, 1],
+      [86, .5], [84, .5], [79, .5], [76, .5], [72, 1.5], [0, .5],
+      [76, .5], [79, .5], [84, .5], [86, .5], [88, 1], [84, 1], [79, 2]],
+  },
+};
+
 const JUKE_PRESETS = [
-  { emoji: '🦈', label: '아기상어',       id: '761ae_KDg_Q' },
-  { emoji: '🐻', label: '곰 세 마리',     id: 'BzGY5oaoDzs' },
-  { emoji: '⭐', label: '작은 별',       id: 'tIRul7vW_b0' },
-  { emoji: '🐧', label: '뽀로로 동요',    id: 'DK0c-Ka4AyM' },
-  { emoji: '🍌', label: '바나나 차차',    id: 'heFqQ9B7zIU' },
-  { emoji: '🎉', label: '신나는 율동동요', id: '3aG3JZGQy0o' },
+  { emoji: '🦈', label: '아기상어',       id: '761ae_KDg_Q', mel: 'm-swim' },
+  { emoji: '🐻', label: '곰 세 마리',     id: 'BzGY5oaoDzs', mel: 'm-walk' },
+  { emoji: '⭐', label: '작은 별',       id: 'tIRul7vW_b0', mel: 'm-star' },
+  { emoji: '🐧', label: '뽀로로 동요',    id: 'DK0c-Ka4AyM', mel: 'm-train' },
+  { emoji: '🍌', label: '바나나 차차',    id: 'heFqQ9B7zIU', mel: 'm-hop' },
+  { emoji: '🎉', label: '신나는 율동동요', id: '3aG3JZGQy0o', mel: 'm-party' },
 ];
 const JUKE_RECENT_MAX = 6;
 
@@ -586,19 +635,22 @@ function hifivePop(anchorEl) {
 /* ----------------------------- 놀이: 아빠 댄스 · 효과음 ----------------------------- */
 let fun = loadFun();
 
-function loadFun() {
+function normalizeFun(o) {
   const base = { dadStatus: 'work', muted: false, recent: [] };
+  if (!o || typeof o !== 'object') return base;
+  return {
+    dadStatus: DAD_STATUSES.some(s => s.id === o.dadStatus) ? o.dadStatus : 'work',
+    muted: !!o.muted,
+    recent: Array.isArray(o.recent) ? o.recent.filter(r => r && r.q).slice(0, JUKE_RECENT_MAX) : [],
+  };
+}
+function loadFun() {
   try {
     const raw = localStorage.getItem(FUN_KEY);
-    if (!raw) return base;
-    const o = JSON.parse(raw) || {};
-    return {
-      dadStatus: DAD_STATUSES.some(s => s.id === o.dadStatus) ? o.dadStatus : 'work',
-      muted: !!o.muted,
-      recent: Array.isArray(o.recent) ? o.recent.filter(r => r && r.q).slice(0, JUKE_RECENT_MAX) : [],
-    };
+    if (!raw) return normalizeFun(null);
+    return normalizeFun(JSON.parse(raw));
   } catch (err) {
-    return base;
+    return normalizeFun(null);
   }
 }
 function saveFun() {
@@ -836,23 +888,116 @@ function scrollToPlayer() {
 }
 
 /** 대시보드 안 임베드 플레이어로 재생 (유튜브 영상 ID가 있을 때) */
+/* ---------- 8비트 멜로디 연주 (Web Audio · 인터넷 없이도 OK) ---------- */
+let melodyCtx = null;
+let melodyStopFn = null;
+function stopMelody() {
+  if (melodyStopFn) { try { melodyStopFn(); } catch (_) {} melodyStopFn = null; }
+}
+function playMelody(id) {
+  const mel = MELODIES[id];
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!mel || !AC) return false;
+  if (!melodyCtx) { try { melodyCtx = new AC(); } catch (_) { return false; } }
+  const ctx = melodyCtx;
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  stopMelody();
+  const master = ctx.createGain();
+  master.gain.value = 0.11;
+  master.connect(ctx.destination);
+  const beat = 60 / (mel.bpm || 120);
+  let t = ctx.currentTime + 0.06;
+  const oscs = [];
+  mel.notes.forEach(pair => {
+    const midi = Number(pair[0]) || 0;
+    const dur = Math.max(0.07, (Number(pair[1]) || 1) * beat);
+    if (midi > 0) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = mel.wave || 'square';
+      osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(1, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.09, dur * 0.9));
+      osc.connect(g); g.connect(master);
+      osc.start(t); osc.stop(t + dur + 0.02);
+      oscs.push(osc);
+    }
+    t += dur;
+  });
+  melodyStopFn = () => {
+    oscs.forEach(o => { try { o.stop(); } catch (_) {} });
+    try { master.disconnect(); } catch (_) {}
+  };
+  return true;
+}
+
+/** 추천 노래 버튼 — 내장 8비트 멜로디로 바로 연주하고, 진짜 노래는 유튜브 링크로 */
+function playJukePreset(preset) {
+  if (!preset) return;
+  const melId = preset.mel && MELODIES[preset.mel] ? preset.mel : null;
+  const played = melId ? playMelody(melId) : false;
+  jukeNow = { q: preset.label, label: preset.label, videoId: null, mel: melId };
+
+  const wrap = $('#jukeFrameWrap');
+  if (wrap) { wrap.innerHTML = ''; wrap.hidden = true; }
+  const panel = $('#jukeSearchPanel');
+  if (panel) panel.hidden = false;
+  const text = $('#jukePanelText');
+  if (text) {
+    text.textContent = played
+      ? `🎵 「${preset.label}」을(를) ${MELODIES[melId].label} 8비트 멜로디로 연주해요. 진짜 노래는 아래 버튼으로 유튜브에서 틀 수 있어요.`
+      : `🎵 「${preset.label}」 — 진짜 노래는 아래 버튼으로 유튜브에서 틀 수 있어요.`;
+  }
+  const yt = $('#linkJukePanelYT');
+  if (yt) yt.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(preset.label)}`;
+  const mu = $('#btnJukePanelMusic');
+  if (mu) mu.href = preset.id ? `https://music.youtube.com/watch?v=${preset.id}` : `https://music.youtube.com/search?q=${encodeURIComponent(preset.label)}`;
+
+  const player = $('#jukePlayer');
+  if (player) player.hidden = false;
+  const now = $('#jukeNow');
+  if (now) now.textContent = played ? `🎵 지금 연주 중 · ${preset.label} (${MELODIES[melId].label})` : `🎵 ${preset.label}`;
+  const inp = $('#jukeInput');
+  if (inp) inp.value = preset.label;
+
+  addJukeRecent({ q: preset.label, label: preset.label, videoId: null });
+  renderJukePresets();
+  renderJukeRecent();
+  syncMusicLinks();
+}
+
 function playJukeVideo(videoId, label, opts = {}) {
   const q = opts.q || label;
   jukeNow = { q, label, videoId };
+  stopMelody();
   const wrap = $('#jukeFrameWrap');
   if (wrap) {
     wrap.hidden = false;
     wrap.innerHTML = '';
-    const frame = document.createElement('iframe');
-    frame.src = `https://www.youtube.com/embed/${videoId}?rel=0&playsinline=1&autoplay=1`;
-    frame.title = `${label} 유튜브 플레이어`;
-    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.setAttribute('allowfullscreen', '');
-    wrap.appendChild(frame);
+    if (FB_MINI) {
+      // 미니앱은 바깥 영상이 막혀 있어요 — 대신 유튜브에서 열 수 있는 안내를 보여 줘요.
+      wrap.hidden = true;
+    } else {
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube.com/embed/${videoId}?rel=0&playsinline=1&autoplay=1`;
+      frame.title = `${label} 유튜브 플레이어`;
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.setAttribute('allowfullscreen', '');
+      wrap.appendChild(frame);
+    }
   }
   const panel = $('#jukeSearchPanel');
-  if (panel) panel.hidden = true;
+  if (panel) panel.hidden = !FB_MINI;
+  if (FB_MINI) {
+    const text = $('#jukePanelText');
+    if (text) text.textContent = `🎵 「${label}」 — 미니앱에서는 영상이 바로 열리지 않아요. 아래 버튼으로 유튜브에서 틀어 주세요.`;
+    const yt = $('#linkJukePanelYT');
+    if (yt) yt.href = `https://www.youtube.com/watch?v=${videoId}`;
+    const mu = $('#btnJukePanelMusic');
+    if (mu) mu.href = `https://music.youtube.com/watch?v=${videoId}`;
+  }
   const player = $('#jukePlayer');
   if (player) player.hidden = false;
   const now = $('#jukeNow');
@@ -902,11 +1047,12 @@ function jumpJuke(raw) {
   const vid = ytIdFrom(q);
   if (vid) { playJukeVideo(vid, jukeLabel(q), { q }); return; }
   const preset = matchPreset(q);
-  if (preset) { playJukeVideo(preset.id, preset.label, { q: preset.label }); return; }
+  if (preset) { playJukePreset(preset); return; }
   showJukeSearch(q);
 }
 
 function stopJuke() {
+  stopMelody();
   const wrap = $('#jukeFrameWrap');
   if (wrap) { wrap.innerHTML = ''; wrap.hidden = false; }
   const panel = $('#jukeSearchPanel');
@@ -993,6 +1139,19 @@ function renderWeather(data) {
   const b10 = $('#badgePm10'), b25 = $('#badgePm25'), tip = $('#weatherTip');
 
   if (!data) {
+    if (FB_MINI) {
+      emoji.textContent = '🏡';
+      temp.textContent = '--°';
+      desc.textContent = '미니앱은 날씨를 불러오지 못해요';
+      range.textContent = '기록장 웹에서 실시간 날씨를 볼 수 있어요';
+      b10.textContent = '미세먼지 —';
+      b25.textContent = '초미세먼지 —';
+      b10.className = 'badge unknown';
+      b25.className = 'badge unknown';
+      tip.textContent = '🌤️ 오늘 날씨는 기록장 웹에서 확인해요';
+      renderBoardWeather(null);
+      return;
+    }
     emoji.textContent = '🌫️';
     temp.textContent = '--°';
     desc.textContent = '날씨를 불러오지 못했어요';
@@ -1056,6 +1215,12 @@ function readWeatherCache() {
 }
 
 async function fetchWeather() {
+  if (FB_MINI) {
+    // 미니앱: 바깥 인터넷이 막혀 있어요 — 저장해 둔 값이 있으면 그걸 조용히 보여 주고 끝내요.
+    const cached = readWeatherCache();
+    renderWeather(cached && (cached.temp != null || cached.pm10 != null) ? Object.assign({}, cached, { cached: true }) : null);
+    return;
+  }
   const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${ULSAN.lat}&longitude=${ULSAN.lon}`
     + '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min'
     + '&hourly=temperature_2m,weather_code&forecast_days=2'
@@ -1689,19 +1854,40 @@ function saveSettings() {
   toast('설정을 저장했어요');
 }
 
+/* ----------------------------- 백업 · 웹 ↔ 미니앱 동기화 ----------------------------- */
+function currentMode() {
+  if (document.body.classList.contains('is-kids')) return 'kids';
+  if (document.body.classList.contains('is-board')) return 'board';
+  if (document.body.classList.contains('is-travel')) return 'travel';
+  return 'record';
+}
+
+/** 기록장 · 아이들 보드 · 캘린더 · 여행을 한 파일로 (가족보드_백업.json)` */
+function buildBackup() {
+  return {
+    app: 'family-board',
+    kind: BACKUP_KIND,
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    mode: currentMode(),
+    record: state,
+    board: board,
+    kids: kb,
+    fun: fun,
+  };
+}
+
 function exportJSON() {
-  // 아이들 보드 기록(루틴 완료·별·용돈 기입장·우체통)도 같은 백업에 담아요.
-  const payload = Object.assign({}, state, { kids: kb });
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify(buildBackup(), null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `우리가족기록장-${dateKey()}.json`;
+  a.download = BACKUP_FILE;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
-  toast('백업 파일을 내려받았어요');
+  toast('가족보드_백업.json 파일로 저장했어요');
 }
 
 function importJSON(file) {
@@ -1709,22 +1895,29 @@ function importJSON(file) {
   reader.onload = () => {
     try {
       const parsed = JSON.parse(String(reader.result));
-      if (!parsed || typeof parsed !== 'object' || !parsed.days) throw new Error('형식이 달라요');
-      if (!confirm('지금 기록을 백업 파일로 바꿀까요? 되돌릴 수 없어요.')) return;
-      const next = normalizeState(parsed);
+      // 새 형식(가족보드_백업)과 옛날 백업(기록장 단독) 둘 다 불러와요.
+      const pack = (parsed && parsed.kind === BACKUP_KIND && parsed.record) ? parsed : { record: parsed };
+      const rec = pack.record;
+      if (!rec || typeof rec !== 'object' || !rec.days) throw new Error('형식이 달라요');
+      if (!confirm('지금 기록을 백업 파일 내용으로 바꿀까요? 되돌릴 수 없어요.')) return;
+      const next = normalizeState(rec);
       // 여행 보드가 생기기 전 백업에는 travel이 없어요 — 불러올 때 지금 여행 기록은 지키기
-      if (!Array.isArray(parsed.travel)) next.travel = state.travel;
+      if (!Array.isArray(rec.travel)) next.travel = state.travel;
       // 아이들 보드 기록도 마찬가지예요 — 예전 백업에는 없으니 지금 기록을 지켜요.
-      const nextKids = parsed.kids && typeof parsed.kids === 'object' ? kbNormalize(parsed.kids) : kb;
+      const nextKids = pack.kids && typeof pack.kids === 'object' ? kbNormalize(pack.kids) : kb;
       state = next;
       kb = nextKids;
+      if (pack.board && typeof pack.board === 'object') { board = normalizeBoard(pack.board); saveBoard(); }
+      if (pack.fun && typeof pack.fun === 'object') { fun = normalizeFun(pack.fun); saveFun(); updateSoundToggle(); renderDadStatus(); }
       kbSave();
       relinkTravelEvents();
       save();
       renderAll();
-      if (kidsActive()) renderKidsAll();
-      closeModal('modalSettings');
-      toast('백업을 불러왔어요');
+      renderBoardAll();
+      renderTravel();
+      renderKidsAll();
+      closeAllModals();
+      toast('가족보드_백업.json 을 불러왔어요');
     } catch (err) {
       toast('이 파일은 불러올 수 없어요');
     }
@@ -1904,6 +2097,30 @@ function playAlarm() {
 
 /* ----------------------------- 이벤트 연결 ----------------------------- */
 function bindEvents() {
+  // 보드 전환 탭 · 웹↔미니앱 동기화
+  const boardTabs = $('#boardTabs');
+  if (boardTabs) {
+    boardTabs.addEventListener('click', e => {
+      const tab = e.target.closest('[data-nav]');
+      if (tab) { setMode(tab.dataset.nav); return; }
+      if (e.target.closest('#btnSyncOpen')) openModal('modalSync');
+    });
+  }
+  const openSync = $('#btnOpenSync');
+  if (openSync) openSync.addEventListener('click', () => { closeModal('modalSettings'); openModal('modalSync'); });
+  const syncExport = $('#btnSyncExport');
+  if (syncExport) syncExport.addEventListener('click', exportJSON);
+  const syncImport = $('#btnSyncImport');
+  const syncFile = $('#syncFile');
+  if (syncImport && syncFile) {
+    syncImport.addEventListener('click', () => syncFile.click());
+    syncFile.addEventListener('change', () => {
+      const f = syncFile.files && syncFile.files[0];
+      syncFile.value = '';
+      if (f) importJSON(f);
+    });
+  }
+
   // 설정/공유
   $('#btnSettings').addEventListener('click', openSettings);
   $('#btnShare').addEventListener('click', async () => {
@@ -1968,8 +2185,10 @@ function bindEvents() {
   });
   $('#jukePresets').addEventListener('click', e => {
     const chip = e.target.closest('[data-preset]');
-    if (!chip || !chip.dataset.video) return;
-    playJukeVideo(chip.dataset.video, chip.dataset.preset, { q: chip.dataset.preset });
+    if (!chip) return;
+    const preset = JUKE_PRESETS.find(p => p.label === chip.dataset.preset);
+    if (preset) playJukePreset(preset);
+    else if (chip.dataset.video) playJukeVideo(chip.dataset.video, chip.dataset.preset, { q: chip.dataset.preset });
   });
   $('#jukeRecent').addEventListener('click', e => {
     const chip = e.target.closest('[data-recent]');
@@ -2166,7 +2385,7 @@ function init() {
   initKids();
   fetchWeather();
 
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !FB_MINI) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
     // 새 버전 서비스워커가 자리를 잡으면 한 번만 새로 고쳐 최신 화면으로 맞춰요.
     navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -2231,24 +2450,28 @@ function emptyBoard() {
 
 let board = loadBoard();
 
+function normalizeBoard(o) {
+  const base = emptyBoard();
+  if (!o || typeof o !== 'object') return base;
+  const listOk = a => Array.isArray(a);
+  return {
+    v: 1,
+    events: listOk(o.events)
+      ? o.events.filter(e => e && e.title && e.start && BOARD_MEMBER_MAP[e.member])
+        .map(e => ({ id: e.id || uid(), title: String(e.title).slice(0, 30), member: e.member, start: e.start, end: e.end || null, kind: e.kind === 'bday' ? 'bday' : 'plan', time: e.time || '' }))
+      : [],
+    shopping: listOk(o.shopping) ? o.shopping.filter(i => i && i.text).map(i => ({ id: i.id || uid(), text: String(i.text).slice(0, 30), done: !!i.done })) : base.shopping,
+    tasks: listOk(o.tasks) ? o.tasks.filter(i => i && i.text).map(i => ({ id: i.id || uid(), text: String(i.text).slice(0, 30), done: !!i.done })) : base.tasks,
+    birthdays: Object.assign({ yuns: '', noeul: '' }, o.birthdays || {}),
+    ages: Object.assign({ yuns: '', noeul: '' }, o.ages || {}),
+  };
+}
+
 function loadBoard() {
   try {
     const raw = localStorage.getItem(BOARD_KEY);
     if (!raw) return emptyBoard();
-    const o = JSON.parse(raw) || {};
-    const base = emptyBoard();
-    const listOk = a => Array.isArray(a);
-    return {
-      v: 1,
-      events: listOk(o.events)
-        ? o.events.filter(e => e && e.title && e.start && BOARD_MEMBER_MAP[e.member])
-          .map(e => ({ id: e.id || uid(), title: String(e.title).slice(0, 30), member: e.member, start: e.start, end: e.end || null, kind: e.kind === 'bday' ? 'bday' : 'plan', time: e.time || '' }))
-        : [],
-      shopping: listOk(o.shopping) ? o.shopping.filter(i => i && i.text).map(i => ({ id: i.id || uid(), text: String(i.text).slice(0, 30), done: !!i.done })) : base.shopping,
-      tasks: listOk(o.tasks) ? o.tasks.filter(i => i && i.text).map(i => ({ id: i.id || uid(), text: String(i.text).slice(0, 30), done: !!i.done })) : base.tasks,
-      birthdays: Object.assign({ yuns: '', noeul: '' }, o.birthdays || {}),
-      ages: Object.assign({ yuns: '', noeul: '' }, o.ages || {}),
-    };
+    return normalizeBoard(JSON.parse(raw) || {});
   } catch (err) {
     return emptyBoard();
   }
@@ -2366,6 +2589,16 @@ function boardActive() {
   return document.body.classList.contains('is-board');
 }
 
+/** 위쪽 큰 보드 탭의 지금 위치 표시를 맞춰요 */
+function updateBoardTabs(mode) {
+  document.querySelectorAll('#boardTabs [data-nav]').forEach(b => {
+    const on = b.dataset.nav === mode;
+    b.classList.toggle('is-active', on);
+    if (on) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+}
+
 function setMode(mode, persist = true) {
   const isBoard = mode === 'board';
   const isTravel = mode === 'travel';
@@ -2381,6 +2614,7 @@ function setMode(mode, persist = true) {
   if (tv) tv.hidden = !isTravel;
   if (kv) kv.hidden = !isKids;
   if (app) app.hidden = isBoard || isTravel || isKids;
+  updateBoardTabs(isKids ? 'kids' : isBoard ? 'board' : isTravel ? 'travel' : 'record');
   if (persist) {
     try { localStorage.setItem(MODE_KEY, isBoard ? 'board' : isTravel ? 'travel' : isKids ? 'kids' : 'record'); } catch (_) {}
   }
@@ -2464,11 +2698,11 @@ function renderBoardWeather(data) {
   if (!temp || !slots) return;
   if (!data) {
     temp.textContent = '--°';
-    desc.textContent = '날씨를 불러오지 못했어요';
-    emoji.textContent = '🌫️';
+    desc.textContent = FB_MINI ? '미니앱은 날씨를 불러오지 못해요' : '날씨를 불러오지 못했어요';
+    emoji.textContent = FB_MINI ? '🏡' : '🌫️';
     air.textContent = '미세먼지 —';
     air.className = 'badge unknown';
-    tip.textContent = '📶 연결되면 다시 불러올게요';
+    tip.textContent = FB_MINI ? '🌤️ 날씨는 기록장 웹에서 확인해요' : '📶 연결되면 다시 불러올게요';
   } else {
     const info = data.code != null && WMO[data.code] ? WMO[data.code] : ['🌤️', '날씨 정보 없음'];
     emoji.textContent = info[0];
@@ -4048,6 +4282,69 @@ function kidsActive() {
   return document.body.classList.contains('is-kids');
 }
 
+/* ---------------- 화면: 아이 한 명씩 크게 보기 ---------------- */
+let kbSolo = kbSoloLoad();
+
+function kbSoloLoad() {
+  try {
+    const s = sessionStorage.getItem('fb.kids.solo');
+    if (s === 'both') return null;
+    if (s === 'yuns' || s === 'noeul') return s;
+  } catch (_) {}
+  // 패드·폰에서는 한 명씩 크게, 아주 넓은 화면에서는 둘 다 나란히
+  return window.innerWidth >= 1180 ? null : 'yuns';
+}
+
+function kbSetSolo(id) {
+  kbSolo = (id === 'both') ? null : (KB_KID_MAP[id] ? id : null);
+  try { sessionStorage.setItem('fb.kids.solo', kbSolo || 'both'); } catch (_) {}
+  kbApplySolo();
+  if (kbSolo) renderKidsColumn(kbSolo);
+  kbPlay('star');
+}
+
+function kbApplySolo() {
+  document.body.classList.toggle('kb-solo-yuns', kbSolo === 'yuns');
+  document.body.classList.toggle('kb-solo-noeul', kbSolo === 'noeul');
+  renderKidSwitch();
+}
+
+function renderKidSwitch() {
+  const box = document.getElementById('kbKidSwitch');
+  if (!box) return;
+  const buttons = KB_KIDS.map(k => `
+    <button class="kb-kidbtn ${kbSolo === k.id ? 'is-active' : ''}" type="button" data-kb-solo="${k.id}"
+      aria-pressed="${kbSolo === k.id}" style="--kid:${k.color};--kid-soft:${k.soft}">
+      <span class="kb-kidbtn-art" aria-hidden="true">${kbAvatarSVG(k.id)}</span>
+      <span class="kb-kidbtn-text"><strong>${esc(k.name)}</strong><em>${esc(k.nick)}</em></span>
+      <span class="kb-kidbtn-stars"><span aria-hidden="true">★</span> ${kb.stars[k.id] || 0}</span>
+    </button>`).join('');
+  box.innerHTML = buttons + `
+    <button class="kb-kidbtn kb-kidbtn-all ${kbSolo ? '' : 'is-active'}" type="button" data-kb-solo="both"
+      aria-pressed="${!kbSolo}">
+      <span class="kb-kidbtn-art kb-kidbtn-art-all" aria-hidden="true">👧👦</span>
+      <span class="kb-kidbtn-text"><strong>둘 다</strong><em>나란히 보기</em></span>
+    </button>`;
+}
+
+/** 이번 주(월~오늘) 달성률 — 90%를 넘으면 용돈 */
+function kbWeekProgress(mid) {
+  const now = new Date();
+  const ws = startOfWeek(now);
+  const keys = [];
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(ws, i);
+    if (d.getTime() > now.getTime()) break;
+    keys.push(dateKey(d));
+  }
+  const totalItems = kbTotalCount(mid);
+  const total = totalItems * Math.max(1, keys.length);
+  let done = 0;
+  keys.forEach(k => { done += kbDoneCount(k, mid); });
+  const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
+  return { pct, done, total, days: Math.max(1, keys.length) };
+}
+
 /* ---------------- 효과음 (Web Audio) ---------------- */
 let kbAudio = null;
 function kbSoundOn() { return !!(kb.settings && kb.settings.sound); }
@@ -4160,6 +4457,7 @@ function renderKidsColumn(kid, opts = {}) {
   const stars = kb.stars[kid] || 0;
   const doneToday = kbDoneCount(key, kid);
   const total = kbTotalCount(kid);
+  const week = kbWeekProgress(kid);
 
   col.innerHTML = `
     <section class="kb-profile" style="--kid:${k.color};--kid-soft:${k.soft}">
@@ -4188,10 +4486,24 @@ function renderKidsColumn(kid, opts = {}) {
         </button>
       </div>
     </section>
+    <section class="kb-gauge" style="--kid:${k.color};--kid-soft:${k.soft}" aria-label="이번 주 용돈 달성률">
+      <div class="kb-gauge-head">
+        <h3>🐷 용돈 90% 달성</h3>
+        <strong class="kb-gauge-pct">${week.pct}%</strong>
+      </div>
+      <div class="kb-gauge-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${week.pct}">
+        <span class="kb-gauge-fill" style="width:${week.pct}%"></span>
+        <i class="kb-gauge-mark" aria-hidden="true"><b>90%</b></i>
+      </div>
+      <p class="kb-gauge-note">${week.pct >= 90
+        ? '🎉 이번 주 용돈 받을 수 있어요!'
+        : `이번 주 ${week.done}/${week.total} · 90% 넘으면 용돈!`}</p>
+    </section>
     ${kbRoutineSection(kid, 'morning', '🌞 아침 루틴', done)}
     ${kbRoutineSection(kid, 'evening', '🌙 저녁 루틴', done)}
     ${kbHomeworkSection(kid, done)}
   `;
+  renderKidSwitch();
 }
 
 function kbRoutineSection(kid, period, title, done) {
@@ -4307,6 +4619,39 @@ function kbPetPlay(kid, btn) {
   const r = btn.getBoundingClientRect();
   confetti(r.left + r.width / 2, r.top + r.height / 2, 12);
   setTimeout(() => { bubble.remove(); btn.classList.remove('is-happy'); }, 2300);
+}
+
+/* ---------------- 렌더: 아이들 보드 노래방 (8비트 멜로디) ---------------- */
+let kbSongNow = null;
+function renderKidsSongs() {
+  const box = document.getElementById('kbSongs');
+  if (!box) return;
+  box.innerHTML = JUKE_PRESETS.map(p => {
+    const mel = MELODIES[p.mel];
+    const on = kbSongNow === p.mel;
+    return `<button class="kb-song-btn ${on ? 'is-playing' : ''}" type="button" data-kb-song="${esc(p.mel)}"
+      aria-pressed="${on}" aria-label="${esc(p.label)} 8비트 멜로디 듣기">
+      <span class="kb-song-emoji" aria-hidden="true">${p.emoji}</span>
+      <span class="kb-song-text">${esc(p.label)}<em>${mel ? esc(mel.label) : ''}</em></span>
+      <span class="kb-song-play" aria-hidden="true">${on ? '❚❚' : '▶'}</span>
+    </button>`;
+  }).join('');
+}
+
+function kbPlaySong(id) {
+  const mel = MELODIES[id];
+  if (!mel) return;
+  if (kbSongNow === id) { stopMelody(); kbSongNow = null; renderKidsSongs(); return; }
+  const ok = playMelody(id);
+  if (!ok) { toast('이 기기에서는 소리가 나지 않아요'); return; }
+  kbSongNow = id;
+  renderKidsSongs();
+  const r = document.querySelector(`[data-kb-song="${id}"]`);
+  if (r) confetti(r.getBoundingClientRect().left + 20, r.getBoundingClientRect().top + 10, 10);
+  setTimeout(() => {
+    const dur = mel.notes.reduce((s, n) => s + (Number(n[1]) || 1), 0) * (60 / (mel.bpm || 120)) * 1000;
+    setTimeout(() => { if (kbSongNow === id) { kbSongNow = null; renderKidsSongs(); } }, Math.min(dur, 30000));
+  }, 0);
 }
 
 /* ---------------- 렌더: 달력·일정 ---------------- */
@@ -4471,6 +4816,7 @@ function renderKidsAll() {
   renderKidsColumns();
   renderKidsCalendar();
   renderKidsDad();
+  renderKidsSongs();
   renderKidsMailSub();
   kbSyncSound();
   kbSyncWake();
@@ -4996,7 +5342,9 @@ function kidsViewClick(e) {
   const piggy = e.target.closest('[data-kb-money]');
   if (piggy) { kbOpenMoney(piggy.dataset.kbMoney); return; }
   const addhw = e.target.closest('[data-kb-addhw]');
-  if (addhw) { kbOpenSettings(addhw.dataset.kbAddhw, 'homework'); }
+  if (addhw) { kbOpenSettings(addhw.dataset.kbAddhw, 'homework'); return; }
+  const song = e.target.closest('[data-kb-song]');
+  if (song) { kbPlaySong(song.dataset.kbSong); return; }
 }
 
 /* ---------------- 시작 ---------------- */
@@ -5045,6 +5393,10 @@ function initKids() {
   on('#kbMailList', kbMailClick);
 
   on('#kidsView', kidsViewClick);
+  on('#kbKidSwitch', e => {
+    const btn = e.target.closest('[data-kb-solo]');
+    if (btn) kbSetSolo(btn.dataset.kbSolo);
+  });
   on('#kbSetBody', kbSetClick);
   const setBody = $('#kbSetBody');
   if (setBody) {
@@ -5060,5 +5412,6 @@ function initKids() {
   document.addEventListener('visibilitychange', kbWakeReacquire);
 
   renderKidsAll();
+  kbApplySolo();
   setInterval(() => { if (kidsActive()) renderKidsClock(); }, 1000);
 }

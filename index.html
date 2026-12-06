@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,6 +18,27 @@
 </head>
 <body>
 <div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<!-- ============ 보드 전환 탭 (모든 화면 공통 · 손가락으로 콕) ============ -->
+<nav class="board-tabs" id="boardTabs" aria-label="보드 바꾸기">
+  <div class="board-tabs-inner">
+    <button class="board-tab is-active" type="button" data-nav="record" aria-current="page">
+      <span class="board-tab-ico" aria-hidden="true">🏡</span><span class="board-tab-label">가족 기록장</span>
+    </button>
+    <button class="board-tab" type="button" data-nav="kids">
+      <span class="board-tab-ico" aria-hidden="true">🧒</span><span class="board-tab-label">아이들 보드</span>
+    </button>
+    <button class="board-tab" type="button" data-nav="board">
+      <span class="board-tab-ico" aria-hidden="true">📅</span><span class="board-tab-label">캘린더 보드</span>
+    </button>
+    <button class="board-tab" type="button" data-nav="travel">
+      <span class="board-tab-ico" aria-hidden="true">🗺️</span><span class="board-tab-label">여행 보드</span>
+    </button>
+    <button class="board-tab board-tab-sync" type="button" id="btnSyncOpen" title="웹 ↔ 미니앱 데이터 동기화">
+      <span class="board-tab-ico" aria-hidden="true">🔄</span><span class="board-tab-label">동기화</span>
+    </button>
+  </div>
+</nav>
 
 <div class="app">
 
@@ -266,14 +287,15 @@
       <p class="modal-help">항목별 금액은 공부 플랜에서 ✏️ 를 눌러 바꿀 수 있어요. 고정 항목은 여기서 관리해요.</p>
       <button class="btn btn-ghost full" id="btnFixedFromSettings" type="button">⚙️ 고정 항목 관리 열기</button>
 
-      <h3 class="modal-sub">데이터</h3>
+      <h3 class="modal-sub">데이터 · 웹 ↔ 미니앱 동기화</h3>
       <div class="modal-btn-row">
-        <button class="btn btn-ghost" id="btnExport" type="button">⬇️ JSON 백업</button>
+        <button class="btn btn-ghost" id="btnExport" type="button">⬇️ 내보내기</button>
         <button class="btn btn-ghost" id="btnImport" type="button">⬆️ 불러오기</button>
         <input type="file" id="importFile" accept="application/json,.json" hidden>
       </div>
+      <button class="btn btn-ghost full" id="btnOpenSync" type="button">🔄 동기화 방법 보기 (가족보드_백업.json)</button>
       <button class="btn btn-danger full" id="btnReset" type="button">전체 초기화</button>
-      <p class="modal-help">모든 기록은 이 브라우저에만 저장돼요. 기기를 바꾸면 백업 파일로 옮겨 주세요.</p>
+      <p class="modal-help">내보내기하면 <strong>가족보드_백업.json</strong> 한 파일에 기록장·아이들 보드·캘린더·여행이 모두 담겨요. 이 파일을 미니앱(⚙️ 설정 → 🔄 동기화)에서 불러오면 그대로 이어져요. 기록은 기본으로 이 브라우저에만 저장됩니다.</p>
     </div>
     <div class="modal-foot">
       <button class="btn btn-mint full" id="btnSettingsSave" type="button">저장하기</button>
@@ -835,6 +857,7 @@
     </header>
 
     <main class="kb-main">
+      <div class="kb-kidswitch" id="kbKidSwitch" role="group" aria-label="아이 고르기"></div>
       <div class="kb-kidcol" data-kb-kid="yuns" id="kbCol-yuns"></div>
       <div class="kb-kidcol" data-kb-kid="noeul" id="kbCol-noeul"></div>
 
@@ -887,6 +910,15 @@
           <button class="kb-dance-btn" id="kbDanceBtn" type="button">🕺 아빠 댄스 시작!</button>
           <div class="kb-mail-peek" id="kbMailPeek"></div>
           <p class="kb-dad-note" id="kbDadNote">아빠를 누르면 상태를 바꿔요 🕺</p>
+        </section>
+
+        <section class="kb-panel kb-song-panel" aria-labelledby="kbSongTitle">
+          <div class="kb-panel-head">
+            <h2 id="kbSongTitle">🎵 노래 틀기</h2>
+            <span class="kb-panel-note">누르면 바로 8비트 동요</span>
+          </div>
+          <div class="kb-songs" id="kbSongs" role="group" aria-label="노래 고르기"></div>
+          <a class="btn btn-ghost full kb-song-link" href="https://music.youtube.com/" target="_blank" rel="noopener">🎵 유튜브 뮤직에서 진짜 노래 듣기</a>
         </section>
       </div>
     </main>
@@ -975,6 +1007,40 @@
       <p class="modal-help">아빠 지금 상태를 골라요. 고르면 같이 춤춰요!</p>
       <div class="kb-dad-chips" id="kbDadChips" role="group" aria-label="아빠 상태"></div>
       <button class="btn btn-mint full" id="kbDadDanceBtn" type="button">🕺 아빠 댄스 시작</button>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost full" data-close type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 모달: 웹 ↔ 미니앱 데이터 동기화 ============ -->
+<div class="modal" id="modalSync" role="dialog" aria-modal="true" aria-labelledby="syncTitle" hidden>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2 id="syncTitle">🔄 웹 ↔ 미니앱 동기화</h2>
+      <button class="icon-btn small" data-close type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-help">기록장 웹과 피클 미니앱은 <strong>같은 백업 파일</strong>을 써요. 파일 하나만 옮기면 기록장 · 아이들 보드 · 캘린더 · 여행이 한 번에 따라갑니다.</p>
+      <div class="sync-step">
+        <span class="sync-step-no" aria-hidden="true">1</span>
+        <div class="sync-step-body">
+          <strong>이쪽 기록을 파일로 내보내기</strong>
+          <p class="modal-help">내려받은 <b>가족보드_백업.json</b> 파일을 다른 쪽에서 불러오면 돼요.</p>
+          <button class="btn btn-mint full" id="btnSyncExport" type="button">⬇️ 가족보드_백업.json 내보내기</button>
+        </div>
+      </div>
+      <div class="sync-step">
+        <span class="sync-step-no" aria-hidden="true">2</span>
+        <div class="sync-step-body">
+          <strong>받은 파일을 이쪽 기록으로 불러오기</strong>
+          <p class="modal-help">지금 기록은 파일 내용으로 바뀌어요. 먼저 내보내 두면 마음이 놓여요.</p>
+          <button class="btn btn-ghost full" id="btnSyncImport" type="button">⬆️ 가족보드_백업.json 불러오기</button>
+          <input type="file" id="syncFile" accept="application/json,.json" hidden>
+        </div>
+      </div>
+      <p class="modal-help">📱 폰·패드 웹 기록은 기기마다 따로 저장돼요. 미니앱은 피클 안에서 기기끼리 자동으로 이어집니다.</p>
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost full" data-close type="button">닫기</button>

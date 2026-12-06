@@ -1723,3 +1723,521 @@ body.is-kids .bg-blobs{background:#F3FBEF}
 .kb-ico-sm{width:24px;height:24px;display:block;margin:0 auto}
 .kb-set-icon{padding:5px}
 .kb-hw-star .kb-ico-sm{width:15px;height:15px}
+
+/* ============================================================
+   🧭 공통 — 위쪽 보드 전환 탭 (모든 화면 · 큰 알약 버튼)
+   ============================================================ */
+.board-tabs{
+  position:sticky;top:0;z-index:40;
+  padding:8px 10px 7px;
+  background:rgba(255,253,242,.93);
+  border-bottom:1px solid #F0E7D6;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+body.is-kids .board-tabs{background:rgba(243,251,239,.94);border-bottom-color:#DFEDD2}
+body.is-board .board-tabs{background:rgba(247,251,255,.94);border-bottom-color:#DDEAF4}
+body.is-travel .board-tabs{background:rgba(245,252,255,.94);border-bottom-color:#DDEDEF}
+.board-tabs-inner{
+  max-width:460px;margin:0 auto;display:flex;gap:6px;
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.board-tabs-inner::-webkit-scrollbar{display:none}
+.board-tab{
+  flex:1 0 auto;min-height:48px;min-width:0;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 12px;border-radius:16px;
+  border:2px solid #EFE6D5;background:#fff;color:#7C6E5E;
+  font-size:13px;font-weight:800;white-space:nowrap;letter-spacing:-.2px;
+  box-shadow:0 2px 0 rgba(180,160,120,.10);
+  transition:transform .12s ease, background .18s ease, border-color .18s ease;
+}
+.board-tab:active{transform:translateY(1px) scale(.985)}
+.board-tab-ico{font-size:18px;line-height:1}
+.board-tab.is-active{background:#EAF7EC;border-color:#9CCFA9;color:#2F6B45;box-shadow:0 3px 0 rgba(120,170,130,.22)}
+.board-tab-sync{background:#F7F3FF;border-color:#E4DCFF;color:#6A5A96}
+.board-tab-sync .board-tab-ico{font-size:17px}
+
+/* 예전 작은 이동 버튼은 위쪽 큰 탭으로 대신해요 */
+.header-actions .btn-board-open{display:none}
+.kb-nav,.tv-nav{display:none}
+
+/* ============================================================
+   🔄 웹 ↔ 미니앱 동기화
+   ============================================================ */
+.sync-step{display:flex;gap:11px;align-items:flex-start;margin-top:14px;
+  background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px 14px}
+.sync-step-no{
+  width:30px;height:30px;flex-shrink:0;display:grid;place-items:center;
+  border-radius:50%;background:#EAF7EC;border:2px solid #BFE3C8;color:#2F6B45;
+  font-size:14px;font-weight:900;
+}
+.sync-step-body{flex:1;min-width:0}
+.sync-step-body strong{font-size:15px;font-weight:800}
+.sync-step-body .btn{margin-top:8px;min-height:48px}
+
+/* ============================================================
+   🧒 아이들 보드 — 아이 고르기 · 용돈 90% 게이지
+   ============================================================ */
+.kb-kidswitch{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kb-kidbtn{
+  display:flex;align-items:center;gap:9px;text-align:left;
+  min-height:56px;padding:8px 11px;border-radius:18px;
+  border:2px solid #E7F0DA;background:#fff;
+  box-shadow:0 2px 0 rgba(150,175,120,.14);
+  transition:transform .12s ease, border-color .18s ease, background .18s ease;
+}
+.kb-kidbtn:active{transform:scale(.97)}
+.kb-kidbtn-art{width:34px;height:38px;flex-shrink:0;display:grid;place-items:center}
+.kb-kidbtn-art svg{width:100%;height:auto;display:block;image-rendering:pixelated}
+.kb-kidbtn-art-all{font-size:22px}
+.kb-kidbtn-text{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.kb-kidbtn-text strong{font-size:15px;font-weight:900;color:#4E6247}
+.kb-kidbtn-text em{font-style:normal;font-size:11px;font-weight:700;color:#93A487}
+.kb-kidbtn-stars{margin-left:auto;font-size:12px;font-weight:900;color:#D9A83C;white-space:nowrap}
+.kb-kidbtn.is-active{background:linear-gradient(160deg,#fff,var(--kid-soft,#EAF7EC));border-color:var(--kid,#9CCFA9);box-shadow:0 3px 0 rgba(120,170,130,.22)}
+.kb-kidbtn.is-active .kb-kidbtn-text strong{color:#2F6B45}
+.kb-kidbtn-all.is-active{background:#EAF7EC;border-color:#9CCFA9}
+
+body.kb-solo-yuns #kbCol-noeul,
+body.kb-solo-noeul #kbCol-yuns{display:none}
+body.kb-solo-yuns .kb-main,
+body.kb-solo-noeul .kb-main{grid-template-columns:minmax(0,1fr)}
+
+.kb-gauge{
+  background:linear-gradient(150deg,#fff 0%,var(--kid-soft,#F7FCF1) 100%);
+  border:2px solid #EAF0E3;border-radius:20px;padding:11px 13px 12px;
+  box-shadow:var(--shadow-soft);
+}
+.kb-gauge-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kb-gauge-head h3{font-size:14.5px;font-weight:900;color:#4E6247}
+.kb-gauge-pct{font-size:22px;font-weight:900;color:#7A8C6E;letter-spacing:-.5px;line-height:1}
+.kb-gauge-bar{position:relative;margin-top:9px;height:12px;border-radius:999px;background:#EFF5E6;overflow:hidden}
+.kb-gauge-fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#FFD98B,#FFC178);transition:width .5s cubic-bezier(.22,.9,.3,1)}
+.kb-gauge-mark{position:absolute;top:-2px;bottom:-2px;left:90%;width:3px;background:#C9A25E;border-radius:2px}
+.kb-gauge-mark b{
+  position:absolute;left:50%;top:-15px;transform:translateX(-50%);
+  font-size:9.5px;font-weight:900;color:#B08A45;font-style:normal;white-space:nowrap;
+}
+.kb-gauge-note{margin-top:7px;font-size:12px;font-weight:800;color:#8A9C7E}
+
+/* ============================================================
+   🖥️ 패드(태블릿) · 큰 화면 — 시원한 2~3열 · 큰 글씨 · 큰 버튼
+   ============================================================ */
+@media (min-width:640px){
+  .board-tabs{padding:10px 16px 9px}
+  .board-tabs-inner{max-width:1400px;gap:10px}
+  .board-tab{min-height:52px;padding:12px 18px;font-size:15px;border-radius:18px}
+  .board-tab-ico{font-size:21px}
+}
+
+@media (min-width:768px){
+  :root{--radius:30px}
+  body{font-size:16.5px;line-height:1.5}
+
+  /* ---- 위쪽 탭: 크게 ---- */
+  .board-tab{min-height:58px;padding:14px 22px;font-size:17px;gap:9px}
+  .board-tab-ico{font-size:24px}
+  .board-tab-sync{margin-left:auto}
+
+  /* ---- 가족 기록장: 여백 없이 2열 ---- */
+  .app{max-width:1240px;padding:26px 28px calc(40px + var(--safe-b))}
+  .app-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:14px 24px;align-items:start;margin-bottom:24px}
+  .header-top{grid-column:1;grid-row:1;align-items:center}
+  .header-actions{grid-column:1;grid-row:2;justify-self:start}
+  .weather-card{grid-column:2;grid-row:1 / span 2;margin-top:0}
+  .welcome-pill{grid-column:1;grid-row:3;justify-self:start;margin-top:4px}
+  .app-title{font-size:31px}
+  .app-title span{font-size:28px}
+  .app-date{font-size:16px;margin-top:8px}
+  .app-sub{font-size:14.5px}
+  .icon-btn{width:52px;height:52px;font-size:20px}
+  .weather-card{padding:20px 22px;border-radius:26px}
+  .weather-emoji{font-size:42px}
+  .weather-city{font-size:19px}
+  .weather-city strong{font-size:34px}
+  .weather-desc{font-size:14.5px}
+  .weather-range{font-size:14px}
+  .badge{font-size:12.5px;padding:5px 10px}
+  .weather-tip{font-size:14px;padding:9px 13px}
+
+  .app-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+  .app-main .card{margin-top:0}
+  .card{padding:24px 22px}
+  .card-head h2{font-size:22px}
+  .card-note{font-size:14px}
+  .btn{font-size:15.5px;padding:13px 18px;min-height:50px;border-radius:16px}
+  .btn-small{font-size:13.5px;min-height:40px}
+
+  .family-list{gap:12px;margin-top:14px}
+  .family-row{padding:13px 15px;border-radius:22px}
+  .avatar{width:60px;height:60px}
+  .avatar svg{width:56px;height:56px}
+  .family-name .nm{font-size:19px}
+  .family-name .nm .role{font-size:12px;padding:3px 8px}
+  .family-name .sub{font-size:14px;margin-top:3px}
+  .star-box{font-size:19px}
+  .star-box .star{font-size:20px}
+  .piggy-amount{font-size:17px}
+  .piggy-label{font-size:12px}
+  .dad-badge{font-size:12.5px;padding:3px 10px}
+  .dad-status-label{font-size:14px}
+  .dad-chip{font-size:13px;padding:8px 13px;min-height:40px}
+  .family-foot{font-size:13px}
+
+  .juke-guide{font-size:14px}
+  .juke-search input{font-size:16px;padding:14px 16px}
+  .juke-search .btn{font-size:15px}
+  .juke-presets{gap:9px;margin-top:14px}
+  .juke-chip{font-size:14px;padding:10px 15px;min-height:44px}
+  .juke-actions .btn{font-size:14.5px}
+  .juke-now{font-size:15px;padding:10px 14px}
+  .juke-panel-text{font-size:14px}
+  .juke-hint{font-size:12.5px}
+  .juke-recent-label{font-size:13px}
+
+  .weekly-guide,.study-guide,.todo-guide,.stamp-guide{font-size:13.5px}
+  .weekly-who .n{font-size:17px}
+  .weekly-who .c{font-size:12.5px}
+  .weekly-pct{font-size:28px}
+  .weekly-left{font-size:13px}
+  .weekly-reward{font-size:14px;padding:10px 15px;min-height:44px}
+  .weekly-badge{font-size:13.5px}
+  .gauge{height:13px}
+
+  .study-block-head .who,.todo-block-head .who{font-size:16.5px}
+  .study-block-head .avatar,.todo-block-head .avatar{width:40px;height:40px}
+  .study-block-head .avatar svg,.todo-block-head .avatar svg{width:37px;height:37px}
+  .si-text,.ti-text{font-size:16px;padding:2px 0}
+  .study-item,.todo-item{padding:11px 2px}
+  .check{width:32px;height:32px;font-size:16px}
+  .si-amount{font-size:12.5px}
+  .study-add,.todo-add{font-size:14px;padding:12px}
+  .mission-text{font-size:23px}
+  .mission-emoji{font-size:44px}
+  .stamp-circle{width:46px;height:46px;font-size:22px}
+  .stamp-day .lbl{font-size:12.5px}
+  .stamp-tab{font-size:14.5px;padding:11px}
+  .timer-display{font-size:64px}
+  .timer-mode{font-size:14px;padding:10px}
+  .chat-log{max-height:340px}
+  .bubble{font-size:15.5px;padding:11px 14px}
+  .bubble-meta{font-size:12.5px}
+  .chat-empty{font-size:13.5px}
+  .sender-chip{font-size:14px;padding:9px 14px;min-height:44px}
+  .chat-input-row input{font-size:16px;padding:14px 16px}
+  .btn-send{font-size:15px;min-height:52px}
+  .field-label{font-size:14px}
+  .text-input{font-size:16px;padding:13px 14px}
+  .field-row{font-size:15px}
+  .modal-panel{max-width:560px}
+  .modal-small{max-width:470px}
+  .modal-head h2{font-size:21px}
+  .modal-sub{font-size:15px}
+  .modal-help{font-size:13.5px}
+  .sync-step-body strong{font-size:17px}
+
+  /* ---- 캘린더 보드 ---- */
+  .bd-inner{max-width:1400px}
+  .bd-main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;margin-top:20px}
+  .bd-banner-grid{grid-template-columns:auto minmax(200px,1fr) auto}
+  .bd-date{font-size:16px}
+  .bd-panel-head h2,.bd-panel-head h2{font-size:20px}
+  .bd-tab{font-size:14px;padding:11px 16px;min-height:46px}
+  .bd-cal-cell{min-height:74px}
+  .bd-cal-cell .bd-day{font-size:16px}
+  .bd-list,.bd-today-list{font-size:15px}
+
+  /* ---- 여행 보드 ---- */
+  .tv-inner{max-width:1400px}
+  .tv-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}
+  .tv-heading h1{font-size:32px}
+  .tv-heading p{font-size:16px}
+  .tv-panel-head h2{font-size:20px}
+  .tv-list-item,.tv-card-title{font-size:16px}
+  .tv-add-btn{font-size:15px;min-height:48px;padding:12px 18px}
+
+  /* ---- 🧒 아이들 보드: 패드 ---- */
+  .kb-inner{max-width:1400px;padding:20px 24px calc(28px + var(--safe-b))}
+  .kb-bar{border-radius:26px;padding:16px 20px;gap:12px 18px}
+  .kb-brand-emoji{font-size:34px}
+  .kb-brand-title{font-size:25px}
+  .kb-brand-sub{font-size:13.5px}
+  .kb-clock-chip{padding:8px 15px;border-radius:16px}
+  .kb-clock-ampm{font-size:13px}
+  .kb-clock-digits{font-size:30px}
+  .kb-date{font-size:15px}
+  .kb-tool{font-size:14px;padding:11px 15px;min-height:48px;border-radius:13px}
+  .kb-periods-label{font-size:13px}
+  .kb-period{font-size:13.5px;padding:9px 15px;min-height:42px}
+  .kb-main{gap:18px;margin-top:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kb-kidcol{gap:16px}
+
+  .kb-kidswitch{gap:12px}
+  .kb-kidbtn{min-height:74px;padding:10px 16px;border-radius:22px}
+  .kb-kidbtn-art{width:46px;height:52px}
+  .kb-kidbtn-art-all{font-size:30px}
+  .kb-kidbtn-text strong{font-size:21px}
+  .kb-kidbtn-text em{font-size:13px}
+  .kb-kidbtn-stars{font-size:16px}
+
+  .kb-profile{padding:16px 18px;border-radius:26px;gap:14px}
+  .kb-avatar{width:78px;height:88px;border-radius:22px}
+  .kb-name{font-size:27px}
+  .kb-nick{font-size:14px}
+  .kb-goal{font-size:16px;margin-top:4px}
+  .kb-badge{font-size:14px;padding:5px 11px}
+  .kb-piggy{padding:10px 14px;border-radius:18px;min-height:76px}
+  .kb-piggy-emoji{font-size:28px}
+  .kb-piggy-bal{font-size:22px}
+  .kb-piggy-label{font-size:12.5px}
+  .kb-pet{padding:10px 14px;border-radius:18px;min-height:76px}
+  .kb-pet-art{width:42px;height:42px}
+  .kb-pet-name{font-size:13px}
+  .kb-bubble{font-size:15px;padding:10px 14px}
+
+  .kb-gauge{padding:14px 17px 15px;border-radius:24px}
+  .kb-gauge-head h3{font-size:19px}
+  .kb-gauge-pct{font-size:32px}
+  .kb-gauge-bar{height:16px;margin-top:12px}
+  .kb-gauge-mark b{font-size:11.5px;top:-17px}
+  .kb-gauge-note{font-size:15px;margin-top:9px}
+
+  .kb-sec-head{margin-bottom:10px}
+  .kb-sec-head h3{font-size:20px}
+  .kb-sec-note{font-size:14px}
+  .kb-routines{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .kb-routine{border-radius:22px;gap:8px;padding:10px;min-height:118px}
+  .kb-routine-icon .kb-ico{width:54px;height:54px}
+  .kb-routine-text{font-size:16px;line-height:1.25}
+  .kb-stamp{font-size:23px;letter-spacing:5px}
+  .kb-empty{font-size:14px}
+  .kb-hw-sec{padding:16px 17px;border-radius:24px}
+  .kb-hw-list{gap:10px}
+  .kb-hw-item{min-height:60px;padding:13px 15px;border-radius:17px;gap:12px}
+  .kb-hw-check{width:32px;height:32px;font-size:18px;border-radius:10px}
+  .kb-hw-text{font-size:17px}
+  .kb-hw-star{font-size:16px}
+  .kb-add-btn{font-size:15px;padding:13px;border-radius:15px;min-height:50px}
+
+  .kb-bottom{gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .kb-panel{padding:17px 18px;border-radius:26px}
+  .kb-panel-head h2{font-size:21px}
+  .kb-panel-note{font-size:13px}
+  .kb-cal-nav strong{font-size:18px}
+  .kb-mini-btn{width:38px;height:38px;font-size:18px;border-radius:12px}
+  .kb-week span{font-size:13px}
+  .kb-cal-cell{min-height:54px;font-size:15px;border-radius:12px}
+  .kb-sub-title{font-size:16px}
+  .kb-up-row{font-size:14.5px;padding:9px 12px;border-radius:13px;min-height:44px}
+  .kb-up-when{font-size:12.5px}
+  .kb-up-dday{font-size:12.5px;padding:3px 10px}
+  .kb-today-row{font-size:14.5px}
+  .kb-today-chip{font-size:13.5px;padding:4px 10px}
+  .kb-play{gap:12px}
+  .kb-play-card{min-height:170px;border-radius:24px;gap:8px}
+  .kb-play-emoji{font-size:44px}
+  .kb-play-title{font-size:19px}
+  .kb-play-sub{font-size:13.5px}
+  .kb-dad-sprite{width:70px;height:70px}
+  .kb-dance-btn{font-size:19px;padding:17px;border-radius:20px;min-height:62px}
+  .kb-dad-note{font-size:14px}
+  .kb-mail-peek{font-size:14px;min-height:48px}
+  .kb-pick{font-size:15px;padding:11px 18px;min-height:48px}
+  .kb-money-bal strong{font-size:30px}
+  .kb-money-bal span{font-size:14px}
+  .kb-wheel{font-size:26px}
+}
+
+/* 한 명만 볼 때는 루틴 카드를 4열로 크게 */
+@media (min-width:768px){
+  body.kb-solo-yuns .kb-routines,
+  body.kb-solo-noeul .kb-routines{grid-template-columns:repeat(4,minmax(0,1fr))}
+  body.kb-solo-yuns .kb-routine,
+  body.kb-solo-noeul .kb-routine{min-height:132px}
+  body.kb-solo-yuns .kb-routine-icon .kb-ico,
+  body.kb-solo-noeul .kb-routine-icon .kb-ico{width:60px;height:60px}
+  body.kb-solo-yuns .kb-routine-text,
+  body.kb-solo-noeul .kb-routine-text{font-size:17px}
+}
+
+/* 태블릿 가로(~1024 이상): 한 아이 보드 + 달력·놀이 패널을 나란히 */
+@media (min-width:1024px){
+  body.kb-solo-yuns .kb-main,
+  body.kb-solo-noeul .kb-main{
+    grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
+    grid-template-areas:"switch switch" "kids side";
+    align-items:start;
+  }
+  body.kb-solo-yuns .kb-kidswitch,
+  body.kb-solo-noeul .kb-kidswitch{grid-area:switch}
+  body.kb-solo-yuns .kb-kidcol,
+  body.kb-solo-noeul .kb-kidcol{grid-area:kids}
+  body.kb-solo-yuns .kb-bottom,
+  body.kb-solo-noeul .kb-bottom{grid-area:side;grid-template-columns:minmax(0,1fr)}
+  .kb-inner{max-width:1440px}
+}
+
+/* 아주 넓은 화면: 기록장은 3열, 아이들 보드는 둘 다 */
+@media (min-width:1180px){
+  .app-main{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card-family{grid-column:span 2}
+  .card-chat{grid-column:span 2}
+  body:not(.kb-solo-yuns):not(.kb-solo-noeul) .kb-routines{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* ============================================================
+   📱 폰 — 손가락 터치 최소 크기 보장
+   ============================================================ */
+@media (max-width:767px){
+  .kb-tool{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .kb-period{min-height:40px;display:inline-flex;align-items:center}
+  .kb-hw-item{min-height:52px}
+  .kb-dance-btn{min-height:52px}
+  .kb-mini-btn{width:34px;height:34px}
+  .kb-play-card{min-height:120px}
+  .kb-pick{min-height:44px;display:inline-flex;align-items:center}
+  .kb-up-row{min-height:40px}
+  .modal .btn{min-height:48px}
+  .board-tab{min-height:50px}
+}
+
+/* ---- 폰: 위쪽 탭은 아이콘 위·이름 아래로 5칸에 맞춰요 ---- */
+@media (max-width:640px){
+  .board-tabs{padding:7px 8px 6px}
+  .board-tabs-inner{gap:4px;overflow:visible}
+  .board-tab{flex:1 1 0;flex-direction:column;gap:2px;padding:7px 2px;min-height:58px;
+    font-size:10.5px;letter-spacing:-.4px;border-radius:14px}
+  .board-tab-ico{font-size:19px}
+  .board-tab-sync{margin-left:0}
+
+  /* 아이 고르기: 세로로 큼직하게 */
+  .kb-kidswitch{gap:6px}
+  .kb-kidbtn{flex-direction:column;gap:3px;min-height:96px;padding:8px 4px;text-align:center}
+  .kb-kidbtn-art{width:32px;height:36px}
+  .kb-kidbtn-art-all{font-size:26px}
+  .kb-kidbtn-text{align-items:center}
+  .kb-kidbtn-text strong{font-size:14.5px}
+  .kb-kidbtn-text em{display:none}
+  .kb-kidbtn-stars{margin-left:0;font-size:11px}
+}
+
+/* ---- 패드 세로·좁은 칸: 놀이 카드는 한 줄에 하나씩 (읽기 쉽게) ---- */
+@media (min-width:641px) and (max-width:1023px){
+  .kb-play{grid-template-columns:minmax(0,1fr)}
+  .kb-play-card{flex-direction:row;justify-content:flex-start;text-align:left;gap:16px;min-height:96px;padding:14px 18px}
+  .kb-play-title,.kb-play-sub{text-align:left}
+  .kb-play-emoji{font-size:38px}
+  .kb-dad-sprite{width:58px;height:58px}
+}
+@media (min-width:1024px){
+  body.kb-solo-yuns .kb-bottom .kb-play,
+  body.kb-solo-noeul .kb-bottom .kb-play{grid-template-columns:minmax(0,1fr)}
+  body.kb-solo-yuns .kb-bottom .kb-play-card,
+  body.kb-solo-noeul .kb-bottom .kb-play-card{flex-direction:row;justify-content:flex-start;text-align:left;gap:16px;min-height:96px;padding:14px 18px}
+  body.kb-solo-yuns .kb-bottom .kb-play-title,
+  body.kb-solo-noeul .kb-bottom .kb-play-title,
+  body.kb-solo-yuns .kb-bottom .kb-play-sub,
+  body.kb-solo-noeul .kb-bottom .kb-play-sub{text-align:left}
+  body.kb-solo-yuns .kb-bottom .kb-cal-lists,
+  body.kb-solo-noeul .kb-bottom .kb-cal-lists{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ---- 큰 화면 탭 폭 맞춤: 한 줄에 다 들어오게 ---- */
+@media (min-width:641px) and (max-width:1023px){
+  .board-tabs-inner{gap:8px}
+  .board-tab{min-height:52px;padding:11px 12px;font-size:15px;gap:7px}
+  .board-tab-ico{font-size:20px}
+  .board-tab-sync{margin-left:0}
+}
+@media (min-width:1024px) and (max-width:1179px){
+  .board-tab{min-height:56px;padding:13px 16px;font-size:16px;gap:8px}
+  .board-tab-ico{font-size:22px}
+}
+
+/* ---- 캘린더 보드: 좁은 옆칸에서 아이 카드·장보기가 눌리지 않게 ---- */
+@media (min-width:768px) and (max-width:1179px){
+  .bd-two{grid-template-columns:minmax(0,1fr)}
+  .bd-cal-cell{min-height:62px}
+}
+
+/* ---- 패드 세로(768~1023): 머리글은 위아래로 (제목이 눌리지 않게) ---- */
+@media (min-width:768px) and (max-width:1023px){
+  .app-header{display:block}
+  .weather-card{margin-top:14px}
+  .welcome-pill{margin-top:12px}
+  .app-title{font-size:28px}
+  .app-title span{font-size:26px}
+  .family-row{padding:11px 12px}
+  .avatar{width:54px;height:54px}
+  .avatar svg{width:50px;height:50px}
+  .family-name .nm{font-size:17.5px}
+  .family-name .sub{font-size:13px}
+  .star-box{font-size:17px}
+  .piggy-amount{font-size:15.5px}
+}
+
+/* ============================================================
+   🎵 아이들 보드 노래방 (8비트 멜로디 · 큰 버튼)
+   ============================================================ */
+.kb-song-panel{display:flex;flex-direction:column}
+.kb-songs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.kb-song-btn{
+  display:flex;align-items:center;gap:9px;text-align:left;
+  min-height:62px;padding:9px 12px;border-radius:16px;
+  border:2px solid #E7DFF8;background:linear-gradient(160deg,#fff,#F8F4FF);
+  box-shadow:0 2px 0 rgba(150,130,200,.14);
+  transition:transform .12s ease, border-color .18s ease;
+}
+.kb-song-btn:active{transform:scale(.97)}
+.kb-song-btn.is-playing{background:linear-gradient(160deg,#FFF3E4,#FFE7C9);border-color:#F3CF9C}
+.kb-song-emoji{font-size:26px;line-height:1;flex-shrink:0}
+.kb-song-text{display:flex;flex-direction:column;min-width:0;line-height:1.2;font-size:14px;font-weight:900;color:#5A4B7C}
+.kb-song-text em{font-style:normal;font-size:11px;font-weight:700;color:#9A8BBE;margin-top:2px}
+.kb-song-play{font-size:12px;color:#8E7CB5;flex-shrink:0}
+.kb-song-link{margin-top:10px;text-decoration:none;font-size:13px;min-height:48px;display:flex;align-items:center;justify-content:center}
+@media (min-width:768px){
+  .kb-songs{gap:10px;margin-top:12px}
+  .kb-song-btn{min-height:76px;padding:12px 15px;border-radius:20px;gap:12px}
+  .kb-song-emoji{font-size:32px}
+  .kb-song-text{font-size:16.5px}
+  .kb-song-text em{font-size:12.5px}
+  .kb-song-play{font-size:14px}
+  .kb-song-link{font-size:15px;min-height:52px}
+}
+
+/* ---- 놀이 카드: 아이콘 왼쪽 + 제목/설명 오른쪽 (한 줄에 하나일 때) ---- */
+@media (min-width:641px){
+  .kb-play{grid-template-columns:minmax(0,1fr)}
+  .kb-play-card{
+    display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;
+    column-gap:16px;row-gap:3px;align-items:center;justify-items:start;
+    text-align:left;min-height:96px;padding:14px 20px;
+  }
+  .kb-play-emoji,.kb-play-card .kb-dad-sprite{grid-column:1;grid-row:1 / span 2}
+  .kb-play-title{grid-column:2;grid-row:1;text-align:left;font-size:19px}
+  .kb-play-sub{grid-column:2;grid-row:2;text-align:left;font-size:13.5px}
+  .kb-play-emoji{font-size:38px}
+  .kb-play-card .kb-dad-sprite{width:58px;height:58px}
+}
+/* 넓은 두 칸 화면에서는 놀이 카드 3개를 다시 나란히 */
+@media (min-width:1024px){
+  body:not(.kb-solo-yuns):not(.kb-solo-noeul) .kb-play{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body:not(.kb-solo-yuns):not(.kb-solo-noeul) .kb-play-card{
+    display:flex;flex-direction:column;align-items:center;justify-items:center;
+    text-align:center;min-height:170px;padding:12px 10px;row-gap:6px;
+  }
+  body:not(.kb-solo-yuns):not(.kb-solo-noeul) .kb-play-title,
+  body:not(.kb-solo-yuns):not(.kb-solo-noeul) .kb-play-sub{text-align:center}
+}
+
+/* ---- 노래 버튼: 좁은 칸에서는 한 줄에 하나 ---- */
+@media (max-width:1023px){
+  .kb-songs{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:1024px){
+  body.kb-solo-yuns .kb-bottom .kb-songs,
+  body.kb-solo-noeul .kb-bottom .kb-songs{grid-template-columns:minmax(0,1fr)}
+}
+.kb-song-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kb-song-text em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
