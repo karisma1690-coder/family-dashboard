@@ -2241,3 +2241,12 @@ body.kb-solo-noeul .kb-main{grid-template-columns:minmax(0,1fr)}
 }
 .kb-song-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kb-song-text em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- 화면 안 확인창 ---- */
+.ask-text{font-size:16px;font-weight:700;line-height:1.5;color:#4A3F35;padding:6px 0 4px}
+.ask-foot{display:flex;gap:8px}
+.ask-foot .btn{flex:1;margin-top:0}
+.btn.btn-ask-yes{margin-top:0}
+@media (min-width:768px){
+  .ask-text{font-size:18px}
+}

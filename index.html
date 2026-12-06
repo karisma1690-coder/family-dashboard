@@ -1048,6 +1048,23 @@
   </div>
 </div>
 
+<!-- ============ 모달: 화면 안 확인창 ============ -->
+<div class="modal" id="modalAsk" role="dialog" aria-modal="true" aria-labelledby="askTitle" hidden>
+  <div class="modal-panel modal-small">
+    <div class="modal-head">
+      <h2 id="askTitle">잠깐만요</h2>
+      <button class="icon-btn small" data-close type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="ask-text" id="askText">계속할까요?</p>
+    </div>
+    <div class="modal-foot ask-foot">
+      <button class="btn btn-ghost" id="askNo" type="button">취소</button>
+      <button class="btn btn-danger btn-ask-yes" id="askYes" type="button">바꾸기</button>
+    </div>
+  </div>
+</div>
+
 <script src="app.js"></script>
 </body>
 </html>

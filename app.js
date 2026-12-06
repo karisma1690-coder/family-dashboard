@@ -1513,7 +1513,7 @@ function toggleStudy(mid, id, btnEl) {
   renderFamily();
 }
 
-function deleteStudy(mid, id) {
+async function deleteStudy(mid, id) {
   const day = getDay(dateKey());
   const list = day.study[mid] || [];
   const idx = list.findIndex(i => i.id === id);
@@ -1522,7 +1522,7 @@ function deleteStudy(mid, id) {
   const msg = target.fixedId
     ? '이 항목은 고정 항목이라 내일 다시 올라와요. 오늘 목록에서만 지울까요?\n(매일 목록에서 빼려면 ⚙️ 고정 항목 관리)'
     : '이 공부 항목을 지울까요?';
-  if (!confirm(msg)) return;
+  if (!(await ask(msg, '지우기'))) return;
   const [removed] = list.splice(idx, 1);
   if (removed.done && removed.amount) {
     state.savings[mid] = Math.max(0, (state.savings[mid] || 0) - removed.amount);
@@ -1584,8 +1584,8 @@ function toggleTodo(mid, id, btnEl) {
   }
 }
 
-function deleteTodo(mid, id) {
-  if (!confirm('이 할 일을 지울까요?')) return;
+async function deleteTodo(mid, id) {
+  if (!(await ask('이 할 일을 지울까요?', '지우기'))) return;
   const day = getDay(dateKey());
   day.todo[mid] = (day.todo[mid] || []).filter(i => i.id !== id);
   save();
@@ -1713,6 +1713,27 @@ function closeModal(el) {
 function closeAllModals() {
   $$('.modal').forEach(m => { m.hidden = true; });
   document.body.style.overflow = '';
+}
+
+/* 화면 안 확인창 — alert/confirm 대신 써요 (피클 미니앱은 confirm 확인창이 없어요) */
+let askResolve = null;
+function ask(message, okLabel = '바꾸기') {
+  return new Promise(resolve => {
+    const modal = document.getElementById('modalAsk');
+    const text = document.getElementById('askText');
+    const yes = document.getElementById('askYes');
+    if (!modal || !text || !yes) { resolve(true); return; }
+    text.textContent = message;
+    yes.textContent = okLabel;
+    askResolve = resolve;
+    openModal('modalAsk');
+  });
+}
+function askAnswer(ok) {
+  const resolve = askResolve;
+  askResolve = null;
+  closeModal('modalAsk');
+  if (resolve) resolve(!!ok);
 }
 
 /* 항목 편집기 */
@@ -1890,16 +1911,16 @@ function exportJSON() {
   toast('가족보드_백업.json 파일로 저장했어요');
 }
 
-function importJSON(file) {
+async function importJSON(file) {
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
       const parsed = JSON.parse(String(reader.result));
       // 새 형식(가족보드_백업)과 옛날 백업(기록장 단독) 둘 다 불러와요.
       const pack = (parsed && parsed.kind === BACKUP_KIND && parsed.record) ? parsed : { record: parsed };
       const rec = pack.record;
       if (!rec || typeof rec !== 'object' || !rec.days) throw new Error('형식이 달라요');
-      if (!confirm('지금 기록을 백업 파일 내용으로 바꿀까요? 되돌릴 수 없어요.')) return;
+      if (!(await ask('지금 기록을 백업 파일 내용으로 바꿀까요? 되돌릴 수 없어요.', '바꾸기'))) return;
       const next = normalizeState(rec);
       // 여행 보드가 생기기 전 백업에는 travel이 없어요 — 불러올 때 지금 여행 기록은 지키기
       if (!Array.isArray(rec.travel)) next.travel = state.travel;
@@ -1925,8 +1946,8 @@ function importJSON(file) {
   reader.readAsText(file);
 }
 
-function resetAll() {
-  if (!confirm('모든 기록을 지울까요? 처음부터 시작합니다. 되돌릴 수 없어요.')) return;
+async function resetAll() {
+  if (!(await ask('모든 기록을 지울까요? 처음부터 시작합니다. 되돌릴 수 없어요.', '처음부터'))) return;
   state = emptyState();
   kb = kbDefault();
   kbUI.month = new Date();
@@ -2121,6 +2142,12 @@ function bindEvents() {
     });
   }
 
+  // 화면 안 확인창
+  const askYes = $('#askYes');
+  if (askYes) askYes.addEventListener('click', () => askAnswer(true));
+  const askNo = $('#askNo');
+  if (askNo) askNo.addEventListener('click', () => askAnswer(false));
+
   // 설정/공유
   $('#btnSettings').addEventListener('click', openSettings);
   $('#btnShare').addEventListener('click', async () => {
@@ -2140,8 +2167,10 @@ function bindEvents() {
   // 모달 공통 닫기
   document.addEventListener('click', e => {
     const closer = e.target.closest('[data-close]');
-    if (closer) { const m = closer.closest('.modal'); if (m) closeModal(m); return; }
-    if (e.target.classList && e.target.classList.contains('modal')) closeModal(e.target);
+    if (closer) { const m = closer.closest('.modal'); if (m) { if (m.id === 'modalAsk') { askAnswer(false); } else { closeModal(m); } } return; }
+    if (e.target.classList && e.target.classList.contains('modal')) {
+      if (e.target.id === 'modalAsk') askAnswer(false); else closeModal(e.target);
+    }
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
@@ -2360,8 +2389,8 @@ function bindEvents() {
   }, 30000);
 }
 
-function openFixedDelete(mid, fid) {
-  if (!confirm('이 고정 항목을 지울까요? (오늘 목록에서도 지워져요)')) return;
+async function openFixedDelete(mid, fid) {
+  if (!(await ask('이 고정 항목을 지울까요? (오늘 목록에서도 지워져요)', '지우기'))) return;
   state.fixed[mid] = (state.fixed[mid] || []).filter(f => f.id !== fid);
   const day = getDay(dateKey());
   day.study[mid] = (day.study[mid] || []).filter(it => !(it.fixedId === fid && !it.done));
@@ -2372,6 +2401,8 @@ function openFixedDelete(mid, fid) {
 
 /* ----------------------------- 시작 ----------------------------- */
 function init() {
+  // 피클 미니앱에는 주소 공유(링크 복사)가 의미 없어서 버튼을 숨겨요.
+  if (FB_MINI) { const shareBtn = $('#btnShare'); if (shareBtn) shareBtn.hidden = true; }
   getDay(dateKey());
   syncFixedForDay(dateKey());
   ui.currentDay = dateKey();
@@ -3022,9 +3053,9 @@ function saveEventModal() {
   toast('일정을 저장했어요 🗓️');
 }
 
-function deleteEventModal() {
+async function deleteEventModal() {
   if (!bdEventEditor.id) return;
-  if (!confirm('이 일정을 지울까요?')) return;
+  if (!(await ask('이 일정을 지울까요?', '지우기'))) return;
   board.events = board.events.filter(e => e.id !== bdEventEditor.id);
   saveBoard();
   closeModal('modalEvent');
@@ -3047,14 +3078,14 @@ function exportBoardEvents() {
   toast('일정 백업을 내려받았어요');
 }
 
-function importBoardEvents(file) {
+async function importBoardEvents(file) {
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
       const parsed = JSON.parse(String(reader.result));
       const evs = Array.isArray(parsed) ? parsed : parsed && parsed.events;
       if (!Array.isArray(evs)) throw new Error('형식이 달라요');
-      if (!confirm(`일정 ${evs.length}개를 불러올까요? 지금 일정을 대체해요.`)) return;
+      if (!(await ask(`일정 ${evs.length}개를 불러올까요? 지금 일정을 대체해요.`, '불러오기'))) return;
       board.events = evs
         .filter(e => e && e.title && e.start)
         .map(e => ({ id: e.id || uid(), title: String(e.title).slice(0, 30), member: BOARD_MEMBER_MAP[e.member] ? e.member : 'family', start: e.start, end: e.end || null, kind: e.kind === 'bday' ? 'bday' : 'plan', time: e.time || '' }));
@@ -3738,10 +3769,10 @@ function saveTravelModal() {
     : (data.status === 'been' ? '깃발을 꽂았어요 🚩' : '별을 꽂았어요 ⭐'));
 }
 
-function deleteTravelItem(id) {
+async function deleteTravelItem(id) {
   const it = state.travel.find(t => t.id === id);
   if (!it) return;
-  if (!confirm(`‘${it.name}’ 여행 기록을 지울까요?`)) return;
+  if (!(await ask(`‘${it.name}’ 여행 기록을 지울까요?`, '지우기'))) return;
   removeTravelEvent(it);
   state.travel = state.travel.filter(t => t.id !== id);
   save();
@@ -3752,11 +3783,11 @@ function deleteTravelItem(id) {
   toast('여행 기록을 지웠어요');
 }
 
-function deleteTravelModal() {
+async function deleteTravelModal() {
   if (!tvEditor.id) return;
   const it = state.travel.find(t => t.id === tvEditor.id);
   if (!it) return;
-  if (!confirm(`‘${it.name}’ 여행 기록을 지울까요?`)) return;
+  if (!(await ask(`‘${it.name}’ 여행 기록을 지울까요?`, '지우기'))) return;
   removeTravelEvent(it);
   state.travel = state.travel.filter(t => t.id !== tvEditor.id);
   save();
@@ -3821,10 +3852,10 @@ function lightboxStep(step) {
   renderPhotoLightbox();
 }
 
-function deleteLightboxPhoto() {
+async function deleteLightboxPhoto() {
   const item = state.travel.find(t => t.id === tvLight.id);
   if (!item || !item.photos || !item.photos.length) return;
-  if (!confirm('이 사진을 지울까요?')) return;
+  if (!(await ask('이 사진을 지울까요?', '지우기'))) return;
   item.photos.splice(tvLight.idx, 1);
   save();
   renderTravelAll();
