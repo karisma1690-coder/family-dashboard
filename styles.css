@@ -2281,7 +2281,7 @@ body.kb-solo-noeul .kb-main{grid-template-columns:minmax(0,1fr)}
 .ht-form-row{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap;align-items:center}
 .ht-assign{display:flex;gap:3px;background:#FFF4EE;border:1px solid #F5E1D6;border-radius:14px;padding:3px}
 .ht-assign-btn{
-  min-height:40px;min-width:54px;padding:6px 11px;border:none;border-radius:11px;
+  min-height:44px;min-width:54px;padding:6px 11px;border:none;border-radius:11px;
   background:transparent;color:#A08A7C;font-size:12.5px;font-weight:800;
 }
 .ht-assign-btn.is-active{background:#fff;color:#B4643F;box-shadow:0 2px 7px rgba(190,140,110,.18)}
@@ -2345,7 +2345,7 @@ body.kb-solo-noeul .kb-main{grid-template-columns:minmax(0,1fr)}
   .ht-filter{font-size:14px;min-height:46px;padding:9px 15px}
   .ht-filter .n{font-size:12px}
   .ht-input{font-size:16px;min-height:52px;padding:13px 16px}
-  .ht-assign-btn{font-size:13.5px;min-height:42px;min-width:60px}
+  .ht-assign-btn{font-size:13.5px;min-height:46px;min-width:60px}
   .ht-star-toggle{font-size:13.5px}
   .ht-add-btn{font-size:15px;min-height:48px}
   .ht-item{min-height:58px;padding:9px 12px;gap:8px}
