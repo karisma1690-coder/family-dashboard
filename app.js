@@ -225,12 +225,12 @@ const HOUSE_TODO_SEED = [
   { text: '세탁실 호스, 스프링건 구입 및 설치', important: true },
   { text: '화장실 x2 스프링건 구입 및 설치', important: true },
   { text: '커텐 치수 측정 및 구입·설치', important: true },
-  { text: '분리수거함 계측 및 구입', important: true },
+  { text: '분리수거함 계획 및 구입', important: true },
   { text: '주방 짐 다 가져와서 팬트리 정리', important: false },
   { text: '주방 세척솔 걸 고리 x2', important: false },
   { text: '화장실 스퀴지 고리 x2', important: false },
   { text: '드라이기 x2', important: false },
-  { text: '타올 행거 x2 (메모 확인)', important: false },
+  { text: '타올 걸이 x2', important: false },
   { text: '옷걸이, 바지걸이', important: false },
 ];
 const HT_ASSIGNEES = {
