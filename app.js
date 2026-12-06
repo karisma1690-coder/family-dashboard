@@ -444,10 +444,21 @@ let ui = {
   calChild: 'yuns',
   todoFilter: 'all',
   todoShowDone: true,
+  todoSearch: '',
   todoEditId: null,
   todoAssign: 'dad',
   todoImportant: false,
+  studyMember: savedStudyTab(),
 };
+
+/** 마지막에 보던 공부 탭 (이 기기에서만 기억해요) */
+function savedStudyTab() {
+  try {
+    const v = sessionStorage.getItem('fb.study.tab');
+    if (v === 'all' || MEMBER_MAP[v]) return v;
+  } catch (_) { /* 저장소를 못 쓰면 기본값 */ }
+  return 'yuns';
+}
 
 function loadState() {
   try {
@@ -1504,12 +1515,15 @@ function renderStudy() {
   const key = dateKey();
   const day = getDay(key);
   let doneAll = 0, totalAll = 0;
+  const counts = {};
 
   $('#studyMembers').innerHTML = MEMBERS.map(m => {
     const items = day.study[m.id] || [];
     const done = items.filter(i => i.done).length;
     doneAll += done; totalAll += items.length;
+    counts[m.id] = { done, total: items.length };
     const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+    const shown = ui.studyMember === 'all' || ui.studyMember === m.id;
     const rows = items.length ? items.map(it => `
       <div class="study-item ${it.done ? 'is-done' : ''}" data-member="${m.id}" data-id="${it.id}">
         <button class="check ${it.done ? 'on' : ''}" type="button" data-act="study-toggle"
@@ -1524,7 +1538,7 @@ function renderStudy() {
       : `<p class="study-empty">아직 항목이 없어요</p>`;
 
     return `
-      <div class="study-block" data-member="${m.id}">
+      <div class="study-block${shown ? ' is-shown' : ''}" data-member="${m.id}">
         <div class="study-block-head">
           ${avatarHTML(m)}
           <span class="who">${esc(m.name)}의 공부</span>
@@ -1539,6 +1553,27 @@ function renderStudy() {
   const pctAll = totalAll ? Math.round((doneAll / totalAll) * 100) : 0;
   $('#studyOverall').textContent = `${doneAll} / ${totalAll} 완료`;
   $('#studyOverallBar').style.width = pctAll + '%';
+  renderStudyTabs(counts);
+}
+
+/* 좁은 화면에서는 한 사람씩 골라 봐요 — 넓은 화면에서는 탭을 숨기고 모두 보여 줍니다 */
+function renderStudyTabs(counts) {
+  const box = $('#studyTabs');
+  if (!box) return;
+  const items = [{ id: 'all', label: '모두', done: 0, total: 0 }].concat(MEMBERS.map(m => ({
+    id: m.id, label: m.name, emoji: m.stamp,
+    done: counts[m.id].done, total: counts[m.id].total,
+  })));
+  items[0].done = items.slice(1).reduce((a, m) => a + m.done, 0);
+  items[0].total = items.slice(1).reduce((a, m) => a + m.total, 0);
+  box.innerHTML = items.map(it => {
+    const on = ui.studyMember === it.id;
+    return `<button class="study-tab${on ? ' is-active' : ''}" type="button" role="tab"
+      aria-selected="${on}" data-study-tab="${it.id}">
+      <span class="st-name">${it.emoji ? `<span aria-hidden="true">${it.emoji}</span> ` : ''}${it.label}</span>
+      <span class="st-cnt${it.done === it.total && it.total > 0 ? ' is-done' : ''}">${it.done}/${it.total}</span>
+    </button>`;
+  }).join('');
 }
 
 function toggleStudy(mid, id, btnEl) {
@@ -1690,14 +1725,32 @@ function renderHouseTodos() {
   const toggleDone = $('#houseTodoToggleDone');
   if (toggleDone) toggleDone.textContent = ui.todoShowDone ? `완료 항목 숨기기 (${c.done})` : `완료 항목 보기 (${c.done})`;
 
+  // 진행률 막대 — 전체 할 일 기준
+  const pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
+  const fill = $('#htProgressFill');
+  const ptext = $('#htProgressText');
+  if (fill) fill.style.width = pct + '%';
+  if (ptext) ptext.textContent = c.total ? `${c.done} / ${c.total} 완료 · ${pct}%` : '아직 할 일이 없어요';
+  const pbox = $('#houseTodoProgress');
+  if (pbox) pbox.classList.toggle('is-done', c.total > 0 && c.done === c.total);
+
+  const clearBtn = $('#houseTodoSearchClear');
+  if (clearBtn) clearBtn.hidden = !ui.todoSearch;
+
   let items = ui.todoFilter === 'all' ? all.slice() : all.filter(t => t.assignee === ui.todoFilter);
   if (!ui.todoShowDone) items = items.filter(t => !t.done);
+  const q = (ui.todoSearch || '').trim().toLowerCase();
+  if (q) items = items.filter(t => String(t.text).toLowerCase().indexOf(q) >= 0);
   // 미완료를 위에, 완료는 아래로 (같은 묶음 안에서는 적은 순서 그대로)
   items.sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
 
   if (!items.length) {
     const where = ui.todoFilter === 'all' ? '' : `${HT_ASSIGNEES[ui.todoFilter].label} `;
-    listEl.innerHTML = `<li class="ht-empty">${all.length ? `${esc(where)}할 일이 없어요 — 위에 적어 보세요` : '아직 할 일이 없어요 — 위에 적어 보세요'}</li>`;
+    let msg;
+    if (q) msg = `‘${esc(ui.todoSearch.trim())}’ 찾는 할 일이 없어요`;
+    else if (all.length) msg = `${esc(where)}할 일이 없어요 — 위에 적어 보세요`;
+    else msg = '아직 할 일이 없어요 — 위에 적어 보세요';
+    listEl.innerHTML = `<li class="ht-empty">${msg}</li>`;
     return;
   }
 
@@ -1739,6 +1792,11 @@ function addHouseTodo() {
   });
   input.value = '';
   ui.todoImportant = false;
+  if (ui.todoSearch) {
+    ui.todoSearch = '';
+    const s = $('#houseTodoSearch');
+    if (s) s.value = '';
+  }
   save();
   renderHouseTodos();
   toast('할 일을 추가했어요');
@@ -2562,6 +2620,16 @@ function bindEvents() {
     else if (act === 'todo-del') deleteTodo(mid, id);
   });
 
+  // 공부 플랜 — 누구 공부를 볼지 (좁은 화면에서 한 사람씩)
+  const studyTabs = $('#studyTabs');
+  if (studyTabs) studyTabs.addEventListener('click', e => {
+    const btn = e.target.closest('[data-study-tab]');
+    if (!btn) return;
+    ui.studyMember = btn.dataset.studyTab;
+    try { sessionStorage.setItem('fb.study.tab', ui.studyMember); } catch (_) {}
+    renderStudy();
+  });
+
   // 엄마·아빠 할 일(To-do)
   const htForm = $('#houseTodoForm');
   if (htForm) htForm.addEventListener('submit', e => { e.preventDefault(); addHouseTodo(); });
@@ -2573,6 +2641,18 @@ function bindEvents() {
     ui.todoEditId = null;
     renderHouseTodos();
   });
+  const htSearch = $('#houseTodoSearch');
+  if (htSearch) htSearch.addEventListener('input', () => {
+    ui.todoSearch = htSearch.value;
+    renderHouseTodos();
+  });
+  const htSearchClear = $('#houseTodoSearchClear');
+  if (htSearchClear) htSearchClear.addEventListener('click', () => {
+    ui.todoSearch = '';
+    if (htSearch) { htSearch.value = ''; htSearch.focus({ preventScroll: true }); }
+    renderHouseTodos();
+  });
+
   const htAssign = $('#houseTodoAssign');
   if (htAssign) htAssign.addEventListener('click', e => {
     const btn = e.target.closest('[data-ht-assign]');
@@ -3073,11 +3153,15 @@ function renderBoardCalendar() {
     html += `
       <button class="${cls}" type="button" data-date="${key}" aria-label="${d.getMonth() + 1}월 ${d.getDate()}일 일정 ${evs.length}개 — 눌러서 추가·수정">
         <span class="bd-daynum">${d.getDate()}</span>
-        ${shown.map(ev => {
+        ${evs.length ? `<span class="bd-dots" aria-hidden="true">${evs.slice(0, 4).map(ev => {
           const mm = BOARD_MEMBER_MAP[ev.member] || BOARD_MEMBER_MAP.family;
-          return `<span class="bd-ev ${ev.kind === 'bday' ? 'is-bday' : ''}" style="--c:${mm.color};--s:${mm.soft}">${ev.kind === 'bday' ? '🎂 ' : ''}${esc(ev.title)}</span>`;
+          return `<i class="bd-dot" data-ev-id="${ev.id}" style="--c:${mm.color}"></i>`;
+        }).join('')}${evs.length > 4 ? `<em class="bd-dot-more">+${evs.length - 4}</em>` : ''}</span>` : ''}
+        <span class="bd-evs">${shown.map(ev => {
+          const mm = BOARD_MEMBER_MAP[ev.member] || BOARD_MEMBER_MAP.family;
+          return `<span class="bd-ev ${ev.kind === 'bday' ? 'is-bday' : ''}" style="--c:${mm.color};--s:${mm.soft}" data-ev-id="${ev.id}">${ev.kind === 'bday' ? '🎂 ' : ''}${esc(ev.title)}</span>`;
         }).join('')}
-        ${more > 0 ? `<span class="bd-ev-more">+${more}개 더</span>` : ''}
+        ${more > 0 ? `<span class="bd-ev-more">+${more}개 더</span>` : ''}</span>
       </button>`;
   }
   $('#bdCalGrid').innerHTML = html;
@@ -3470,20 +3554,12 @@ function bindBoardEvents() {
   });
 
   $('#bdCalGrid').addEventListener('click', e => {
+    const dot = e.target.closest('.bd-dot');
+    if (dot && dot.dataset.evId) { openEventModal(dot.dataset.evId); return; }
+    const bar = e.target.closest('.bd-ev');
+    if (bar && bar.dataset.evId) { openEventModal(bar.dataset.evId); return; }
     const cell = e.target.closest('.bd-cell');
     if (cell) openEventModal(null, cell.dataset.date);
-    const bar = e.target.closest('.bd-ev');
-    if (bar) {
-      const cell2 = bar.closest('.bd-cell');
-      const evs = eventsOn(cell2 ? cell2.dataset.date : '');
-      if (evs.length === 1) openEventModal(evs[0].id);
-      else if (evs.length > 1) {
-        // 여러 개면 가장 첫 번째(시간순) 일정부터 열어요 — 날짜 클릭으로도 수정 가능
-        const title = bar.textContent.replace('🎂 ', '').trim();
-        const hit = evs.find(v => v.title === title) || evs[0];
-        openEventModal(hit.id);
-      }
-    }
   });
 
   $('#bdEventSave').addEventListener('click', saveEventModal);

@@ -148,6 +148,18 @@
       </div>
       <p class="ht-guide">집에서 같이 하기로 한 일을 적어 두고, 끝나면 하나씩 체크해요. 중요한 일엔 <strong>🔴</strong>을 붙여요.</p>
 
+      <div class="ht-progress" id="houseTodoProgress">
+        <div class="ht-progress-bar" aria-hidden="true"><span id="htProgressFill"></span></div>
+        <span class="ht-progress-text" id="htProgressText">0% 완료</span>
+      </div>
+
+      <div class="ht-search">
+        <span class="ht-search-ico" aria-hidden="true">🔍</span>
+        <input class="ht-search-input" id="houseTodoSearch" type="search" maxlength="40"
+          placeholder="할 일 찾기 (예: 커텐)" aria-label="엄마·아빠 할 일 찾기" autocomplete="off">
+        <button class="ht-search-clear" id="houseTodoSearchClear" type="button" aria-label="찾기 지우기" hidden>✕</button>
+      </div>
+
       <div class="ht-filters" id="houseTodoFilters" role="tablist" aria-label="누구 할 일 보기">
         <button class="ht-filter is-active" type="button" data-ht-filter="all" role="tab" aria-selected="true">전체 <span class="n" id="htCountAll">0</span></button>
         <button class="ht-filter" type="button" data-ht-filter="dad" role="tab" aria-selected="false">아빠 (성영) <span class="n" id="htCountDad">0</span></button>
@@ -246,6 +258,7 @@
         <button class="btn btn-ghost" id="btnAddStudy" type="button">+ 공부 추가</button>
       </div>
       <div class="overall-bar" aria-hidden="true"><div class="overall-fill" id="studyOverallBar"></div></div>
+      <div class="study-tabs" id="studyTabs" role="tablist" aria-label="누구 공부를 볼지 고르기"></div>
       <div class="study-members" id="studyMembers"></div>
 
       <!-- 타이머 -->
