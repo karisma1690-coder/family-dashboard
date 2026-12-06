@@ -219,6 +219,52 @@ const DEFAULT_TODOS = {
   dad: ['퇴근 후 함께 산책하기'],
 };
 
+/* 엄마·아빠 할 일 — 사용자가 보낸 손글씨 메모(To do. young) 11개를 처음 한 번만 넣어요 */
+const HOUSE_TODO_SEED = [
+  { text: '세탁실 수납장 설치 및 정리', important: false },
+  { text: '세탁실 호스, 스프링건 구입 및 설치', important: true },
+  { text: '화장실 x2 스프링건 구입 및 설치', important: true },
+  { text: '커텐 치수 측정 및 구입·설치', important: true },
+  { text: '분리수거함 계측 및 구입', important: true },
+  { text: '주방 짐 다 가져와서 팬트리 정리', important: false },
+  { text: '주방 세척솔 걸 고리 x2', important: false },
+  { text: '화장실 스퀴지 고리 x2', important: false },
+  { text: '드라이기 x2', important: false },
+  { text: '타올 행거 x2 (메모 확인)', important: false },
+  { text: '옷걸이, 바지걸이', important: false },
+];
+const HT_ASSIGNEES = {
+  dad: { label: '아빠', cls: 'ht-dad' },
+  mom: { label: '엄마', cls: 'ht-mom' },
+  together: { label: '함께', cls: 'ht-together' },
+};
+
+function defaultHouseTodos() {
+  return HOUSE_TODO_SEED.map(t => ({
+    id: uid(), text: t.text, assignee: 'dad', important: !!t.important,
+    done: false, doneAt: null, createdAt: Date.now(),
+  }));
+}
+
+/** 저장된 할 일 목록을 안전하게 다듬어요. 목록이 없으면 null(시드 판단은 부르는 쪽에서) */
+function normalizeHouseTodos(raw) {
+  if (!Array.isArray(raw)) return null;
+  return raw.map(it => {
+    if (!it || typeof it !== 'object') return null;
+    const text = String(it.text == null ? '' : it.text).trim().slice(0, 80);
+    if (!text) return null;
+    return {
+      id: it.id || uid(),
+      text,
+      assignee: HT_ASSIGNEES[it.assignee] ? it.assignee : 'dad',
+      important: !!it.important,
+      done: !!it.done,
+      doneAt: Number(it.doneAt) || (it.done ? Date.now() : null),
+      createdAt: Number(it.createdAt) || Date.now(),
+    };
+  }).filter(Boolean);
+}
+
 const MISSIONS = [
   { emoji: '🥕', text: '저녁 준비 같이 돕기' },
   { emoji: '💬', text: '서로 칭찬 한마디 하기' },
@@ -384,6 +430,7 @@ function emptyState() {
     claimed: {},
     chat: [],
     seededTodos: false,
+    todos: defaultHouseTodos(),
     travel: defaultTravel(),
     createdAt: Date.now(),
   };
@@ -395,6 +442,11 @@ let ui = {
   chatSender: 'yuns',
   calMonth: new Date(),
   calChild: 'yuns',
+  todoFilter: 'all',
+  todoShowDone: true,
+  todoEditId: null,
+  todoAssign: 'dad',
+  todoImportant: false,
 };
 
 function loadState() {
@@ -402,7 +454,10 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return emptyState();
     const parsed = JSON.parse(raw);
-    return normalizeState(parsed);
+    const normalized = normalizeState(parsed);
+    // 저장된 적이 없는 처음 한 번만 손글씨 메모 11개를 넣어요. 한 번 저장되면 지운 항목을 다시 채우지 않아요.
+    if (!normalized.todos) normalized.todos = defaultHouseTodos();
+    return normalized;
   } catch (err) {
     console.warn('저장된 기록을 읽지 못했어요.', err);
     return emptyState();
@@ -423,6 +478,7 @@ function normalizeState(raw) {
     claimed: raw.claimed && typeof raw.claimed === 'object' ? raw.claimed : {},
     chat: Array.isArray(raw.chat) ? raw.chat.filter(m => m && m.text) : [],
     seededTodos: !!raw.seededTodos,
+    todos: normalizeHouseTodos(raw.todos),
     travel: normalizeTravel(raw.travel),
     createdAt: raw.createdAt || Date.now(),
   };
@@ -1592,6 +1648,178 @@ async function deleteTodo(mid, id) {
   renderTodo(); renderWeekly(); renderStamp(); renderFamily();
 }
 
+/* ----------------------------- 엄마·아빠 할 일 (To-do) ----------------------------- */
+function houseTodoCounts() {
+  const list = state.todos || [];
+  const done = list.filter(t => t.done).length;
+  return { total: list.length, done, left: list.length - done };
+}
+
+function renderHouseTodos() {
+  const listEl = $('#houseTodoList');
+  if (!listEl) return;
+
+  const all = state.todos || [];
+  const c = houseTodoCounts();
+  const badge = $('#houseTodoBadge');
+  if (badge) {
+    badge.textContent = c.left ? `미완료 ${c.left}개` : (c.total ? '모두 완료 🎉' : '미완료 0개');
+    badge.classList.toggle('is-clear', c.total > 0 && c.left === 0);
+  }
+
+  const countBy = key => (key === 'all' ? all : all.filter(t => t.assignee === key)).length;
+  const countEls = { all: '#htCountAll', dad: '#htCountDad', mom: '#htCountMom', together: '#htCountTogether' };
+  Object.keys(countEls).forEach(key => {
+    const el = $(countEls[key]);
+    if (el) el.textContent = String(countBy(key));
+  });
+  $$('#houseTodoFilters .ht-filter').forEach(btn => {
+    const on = btn.dataset.htFilter === ui.todoFilter;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+
+  $$('#houseTodoAssign .ht-assign-btn').forEach(btn => {
+    const on = btn.dataset.htAssign === ui.todoAssign;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const star = $('#houseTodoStar');
+  if (star) star.setAttribute('aria-pressed', ui.todoImportant ? 'true' : 'false');
+
+  const toggleDone = $('#houseTodoToggleDone');
+  if (toggleDone) toggleDone.textContent = ui.todoShowDone ? `완료 항목 숨기기 (${c.done})` : `완료 항목 보기 (${c.done})`;
+
+  let items = ui.todoFilter === 'all' ? all.slice() : all.filter(t => t.assignee === ui.todoFilter);
+  if (!ui.todoShowDone) items = items.filter(t => !t.done);
+  // 미완료를 위에, 완료는 아래로 (같은 묶음 안에서는 적은 순서 그대로)
+  items.sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
+
+  if (!items.length) {
+    const where = ui.todoFilter === 'all' ? '' : `${HT_ASSIGNEES[ui.todoFilter].label} `;
+    listEl.innerHTML = `<li class="ht-empty">${all.length ? `${esc(where)}할 일이 없어요 — 위에 적어 보세요` : '아직 할 일이 없어요 — 위에 적어 보세요'}</li>`;
+    return;
+  }
+
+  listEl.innerHTML = items.map(t => {
+    if (ui.todoEditId === t.id) {
+      return `<li class="ht-item is-editing" data-id="${t.id}">
+        <input class="ht-edit-input" type="text" maxlength="80" value="${esc(t.text)}" aria-label="할 일 수정" data-ht-edit-input>
+        <span class="ht-edit-actions">
+          <button class="btn btn-mint btn-small" type="button" data-ht-act="save">저장</button>
+          <button class="btn btn-ghost btn-small" type="button" data-ht-act="cancel">취소</button>
+        </span>
+      </li>`;
+    }
+    const a = HT_ASSIGNEES[t.assignee] || HT_ASSIGNEES.dad;
+    return `<li class="ht-item ${t.done ? 'is-done' : ''}" data-id="${t.id}">
+      <button class="ht-check ${t.done ? 'on' : ''}" type="button" data-ht-act="toggle"
+        aria-pressed="${t.done}" aria-label="${esc(t.text)} ${t.done ? '완료 취소' : '완료'}">${t.done ? '✓' : ''}</button>
+      <button class="ht-dot" type="button" data-ht-act="star" aria-pressed="${t.important}"
+        aria-label="${esc(t.text)} 중요 ${t.important ? '풀기' : '표시'}" title="중요 표시"><span aria-hidden="true">🔴</span></button>
+      <span class="ht-badge ${a.cls}">${a.label}</span>
+      <span class="ht-text">${esc(t.text)}</span>
+      <span class="ht-actions">
+        <button class="mini-btn" type="button" data-ht-act="edit" aria-label="${esc(t.text)} 수정">✎</button>
+        <button class="mini-btn danger" type="button" data-ht-act="del" aria-label="${esc(t.text)} 삭제">✕</button>
+      </span>
+    </li>`;
+  }).join('');
+}
+
+function addHouseTodo() {
+  const input = $('#houseTodoInput');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) { toast('할 일을 적어 주세요'); input.focus({ preventScroll: true }); return; }
+  state.todos = state.todos || [];
+  state.todos.push({
+    id: uid(), text: text.slice(0, 80), assignee: ui.todoAssign,
+    important: ui.todoImportant, done: false, doneAt: null, createdAt: Date.now(),
+  });
+  input.value = '';
+  ui.todoImportant = false;
+  save();
+  renderHouseTodos();
+  toast('할 일을 추가했어요');
+  input.focus({ preventScroll: true });
+}
+
+function findHouseTodo(id) {
+  return (state.todos || []).find(t => t.id === id) || null;
+}
+
+function toggleHouseTodo(id) {
+  const it = findHouseTodo(id);
+  if (!it) return;
+  it.done = !it.done;
+  it.doneAt = it.done ? Date.now() : null;
+  save();
+  renderHouseTodos();
+  if (it.done) {
+    const c = houseTodoCounts();
+    if (c.total > 0 && c.left === 0) {
+      const row = document.querySelector(`.ht-item[data-id="${id}"]`);
+      const r = (row || document.body).getBoundingClientRect();
+      confetti(r.left + r.width / 2, r.top + 12, 28);
+      toast('엄마·아빠 할 일을 모두 끝냈어요! 🎉');
+    }
+  }
+}
+
+function toggleHouseTodoStar(id) {
+  const it = findHouseTodo(id);
+  if (!it) return;
+  it.important = !it.important;
+  save();
+  renderHouseTodos();
+}
+
+function startHouseTodoEdit(id) {
+  ui.todoEditId = id;
+  renderHouseTodos();
+  const input = document.querySelector('.ht-edit-input');
+  if (input) { input.focus({ preventScroll: true }); input.select && input.select(); }
+}
+
+function saveHouseTodoEdit(id) {
+  const it = findHouseTodo(id);
+  const input = document.querySelector('.ht-edit-input');
+  if (!it) { ui.todoEditId = null; renderHouseTodos(); return; }
+  const text = (input && input.value || '').trim();
+  if (!text) { toast('내용을 적어 주세요'); if (input) input.focus({ preventScroll: true }); return; }
+  it.text = text.slice(0, 80);
+  ui.todoEditId = null;
+  save();
+  renderHouseTodos();
+  toast('고쳤어요');
+}
+
+function cancelHouseTodoEdit() {
+  ui.todoEditId = null;
+  renderHouseTodos();
+}
+
+async function deleteHouseTodo(id) {
+  const it = findHouseTodo(id);
+  if (!it) return;
+  if (!(await ask('이 할 일을 지울까요?', '지우기'))) return;
+  state.todos = (state.todos || []).filter(t => t.id !== id);
+  if (ui.todoEditId === id) ui.todoEditId = null;
+  save();
+  renderHouseTodos();
+}
+
+async function clearDoneHouseTodos() {
+  const done = (state.todos || []).filter(t => t.done).length;
+  if (!done) { toast('완료한 항목이 없어요'); return; }
+  if (!(await ask(`완료한 항목 ${done}개를 지울까요?`, '비우기'))) return;
+  state.todos = (state.todos || []).filter(t => !t.done);
+  save();
+  renderHouseTodos();
+  toast('완료 항목을 비웠어요');
+}
+
 /* ----------------------------- 렌더: 채팅 ----------------------------- */
 function renderChat() {
   const log = $('#chatLog');
@@ -1641,6 +1869,7 @@ function renderAll() {
   renderMission();
   renderStudy();
   renderTodo();
+  renderHouseTodos();
   renderChat();
   renderTravelCard();
   renderTravel();
@@ -1888,7 +2117,7 @@ function buildBackup() {
   return {
     app: 'family-board',
     kind: BACKUP_KIND,
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     mode: currentMode(),
     record: state,
@@ -1922,6 +2151,8 @@ async function importJSON(file) {
       if (!rec || typeof rec !== 'object' || !rec.days) throw new Error('형식이 달라요');
       if (!(await ask('지금 기록을 백업 파일 내용으로 바꿀까요? 되돌릴 수 없어요.', '바꾸기'))) return;
       const next = normalizeState(rec);
+      // 할 일(todos)이 없는 예전 백업이면 지금 목록을 그대로 지켜요.
+      if (!next.todos) next.todos = state.todos;
       // 여행 보드가 생기기 전 백업에는 travel이 없어요 — 불러올 때 지금 여행 기록은 지키기
       if (!Array.isArray(rec.travel)) next.travel = state.travel;
       // 아이들 보드 기록도 마찬가지예요 — 예전 백업에는 없으니 지금 기록을 지켜요.
@@ -2330,6 +2561,62 @@ function bindEvents() {
     else if (act === 'todo-edit') openTodoModal(mid, id);
     else if (act === 'todo-del') deleteTodo(mid, id);
   });
+
+  // 엄마·아빠 할 일(To-do)
+  const htForm = $('#houseTodoForm');
+  if (htForm) htForm.addEventListener('submit', e => { e.preventDefault(); addHouseTodo(); });
+  const htFilters = $('#houseTodoFilters');
+  if (htFilters) htFilters.addEventListener('click', e => {
+    const btn = e.target.closest('[data-ht-filter]');
+    if (!btn) return;
+    ui.todoFilter = btn.dataset.htFilter;
+    ui.todoEditId = null;
+    renderHouseTodos();
+  });
+  const htAssign = $('#houseTodoAssign');
+  if (htAssign) htAssign.addEventListener('click', e => {
+    const btn = e.target.closest('[data-ht-assign]');
+    if (!btn) return;
+    ui.todoAssign = btn.dataset.htAssign;
+    renderHouseTodos();
+  });
+  const htStar = $('#houseTodoStar');
+  if (htStar) htStar.addEventListener('click', () => {
+    ui.todoImportant = !ui.todoImportant;
+    renderHouseTodos();
+  });
+  const htList = $('#houseTodoList');
+  if (htList) {
+    htList.addEventListener('click', e => {
+      const btn = e.target.closest('[data-ht-act]');
+      if (!btn) return;
+      const row = btn.closest('.ht-item');
+      if (!row) return;
+      const id = row.dataset.id;
+      const act = btn.dataset.htAct;
+      if (act === 'toggle') toggleHouseTodo(id);
+      else if (act === 'star') toggleHouseTodoStar(id);
+      else if (act === 'edit') startHouseTodoEdit(id);
+      else if (act === 'del') deleteHouseTodo(id);
+      else if (act === 'save') saveHouseTodoEdit(id);
+      else if (act === 'cancel') cancelHouseTodoEdit();
+    });
+    htList.addEventListener('keydown', e => {
+      if (!e.target.matches('[data-ht-edit-input]')) return;
+      const row = e.target.closest('.ht-item');
+      if (!row) return;
+      if (e.key === 'Enter') { e.preventDefault(); saveHouseTodoEdit(row.dataset.id); }
+      else if (e.key === 'Escape') { e.preventDefault(); cancelHouseTodoEdit(); }
+    });
+  }
+  const htToggleDone = $('#houseTodoToggleDone');
+  if (htToggleDone) htToggleDone.addEventListener('click', () => {
+    ui.todoShowDone = !ui.todoShowDone;
+    ui.todoEditId = null;
+    renderHouseTodos();
+  });
+  const htClearDone = $('#houseTodoClearDone');
+  if (htClearDone) htClearDone.addEventListener('click', clearDoneHouseTodos);
 
   // 채팅
   $('#chatSenders').addEventListener('click', e => {

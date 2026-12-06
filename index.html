@@ -140,7 +140,44 @@
       </div>
     </section>
 
-    <!-- ============ 1-3. 우리 가족 여행 보드 ============ -->
+    <!-- ============ 1-3. 엄마·아빠 할 일 (To-do) ============ -->
+    <section class="card card-house-todo" aria-labelledby="houseTodoTitle">
+      <div class="card-head">
+        <h2 id="houseTodoTitle">✅ 엄마·아빠 할 일</h2>
+        <span class="ht-count-badge" id="houseTodoBadge">미완료 0개</span>
+      </div>
+      <p class="ht-guide">집에서 같이 하기로 한 일을 적어 두고, 끝나면 하나씩 체크해요. 중요한 일엔 <strong>🔴</strong>을 붙여요.</p>
+
+      <div class="ht-filters" id="houseTodoFilters" role="tablist" aria-label="누구 할 일 보기">
+        <button class="ht-filter is-active" type="button" data-ht-filter="all" role="tab" aria-selected="true">전체 <span class="n" id="htCountAll">0</span></button>
+        <button class="ht-filter" type="button" data-ht-filter="dad" role="tab" aria-selected="false">아빠 (성영) <span class="n" id="htCountDad">0</span></button>
+        <button class="ht-filter" type="button" data-ht-filter="mom" role="tab" aria-selected="false">엄마 (수나) <span class="n" id="htCountMom">0</span></button>
+        <button class="ht-filter" type="button" data-ht-filter="together" role="tab" aria-selected="false">함께 <span class="n" id="htCountTogether">0</span></button>
+      </div>
+
+      <form class="ht-form" id="houseTodoForm" autocomplete="off">
+        <input class="ht-input" id="houseTodoInput" type="text" maxlength="80" placeholder="할 일을 적고 엔터! (예: 커텐 달기)" aria-label="새 할 일">
+        <div class="ht-form-row">
+          <div class="ht-assign" id="houseTodoAssign" role="group" aria-label="담당자 고르기">
+            <button class="ht-assign-btn is-active" type="button" data-ht-assign="dad" aria-pressed="true">아빠</button>
+            <button class="ht-assign-btn" type="button" data-ht-assign="mom" aria-pressed="false">엄마</button>
+            <button class="ht-assign-btn" type="button" data-ht-assign="together" aria-pressed="false">함께</button>
+          </div>
+          <button class="ht-star-toggle" id="houseTodoStar" type="button" aria-pressed="false" title="중요 표시">🔴 중요</button>
+          <button class="btn btn-mint ht-add-btn" id="houseTodoAdd" type="submit">+ 추가</button>
+        </div>
+      </form>
+
+      <ul class="ht-list" id="houseTodoList" aria-live="polite"></ul>
+
+      <div class="ht-foot">
+        <button class="btn btn-ghost btn-small" id="houseTodoToggleDone" type="button">완료 항목 숨기기</button>
+        <button class="btn btn-ghost btn-small" id="houseTodoClearDone" type="button">완료 비우기</button>
+      </div>
+      <p class="ht-note">💡 처음 11개는 손글씨 메모(<b>To do. young</b>) 그대로 넣었어요. 10번째 항목은 글씨가 흐려 <b>타올 행거 x2</b>로 적었으니 ✎로 바로 고쳐 주세요.</p>
+    </section>
+
+    <!-- ============ 1-4. 우리 가족 여행 보드 ============ -->
     <section class="card card-travel" aria-labelledby="travelCardTitle">
       <div class="card-head">
         <h2 id="travelCardTitle">✈️ 우리 가족 여행 보드</h2>
@@ -295,7 +332,7 @@
       </div>
       <button class="btn btn-ghost full" id="btnOpenSync" type="button">🔄 동기화 방법 보기 (가족보드_백업.json)</button>
       <button class="btn btn-danger full" id="btnReset" type="button">전체 초기화</button>
-      <p class="modal-help">내보내기하면 <strong>가족보드_백업.json</strong> 한 파일에 기록장·아이들 보드·캘린더·여행이 모두 담겨요. 이 파일을 미니앱(⚙️ 설정 → 🔄 동기화)에서 불러오면 그대로 이어져요. 기록은 기본으로 이 브라우저에만 저장됩니다.</p>
+      <p class="modal-help">내보내기하면 <strong>가족보드_백업.json</strong> 한 파일에 기록장·엄마·아빠 할 일·아이들 보드·캘린더·여행이 모두 담겨요. 이 파일을 미니앱(⚙️ 설정 → 🔄 동기화)에서 불러오면 그대로 이어져요. 기록은 기본으로 이 브라우저에만 저장됩니다.</p>
     </div>
     <div class="modal-foot">
       <button class="btn btn-mint full" id="btnSettingsSave" type="button">저장하기</button>
@@ -1022,7 +1059,7 @@
       <button class="icon-btn small" data-close type="button" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
-      <p class="modal-help">기록장 웹과 피클 미니앱은 <strong>같은 백업 파일</strong>을 써요. 파일 하나만 옮기면 기록장 · 아이들 보드 · 캘린더 · 여행이 한 번에 따라갑니다.</p>
+      <p class="modal-help">기록장 웹과 피클 미니앱은 <strong>같은 백업 파일</strong>을 써요. 파일 하나만 옮기면 기록장 · 엄마·아빠 할 일 · 아이들 보드 · 캘린더 · 여행이 한 번에 따라갑니다.</p>
       <div class="sync-step">
         <span class="sync-step-no" aria-hidden="true">1</span>
         <div class="sync-step-body">
