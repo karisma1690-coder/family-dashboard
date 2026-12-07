@@ -262,7 +262,7 @@ details.help summary{cursor:pointer;font-weight:700;color:var(--brand2);font-siz
 details.help .body{margin-top:8px;line-height:1.75;background:#f8fafd;border-radius:10px;padding:10px}
 details.help .body b{color:#0b2545}
 
-/* ══ 월출근부 (엑셀 양식 · 인쇄) ══ */
+/* ══ 월출근부 (엑셀 양식 · 인쇄) — 월급명세서와 같은 톤(#3b6ea5 · #cbd5e1) ══ */
 /* 월출근부를 볼 때는 넓은 화면에서 카드를 넓게 (휴대폰은 그대로) */
 body.ms-wide main{max-width:1240px}
 .msRetry{margin-top:6px;border:1.5px solid #a9c6f7;background:#fff;color:#1653a5;border-radius:8px;padding:3px 9px;font-size:11.5px;font-weight:800;cursor:pointer}
@@ -275,26 +275,28 @@ body.ms-wide main{max-width:1240px}
 .msState.warn{color:#a15c00;background:#fff8ec;border-color:#f0d9a8}
 .msState.err{color:#a83232;background:#fdecec;border-color:#f1b9b9}
 .msScroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 8px;border:1px solid var(--line);border-radius:10px;background:#fff}
-.msPage{background:#fff;margin:0 auto 14px;width:max-content}
+.msPage{background:#fff;margin:0 auto 14px;width:max-content;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
 .msPage:last-child{margin-bottom:0}
 .msFlex{display:flex;align-items:flex-start;gap:5px;padding:4px}
-.msT{border-collapse:collapse;table-layout:fixed;font-size:10px;color:#111;background:#fff}
-.msT th,.msT td{border:1px solid #000;padding:0;height:16px;text-align:center;vertical-align:middle;font-weight:600;white-space:nowrap;overflow:hidden}
-.msT .msTitle{background:#FFFF00;font-size:15px;font-weight:900;letter-spacing:.05em;height:34px;white-space:nowrap}
-.msT .msConfH{font-size:8px;font-weight:700;background:#fff;height:14px}
-.msT .msConf{position:relative;height:56px;vertical-align:top;font-size:7.5px;line-height:1.1;font-weight:700}
-.msT .msConf .r{display:block;text-align:center;padding-top:1px;color:#444;font-size:7px}
+.msT{border-collapse:collapse;table-layout:fixed;font-size:10px;color:#1e293b;background:#fff;border:2px solid #334155;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.msT th,.msT td{border:1px solid #cbd5e1;padding:0;height:16px;text-align:center;vertical-align:middle;font-weight:600;white-space:nowrap;overflow:hidden}
+.msT .msTitle{background:#3b6ea5;color:#fff;font-size:15px;font-weight:800;letter-spacing:.03em;height:34px;white-space:nowrap}
+.msT .msConfH{font-size:8px;font-weight:700;background:#f1f5f9;color:#475569;height:14px}
+.msT .msConf{position:relative;height:56px;vertical-align:top;font-size:7.5px;line-height:1.1;font-weight:700;background:#f8fafc;color:#1e293b}
+.msT .msConf .r{display:block;text-align:center;padding-top:1px;color:#475569;font-size:7px}
 .msT .msConf .n{display:block;text-align:center;font-size:7.5px;font-weight:800}
 .msStamp{position:absolute;left:50%;top:25px;width:32px;height:32px;transform:translateX(-50%);opacity:.9;mix-blend-mode:multiply}
-.msT .sat{color:#1565C0}
-.msT .sun{color:#C00000}
-.msT tbody th{font-weight:700}
+.msT thead tr:nth-child(3) th{background:#f1f5f9;color:#334155;font-weight:800}
+.msT thead tr:nth-child(4) th{background:#f8fafc;color:#475569;font-weight:700}
+.msT .sat{color:#2563eb}
+.msT .sun{color:#dc2626}
+.msT tbody th{font-weight:800;background:#f8fafc;color:#1e293b}
 .msT .nm{text-align:center}
-.msT .wk{text-align:center;font-weight:800}
-.msT .nt{text-align:left;padding:0 3px;font-size:8.5px}
-.msT .msFoot td{border:1px solid #000;font-size:8px;text-align:left;padding:2px 4px;color:#333;white-space:normal;line-height:1.3}
-.msLegend{border-collapse:collapse;font-size:8px;margin-top:0}
-.msLegend td{border:1px solid #000;height:15px;padding:0 3px;white-space:nowrap}
+.msT .wk{text-align:center;font-weight:800;background:#f8fafc}
+.msT .nt{text-align:left;padding:0 3px;font-size:8.5px;font-weight:600;color:#334155}
+.msT .msFoot td{border:1px solid #cbd5e1;font-size:8px;text-align:left;padding:2px 4px;color:#475569;font-weight:600;white-space:normal;line-height:1.3}
+.msLegend{border-collapse:collapse;font-size:8px;margin-top:0;font-family:inherit}
+.msLegend td{border:1px solid #cbd5e1;height:15px;padding:0 4px;white-space:nowrap;color:#334155;font-weight:700}
 .msLegend td.sw{width:15px;padding:0}
 @media print{
   @page{size:A4 landscape;margin:7mm}
@@ -449,7 +451,8 @@ body.ms-wide main{max-width:1240px}
     </div>
     <div class="msScroll" id="msScroll"><div id="msPreview"></div></div>
     <div class="hintline">
-      <b>출근부 양식</b>은 총무님이 쓰시던 엑셀과 같습니다 — 노란 제목, 1일~말일 ○·X, 사유별 색, 출근일수·결근·비고, 오른쪽 범례, 그리고 <b>반장·총무·소장 도장</b>까지.<br>
+      <b>출근부 양식</b>은 총무님이 쓰시던 엑셀과 같습니다 — 월급명세서와 같은 <b>남색 제목에 흰 글씨</b>, 회색 머리줄, 사유별 <b>파스텔 색</b>, 1일~말일 ○·X, 출근일수·결근·비고, 오른쪽 범례, 그리고 <b>반장·총무·소장 도장</b>까지.<br>
+      명단에는 <b>반장(연락원)과 그 반 조합원만</b> 들어갑니다(<b>총무·소장은 상시근무라 제외</b>, 오른쪽 확인란 도장 3칸은 그대로). 간부는 부여된 번호가 없어 <b>번호 칸을 비웁니다</b>.<br>
       엑셀은 <b>시트가 월별</b>로 나뉘고(최근 3개월이면 3장), 인쇄는 <b>A4 가로 한 장에 한 달</b>씩 나옵니다. 기록이 없는 날은 비우고 아래에 알려 줍니다.
     </div>
   </div>
@@ -481,7 +484,7 @@ body.ms-wide main{max-width:1240px}
       8) <b>기간 등록</b> — 여러 날 계속되는 사유(해외휴가·교육·산재·공상·질병·징계·일반 열외)는 <b>기간 등록</b> 카드에서 <b>번호·사유·시작일·종료일</b>을 넣고 <b>기간 등록</b>을 누르면, 그 기간의 날짜마다 같은 상태가 <b>자동으로 반영</b>됩니다(현장·임금 집계와 저장 내용에 그대로 들어감). 등록한 기간은 목록에서 <b>삭제</b>할 수 있고, 하루만 다르게 하려면 그 날짜에서 번호를 눌러 상태를 바꾸면 됩니다(기간은 그대로 남습니다). 타일 왼쪽 위 <b>점</b>이 기간으로 반영된 표시입니다.<br>
       9) <b>💾 저장하기</b> — 맨 아래 큰 버튼 하나만 누르면 됩니다. 출근·공수 입력이 <b>이 폰에 저장</b>되고 동시에 총무님 <b>구글 시트로 바로 전송</b>되어, 총무님 화면과 노임 정산기에 그대로 반영됩니다.<br>
       10) 저장하면 버튼 위에 <b>✔ 구글 시트 반영 완료 (시각)</b> 표시가 남습니다. 아직 저장하지 않은 변경이 있으면 <b>저장하지 않은 변경이 있습니다</b>라고 나옵니다. 전송이 실패하면 빨간 글씨로 나오는데, 그때는 통신 상태를 확인하고 <b>💾 저장하기</b>를 다시 눌러 주세요(같은 반·날짜는 덮어써서 중복되지 않습니다).<br>
-      11) <b>월출근부</b> 탭 — 기준 월과 기간(1~3개월)을 고르면 그 반의 <b>엑셀 출근부</b>를 만듭니다. <b>⬇ 엑셀 저장(.xlsx)</b>은 월별 시트로, <b>🖨 인쇄·PDF</b>는 A4 가로로 한 달에 한 장씩 나옵니다. 반장·총무·소장 <b>도장</b>이 찍혀 나가고, 기록이 없는 날은 비워 두고 알려 줍니다.<br>
+      11) <b>월출근부</b> 탭 — 기준 월과 기간(1~3개월)을 고르면 그 반의 <b>엑셀 출근부</b>를 만듭니다. 명단은 <b>반장(연락원)과 그 반 조합원</b>이고, <b>총무·소장은 상시근무라 빠집니다</b>. <b>⬇ 엑셀 저장(.xlsx)</b>은 월별 시트로, <b>🖨 인쇄·PDF</b>는 A4 가로로 한 달에 한 장씩 나옵니다. 색·글씨는 <b>월급명세서와 같은 톤</b>이고, 반장·총무·소장 <b>도장</b>은 오른쪽 확인란에 그대로 찍힙니다. 기록이 없는 날은 비워 두고 알려 줍니다.<br>
       12) <b>공수 잠금</b> — 산재·공상·질병·징계·일반 열외·휴가로 잡힌 날(기간 등록 포함)은 그 사람의 <b>주간·철야 버튼이 잠깁니다</b>. 저장할 때도 공수로 들어가지 않습니다.
     </div>
   </details>
@@ -1100,6 +1103,9 @@ async function msBuild(force){
     const ym = msYmValue();
     const cnt = Math.max(1, Math.min(3, parseInt($('msCount').value, 10) || 1));
     const roster = rosterOf(ban);
+    /* 상시근무 간부(총무·소장)는 출근부 명단에서 뺍니다 — 반장(연락원)과 그 반 조합원만.
+       오른쪽 확인란의 반장·총무·소장 도장 3칸은 그대로 둡니다. */
+    const sheetRoster = roster.all.filter(p => !(p.g === 's' && (p.label === '총무' || p.label === '소장')));
     const leader = (NAMES[ban] && NAMES[ban].s && NAMES[ban].s['연락원']) || '';
     const chief = (NAMES[3] && NAMES[3].s && NAMES[3].s['총무']) || '서성영';
     const director = (NAMES[4] && NAMES[4].s && NAMES[4].s['소장']) || '윤정민';
@@ -1108,7 +1114,7 @@ async function msBuild(force){
       const m = ymAdd(ym, -i);
       const y = +m.slice(0, 4), mo = +m.slice(5, 7);
       const dim = MonthSheet.daysInMonth(y, mo);
-      const members = roster.all.map(p => {
+      const members = sheetRoster.map(p => {
         const sts = [];
         for(let d = 1; d <= dim; d++){
           sts.push(msStatusAt(m + '-' + String(d).padStart(2, '0'), p));
@@ -1130,7 +1136,7 @@ async function msBuild(force){
     msRender();
     const unk = models.map(x => ({ m: x.month + '월', days: x.unknown })).filter(x => x.days.length > 0);
     state.className = 'msState' + ((unk.length || !ok) ? ' warn' : '');
-    let txt = `${ban}반 · ` + models.map(x => x.year + '년 ' + x.month + '월').join(', ') + ' · 명단 ' + roster.all.length + '명<br>';
+    let txt = `${ban}반 · ` + models.map(x => x.year + '년 ' + x.month + '월').join(', ') + ' · 명단 ' + sheetRoster.length + '명(총무·소장 제외)<br>';
     txt += ok ? '구글 시트에 저장된 반장님 기록 + 이 폰 기록으로 채웠습니다.' : '시트를 불러오지 못해 <b>이 폰에 저장된 기록만</b>으로 만들었습니다.';
     if(unk.length) txt += '<br><b>' + unk.map(x => x.m + ' ' + MonthSheet.rangeText(x.days) + '일').join(' · ') + '</b>은 기록이 없어 비워 두었습니다.';
     if(!ok) txt += ' <button type="button" class="msRetry" data-retry="1">다시 불러오기</button>';

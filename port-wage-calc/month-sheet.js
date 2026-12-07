@@ -11,25 +11,39 @@
 
 /* ── 상태 정의 (색·표시·집계 구분) ──────────────────────────────
    count: work = 출근일수에 셈 / absent = 결근에 셈 / paid = 둘 다 아님(유급휴가) */
+/* 색은 월급명세서(남색 머리 #3B6EA5 · 회색 선 #CBD5E1)와 같은 톤의 파스텔로 맞춥니다. */
+var TONE = {
+  title:'3B6EA5',      /* 제목 띠 — 명세서 머리와 같은 남색 */
+  titleText:'FFFFFF',
+  headBg:'F1F5F9',     /* 날짜·요일 머리 — 명세서 항목명 칸 */
+  headText:'334155',
+  wdBg:'F8FAFC',
+  line:'CBD5E1',       /* 표 안쪽 선 */
+  frame:'334155',      /* 표 바깥 테두리 */
+  sat:'2563EB',
+  sun:'DC2626',
+  muted:'475569',
+  ink:'1E293B'
+};
 var ST = {
   in:      {label:'출근',     mark:'○', fill:'',        count:'work',   legend:false},
-  dang:    {label:'당직',     mark:'○', fill:'DDEBF7',  count:'work',   legend:false},
-  budang:  {label:'부당직',   mark:'○', fill:'DDEBF7',  count:'work',   legend:false},
-  oehang:  {label:'외부당직', mark:'○', fill:'DDEBF7',  count:'work',   legend:false},
-  vac:     {label:'휴가',     mark:'',  fill:'29ABE2',  count:'paid',   legend:true},
-  svac:    {label:'근속휴가', mark:'',  fill:'8FD3F4',  count:'paid',   legend:true},
-  fam:     {label:'경조사',   mark:'',  fill:'FFD966',  count:'paid',   legend:true},
-  trip:    {label:'퇴직여행', mark:'',  fill:'C6A0F6',  count:'paid',   legend:true},
-  away:    {label:'해외휴가', mark:'',  fill:'00B0F0',  count:'paid',   legend:true},
-  edu:     {label:'교육',     mark:'',  fill:'FFF2CC',  count:'paid',   legend:true},
-  inj:     {label:'산재',     mark:'X', fill:'92D050',  count:'absent', legend:true},
-  ind:     {label:'공상',     mark:'X', fill:'FFC7DC',  count:'absent', legend:true},
-  sick:    {label:'질병(병결)', mark:'X', fill:'F4B183', count:'absent', legend:true},
-  disc:    {label:'징계',     mark:'X', fill:'D9A0F0',  count:'absent', legend:true},
-  out:     {label:'일반 열외', mark:'X', fill:'C9A0DC',  count:'absent', legend:true}
+  dang:    {label:'당직',     mark:'○', fill:'D9E6F5',  count:'work',   legend:false},
+  budang:  {label:'부당직',   mark:'○', fill:'D9E6F5',  count:'work',   legend:false},
+  oehang:  {label:'외부당직', mark:'○', fill:'D9E6F5',  count:'work',   legend:false},
+  vac:     {label:'휴가',     mark:'',  fill:'B7D9F2',  count:'paid',   legend:true},
+  svac:    {label:'근속휴가', mark:'',  fill:'A9DCE2',  count:'paid',   legend:true},
+  fam:     {label:'경조사',   mark:'',  fill:'F8D9BE',  count:'paid',   legend:true},
+  trip:    {label:'퇴직여행', mark:'',  fill:'CFCDEF',  count:'paid',   legend:true},
+  away:    {label:'해외휴가', mark:'',  fill:'8DC5E6',  count:'paid',   legend:true},
+  edu:     {label:'교육',     mark:'',  fill:'FCEFB8',  count:'paid',   legend:true},
+  inj:     {label:'산재',     mark:'X', fill:'C3E1AE',  count:'absent', legend:true},
+  ind:     {label:'공상',     mark:'X', fill:'F6BCCB',  count:'absent', legend:true},
+  sick:    {label:'질병(병결)', mark:'X', fill:'EEB994', count:'absent', legend:true},
+  disc:    {label:'징계',     mark:'X', fill:'DEBFEC',  count:'absent', legend:true},
+  out:     {label:'일반 열외', mark:'X', fill:'C9CCDC',  count:'absent', legend:true}
 };
 var LEGEND = [
-  {fill:'FFFF00', label:'결근(사유 없음)', note:'X'},
+  {fill:'F9C97C', label:'결근(사유 없음)', note:'X'},
   {fill:ST.vac.fill,  label:'휴가(유급)'},
   {fill:ST.svac.fill, label:'근속휴가(유급)'},
   {fill:ST.fam.fill,  label:'경조사(유급)'},
@@ -257,16 +271,19 @@ Styles.prototype.fill = function(rgb){
   this._fill[key] = id;
   return id;
 };
-Styles.prototype.border = function(kind){
+Styles.prototype.border = function(kind, color){
   kind = kind || 'thin';
-  if(this._border[kind] != null) return this._border[kind];
+  var col = String(color || (kind === 'medium' ? TONE.frame : TONE.line)).replace('#', '').toUpperCase();
+  if(col.length === 8) col = col.slice(2);
+  var key = kind + '|' + col;
+  if(this._border[key] != null) return this._border[key];
   var id = this.borders.length, side;
   if(kind === 'none') side = '<left/><right/><top/><bottom/><diagonal/>';
   else side = ['left', 'right', 'top', 'bottom'].map(function(p){
-    return '<' + p + ' style="' + kind + '"><color rgb="FF000000"/></' + p + '>';
+    return '<' + p + ' style="' + kind + '"><color rgb="FF' + col + '"/></' + p + '>';
   }).join('') + '<diagonal/>';
   this.borders.push('<border>' + side + '</border>');
-  this._border[kind] = id;
+  this._border[key] = id;
   return id;
 };
 Styles.prototype.xf = function(fontId, fillId, borderId, h, v, wrap, rot){
@@ -311,29 +328,29 @@ function buildSheet(model, S, ctx, sheetIndex){
   }
   function rowH(r, h){ if(!rows[r]) rows[r] = {cells:{}}; rows[r].h = h; }
 
-  /* 스타일 묶음 */
-  var sTitle   = S.xf(S.font(20, true, '000000'), S.fill('FFFF00'), S.border('medium'), 'center', 'center');
-  var sConfH   = S.xf(S.font(8, false, '333333'), 0, S.border('thin'), 'center', 'center');
-  var sConf    = S.xf(S.font(8, true, '000000'), 0, S.border('thin'), 'center', 'top', true);
-  var sHead    = S.xf(S.font(9, true, '000000'), 0, S.border('thin'), 'center', 'center');
-  var sHeadSat = S.xf(S.font(9, true, '0070C0'), 0, S.border('thin'), 'center', 'center');
-  var sHeadSun = S.xf(S.font(9, true, 'C00000'), 0, S.border('thin'), 'center', 'center');
-  var sWd      = S.xf(S.font(8, false, '000000'), 0, S.border('thin'), 'center', 'center');
-  var sWdSat   = S.xf(S.font(8, false, '0070C0'), 0, S.border('thin'), 'center', 'center');
-  var sWdSun   = S.xf(S.font(8, false, 'C00000'), 0, S.border('thin'), 'center', 'center');
-  var sNo      = S.xf(S.font(8, false, '000000'), 0, S.border('thin'), 'center', 'center');
-  var sName    = S.xf(S.font(9, false, '000000'), 0, S.border('thin'), 'center', 'center');
-  var sCount   = S.xf(S.font(9, true, '000000'), 0, S.border('thin'), 'center', 'center');
-  var sNote    = S.xf(S.font(8, false, '000000'), 0, S.border('thin'), 'left', 'center', false);
-  var sNoteTxt = S.xf(S.font(8, false, '555555'), 0, S.border('none'), 'left', 'center');
-  var sLegend  = S.xf(S.font(8, false, '000000'), 0, S.border('thin'), 'left', 'center');
+  /* 스타일 묶음 — 월급명세서 톤(남색 제목·회색 머리·파스텔 사유색) */
+  var sTitle   = S.xf(S.font(15, true, TONE.titleText), S.fill(TONE.title), S.border('medium', TONE.frame), 'center', 'center');
+  var sConfH   = S.xf(S.font(8, false, TONE.muted), S.fill(TONE.headBg), S.border('thin'), 'center', 'center');
+  var sConf    = S.xf(S.font(8, true, TONE.headText), S.fill(TONE.wdBg), S.border('thin'), 'center', 'top', true);
+  var sHead    = S.xf(S.font(9, true, TONE.headText), S.fill(TONE.headBg), S.border('thin'), 'center', 'center');
+  var sHeadSat = S.xf(S.font(9, true, TONE.sat), S.fill(TONE.headBg), S.border('thin'), 'center', 'center');
+  var sHeadSun = S.xf(S.font(9, true, TONE.sun), S.fill(TONE.headBg), S.border('thin'), 'center', 'center');
+  var sWd      = S.xf(S.font(8, false, TONE.muted), S.fill(TONE.wdBg), S.border('thin'), 'center', 'center');
+  var sWdSat   = S.xf(S.font(8, false, TONE.sat), S.fill(TONE.wdBg), S.border('thin'), 'center', 'center');
+  var sWdSun   = S.xf(S.font(8, false, TONE.sun), S.fill(TONE.wdBg), S.border('thin'), 'center', 'center');
+  var sNo      = S.xf(S.font(8, false, TONE.muted), S.fill(TONE.wdBg), S.border('thin'), 'center', 'center');
+  var sName    = S.xf(S.font(9, true, TONE.ink), S.fill(TONE.wdBg), S.border('thin'), 'center', 'center');
+  var sCount   = S.xf(S.font(9, true, TONE.ink), S.fill(TONE.headBg), S.border('thin'), 'center', 'center');
+  var sNote    = S.xf(S.font(8, false, TONE.headText), 0, S.border('thin'), 'left', 'center', false);
+  var sNoteTxt = S.xf(S.font(8, false, TONE.muted), 0, S.border('none'), 'left', 'center');
+  var sLegend  = S.xf(S.font(8, false, TONE.headText), 0, S.border('thin'), 'left', 'center');
   var dayStyle = {};                   /* 'in' + fill → 스타일 */
   function dayS(st){
     var meta = ST[st] || ST.in;
     var key = st + '|' + meta.fill;
     if(dayStyle[key] == null){
       var f = meta.fill ? S.fill(meta.fill) : 0;
-      dayStyle[key] = S.xf(S.font(st === 'in' ? 9 : 9, false, '000000'), f, S.border('thin'), 'center', 'center');
+      dayStyle[key] = S.xf(S.font(9, false, TONE.ink), f, S.border('thin'), 'center', 'center');
     }
     return dayStyle[key];
   }
@@ -395,7 +412,7 @@ function buildSheet(model, S, ctx, sheetIndex){
 
   /* 안내 줄 */
   var noteRow = r + 1;
-  var noteTxt = '※ ○ = 출근(당직 포함), X = 결근·사유별 색. 출근일수는 ○ 표시 날짜 수이고, 유급휴가(휴가·근속휴가·경조사·퇴직여행·해외휴가·교육)는 결근에 넣지 않습니다.';
+  var noteTxt = '※ ○ = 출근(당직 포함), X = 결근·사유별 색. 출근일수는 ○ 표시 날짜 수이고, 유급휴가(휴가·근속휴가·경조사·퇴직여행·해외휴가·교육)는 결근에 넣지 않습니다. 총무·소장은 상시근무라 명단에서 뺐습니다.';
   if(model.unknown.length){
     noteTxt += '  기록이 없는 날: ' + rangeText(model.unknown) + '일';
   }
@@ -585,6 +602,7 @@ function download(models, filename){
 
 global.MonthSheet = {
   ST: ST,
+  TONE: TONE,
   LEGEND: LEGEND,
   WD: WD,
   make: make,
