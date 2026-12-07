@@ -605,7 +605,7 @@ let defaultWage = parseNum(loadJSON(LS_WAGE, DEFAULT_LABOR_WAGE)) || DEFAULT_LAB
 
 /* ── 하역사 · 작업위치 프리셋 (최근 입력한 값이 앞에 쌓입니다) ── */
 const VENDOR_PRESETS = ['통운','동방','동원','세방','고려','대주','한진'];
-const PLACE_PRESETS  = ['YYP','YMP','1P','2P','3P','4P','5P','6P','7P','8P','9P','22P','61P','62P','63P','64P','65P','CP','야적장','석탄사업소','6부두'];
+const PLACE_PRESETS  = ['1부두','2부두','3부두','염포','용연','석탄','YYP','YMP','1P','2P','3P','4P','5P','6P','7P','8P','9P','22P','61P','62P','63P','64P','65P','CP','야적장','석탄사업소','6부두'];
 const LS_VENDORS = 'pw_vendors_v1';
 const LS_PLACES  = 'pw_places_v1';
 let recentVendors = loadJSON(LS_VENDORS, []); if(!Array.isArray(recentVendors)) recentVendors = [];
