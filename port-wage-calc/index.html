@@ -1446,11 +1446,27 @@ function attPay(a){
   return attField(a) + attPaidAll(a);
 }
 function attUrl(){ return 'attendance.html?date=' + encodeURIComponent(currentDate); }
+/* 그 날짜의 임금 계산 인원 — 출근 기록이 없으면 전원 출근(117명)이 기본값 */
+function defaultWorkersForDate(date){
+  const a = attFor(date);
+  const n = a ? attPay(a) : 0;
+  return (Number.isFinite(n) && n > 0) ? Math.max(1, Math.round(n)) : DEFAULT_WORKERS;
+}
+/* 날짜를 바꿀 때·처음 열 때 인원을 그 날짜 기준으로 맞춘다 */
+function applyDateWorkers(){
+  const n = defaultWorkersForDate(currentDate);
+  if(workers !== n){
+    workers = n;
+    saveJSON(LS_WORKERS, workers);
+  }
+  renderSum();
+}
 function updateAttLink(){
   const a = $('attLink');
   if(a) a.href = attUrl();
 }
 let sheetNote = '';        // 마지막 '시트에서 불러오기' 결과 문구(탭을 옮겨도 유지)
+let urlWorkersPinned = false;   // 주소의 ?workers= 로 인원을 지정받았으면 그 값을 지킨다
 function updateAttHint(){
   const el = $('attHint');
   if(!el) return;
@@ -1469,7 +1485,7 @@ function updateAttHint(){
       + (whyCnt ? ` (${whyCnt})` : '');
     el.style.color = '#0f7a4d';
   }else{
-    el.textContent = '이 날짜 출근 체크 기록이 없습니다 — [출근 인원 체크 페이지]에서 번호로 체크하세요.';
+    el.textContent = `출근 체크 ${dateKo(currentDate)} 기록이 없어 전원 출근(${DEFAULT_WORKERS}명) 기준으로 계산합니다 — 다르면 [출근 인원 체크 페이지]에서 번호로 체크하세요.`;
     el.style.color = '#94a3b8';
   }
 }
@@ -1920,7 +1936,7 @@ $('dateInput').onchange = ()=>{
   currentDate = $('dateInput').value || todayStr();
   sheetNote = '';
   saveJSON(LS_DATE, currentDate);
-  renderSum();
+  applyDateWorkers();          /* 그 날짜 출근 기록이 없으면 전원 출근(117명) */
   loadSheetWorkers({ silent:true });
 };
 
@@ -1938,7 +1954,7 @@ $('dateInput').onchange = ()=>{
     touched = true;
   }
   const w = parseInt(q.get('workers'), 10);
-  if(w > 0){ workers = w; saveJSON(LS_WORKERS, workers); appliedW = w; touched = true; }
+  if(w > 0){ workers = w; saveJSON(LS_WORKERS, workers); appliedW = w; touched = true; urlWorkersPinned = true; }
   const fld = parseInt(q.get('field'), 10), aw = parseInt(q.get('away'), 10);
   if(aw > 0) appliedAway = aw;
   else if(w > 0){
@@ -1948,6 +1964,7 @@ $('dateInput').onchange = ()=>{
   if(fld > 0) appliedField = fld;
   if(touched){
     try{ history.replaceState(null, '', location.pathname); }catch(e){}
+    if(!(w > 0)) applyDateWorkers();   /* 날짜만 바뀌었으면 그 날짜 출근 기준으로 */
     setTimeout(()=>{
       const f = appliedField > 0 ? appliedField : (appliedW - appliedAway);
       toast(appliedW
@@ -1966,7 +1983,7 @@ $('laborWage').value = fmtWage(defaultWage);
 $('wageInput').value = fmtWage(defaultWage);
 updateLaborPreview();
 updateBulkPreview();
-renderSum();
+if(urlWorkersPinned) renderSum(); else applyDateWorkers();   /* 출근 기록 없는 날은 전원 출근(117명) = 디폴트 */
 renderPrices();
 setTimeout(()=>loadSheetWorkers({ silent:true }), 200);
 </script>
