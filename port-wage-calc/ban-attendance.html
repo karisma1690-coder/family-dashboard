@@ -1109,16 +1109,23 @@ async function msBuild(force){
         /* 번호 칸 — 신호수(우)·반원(반)은 자기 번호, 간부는 번호가 없어 비웁니다 */
         return { kind: p.g, label: p.label, name: nameOf(p), statuses: sts, no: p.g === 's' ? '' : p.n };
       });
-      models.push(MonthSheet.make({ ban: ban, year: y, month: mo, members: members,
+      /* 그날 반장님이 저장한 기록이 있는지 (기간 등록만 걸린 날은 '기록 없음') */
+      const known = [];
+      for(let d = 1; d <= dim; d++){
+        const ds = m + '-' + String(d).padStart(2, '0');
+        const day = msDayOf(ds);
+        known.push(!!dayMap(ds, ban) || !!(day && day.bans && day.bans[ban]));
+      }
+      models.push(MonthSheet.make({ ban: ban, year: y, month: mo, members: members, known: known,
         stamps: { leader: leader, chief: chief, director: director } }));
     }
     msModels = models;
     msRender();
-    const unk = models.map(x => ({ m: x.month + '월', d: x.unknown.length })).filter(x => x.d > 0);
+    const unk = models.map(x => ({ m: x.month + '월', days: x.unknown })).filter(x => x.days.length > 0);
     state.className = 'msState' + ((unk.length || !ok) ? ' warn' : '');
     let txt = `${ban}반 · ` + models.map(x => x.year + '년 ' + x.month + '월').join(', ') + ' · 명단 ' + roster.all.length + '명<br>';
     txt += ok ? '구글 시트에 저장된 반장님 기록 + 이 폰 기록으로 채웠습니다.' : '시트를 불러오지 못해 <b>이 폰에 저장된 기록만</b>으로 만들었습니다.';
-    if(unk.length) txt += '<br><b>' + unk.map(x => x.m + ' ' + x.d + '일').join(' · ') + '</b>은 기록이 없어 비워 두었습니다.';
+    if(unk.length) txt += '<br><b>' + unk.map(x => x.m + ' ' + MonthSheet.rangeText(x.days) + '일').join(' · ') + '</b>은 기록이 없어 비워 두었습니다.';
     state.innerHTML = txt;
   }catch(e){
     state.className = 'msState err';
@@ -1164,7 +1171,7 @@ function msPageHTML(m){
     h += '<td class="wk">' + mm.work + '</td><td class="wk">' + mm.absent + '</td><td class="nt">' + (mm.note || '') + '</td></tr>';
   });
   h += '<tr class="msFoot"><td colspan="' + (D + 5) + '">※ ○ = 출근(당직 포함) · X = 결근·사유별 색 · 출근일수는 ○ 날짜 수이고, 유급휴가(휴가·근속휴가·경조사·퇴직여행·해외휴가·교육)는 결근에 넣지 않습니다.' +
-       (m.unknown.length ? '  기록이 없는 날: ' + m.unknown.map(d => d + '일').join(', ') : '') + '</td></tr>';
+       (m.unknown.length ? '  기록이 없는 날: ' + MonthSheet.rangeText(m.unknown) + '일' : '') + '</td></tr>';
   h += '</tbody></table>';
   h += '<table class="msLegend">' + MonthSheet.LEGEND.map(l =>
     '<tr><td class="sw" style="background:#' + l.fill + '"></td><td>' + l.label + '</td></tr>').join('') + '</table>';

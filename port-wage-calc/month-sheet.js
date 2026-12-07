@@ -68,6 +68,7 @@ function make(opts){
     days.push({d:d, wd:WD[wd], sat:wd === 6, sun:wd === 0});
   }
   var unknown = [];
+  var known = Array.isArray(o.known) ? o.known : null;
   var members = (o.members || []).map(function(m, i){
     var sts = [];
     for(var k = 0; k < n; k++){
@@ -94,8 +95,8 @@ function make(opts){
     };
   });
   for(var d2 = 0; d2 < n; d2++){
-    var any = members.some(function(m){ return !!m.statuses[d2]; });
-    if(!any) unknown.push(d2 + 1);
+    var ok = known ? !!known[d2] : members.some(function(m){ return !!m.statuses[d2]; });
+    if(!ok) unknown.push(d2 + 1);
   }
   return {
     ban: ban,
@@ -108,6 +109,19 @@ function make(opts){
     unknown: unknown,
     stamps: o.stamps || {}
   };
+}
+
+/* 날짜 배열 → '1~3, 8~31' 처럼 줄여 쓴다 */
+function rangeText(days){
+  var list = (days || []).slice().sort(function(a, b){ return a - b; });
+  var out = [], i = 0;
+  while(i < list.length){
+    var j = i;
+    while(j + 1 < list.length && list[j + 1] === list[j] + 1) j++;
+    out.push(i === j ? String(list[i]) : list[i] + '~' + list[j]);
+    i = j + 1;
+  }
+  return out.join(', ');
 }
 
 /* 상태 배열 → 비고 글 (휴가(9~11), 산재(1~31)) */
@@ -383,7 +397,7 @@ function buildSheet(model, S, ctx, sheetIndex){
   var noteRow = r + 1;
   var noteTxt = '※ ○ = 출근(당직 포함), X = 결근·사유별 색. 출근일수는 ○ 표시 날짜 수이고, 유급휴가(휴가·근속휴가·경조사·퇴직여행·해외휴가·교육)는 결근에 넣지 않습니다.';
   if(model.unknown.length){
-    noteTxt += '  기록이 없는 날: ' + model.unknown.map(function(d){ return d + '일'; }).join(', ');
+    noteTxt += '  기록이 없는 날: ' + rangeText(model.unknown) + '일';
   }
   put(noteRow, COL_NO, noteTxt, sNoteTxt, 'str');
   rowH(noteRow, 14);
@@ -575,6 +589,7 @@ global.MonthSheet = {
   WD: WD,
   make: make,
   noteOf: noteOf,
+  rangeText: rangeText,
   xlsx: xlsx,
   download: download,
   daysInMonth: daysInMonth,
