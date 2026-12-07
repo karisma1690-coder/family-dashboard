@@ -59,6 +59,12 @@
           overflowSample: over.slice(0,15)
         };
         document.getElementById('rep').textContent = JSON.stringify(out, null, 2);
+        if (location.search.indexOf('scroll=report') >= 0 && d.getElementById('reportCard')) {
+          d.getElementById('reportCard').scrollIntoView({block:'center'});
+        }
+        if (location.search.indexOf('scroll=foot') >= 0 && d.querySelector('.foot')) {
+          d.querySelector('.foot').scrollIntoView({block:'center'});
+        }
       }catch(e){
         document.getElementById('rep').textContent = 'MEASURE FAIL: ' + e;
       }
