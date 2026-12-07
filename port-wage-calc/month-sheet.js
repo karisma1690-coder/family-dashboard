@@ -314,7 +314,7 @@ function buildSheet(model, S, ctx, sheetIndex){
   /* 스타일 묶음 */
   var sTitle   = S.xf(S.font(20, true, '000000'), S.fill('FFFF00'), S.border('medium'), 'center', 'center');
   var sConfH   = S.xf(S.font(8, false, '333333'), 0, S.border('thin'), 'center', 'center');
-  var sConf    = S.xf(S.font(8, true, '000000'), 0, S.border('thin'), 'center', 'center', true);
+  var sConf    = S.xf(S.font(8, true, '000000'), 0, S.border('thin'), 'center', 'top', true);
   var sHead    = S.xf(S.font(9, true, '000000'), 0, S.border('thin'), 'center', 'center');
   var sHeadSat = S.xf(S.font(9, true, '0070C0'), 0, S.border('thin'), 'center', 'center');
   var sHeadSun = S.xf(S.font(9, true, 'C00000'), 0, S.border('thin'), 'center', 'center');
@@ -358,7 +358,7 @@ function buildSheet(model, S, ctx, sheetIndex){
     put(2, b.c, b.role + '\n' + b.name, sConf, 'str');
     b.row = 2;
   });
-  rowH(2, 48);
+  rowH(2, 54);
 
   /* 3~4행 날짜 머리 */
   put(3, COL_NO, '번호', sHead, 'str');
@@ -478,7 +478,7 @@ function drawingXml(boxes, relIds, widths){
     var ext = emu(sizePx);
     return '<xdr:oneCellAnchor>' +
       '<xdr:from><xdr:col>' + (b.c - 1) + '</xdr:col><xdr:colOff>' + emu(offX) + '</xdr:colOff>' +
-      '<xdr:row>' + (b.row - 1) + '</xdr:row><xdr:rowOff>' + emu(4) + '</xdr:rowOff></xdr:from>' +
+      '<xdr:row>' + (b.row - 1) + '</xdr:row><xdr:rowOff>' + emu(26) + '</xdr:rowOff></xdr:from>' +
       '<xdr:ext cx="' + ext + '" cy="' + ext + '"/>' +
       '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="' + (i + 2) + '" name="도장' + (i + 1) + '"/>' +
       '<xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>' +
