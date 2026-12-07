@@ -1696,6 +1696,7 @@ $('btnSave').addEventListener('click', async ()=>{
   btn.textContent = label;
   if(sres.ok){
     markSaved();
+    msData = null;                 /* 다음 월출근부에서 시트를 새로 읽는다 */
     toast('저장 완료 — 구글 시트에 반영했습니다');
   }else{
     $('saveLine').hidden = false;
