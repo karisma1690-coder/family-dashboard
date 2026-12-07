@@ -265,13 +265,16 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
             <input class="txt" id="bulkVendor" list="vendorPresets" placeholder="예) 통운" autocomplete="off">
           </div>
           <div>
-            <label class="f" for="bulkPlace">작업위치</label>
-            <input class="txt" id="bulkPlace" list="placePresets" placeholder="예) 22P" autocomplete="off">
+            <label class="f" for="bulkPlace">작업위치 <span style="font-weight:600;color:#94a3b8">직접 입력 가능</span></label>
+            <input class="txt" id="bulkPlace" list="placePresets" placeholder="예) 2부두 / 22P" autocomplete="off">
+            <button class="btn ghost sm" id="btnSavePlace" type="button" style="width:100%;margin-top:5px">＋ 이 위치 저장</button>
           </div>
         </div>
 
-        <label class="f" for="itemSel">품목</label>
-        <select id="itemSel"></select>
+        <label class="f" for="itemSel">품목 <span style="font-weight:600;color:#94a3b8">목록에 없으면 이름을 그대로 적으세요</span></label>
+        <input class="txt" id="itemSel" list="itemList" placeholder="예) 소금 · 새 품목은 이름을 직접 입력" autocomplete="off">
+        <datalist id="itemList"></datalist>
+        <button class="btn ghost sm" id="btnSaveItem" type="button" style="width:100%;margin-top:6px">＋ 지금 적은 품목·단가를 단가표에 저장</button>
 
         <label class="f">작업 구분 <span style="font-weight:600;color:#94a3b8">2026 단가표 구분</span></label>
         <div class="chips" id="kindChips">
@@ -684,49 +687,42 @@ document.querySelectorAll('#modeSeg button').forEach(b=>{
 
 /* ══════════ 품목 select ══════════ */
 function renderItemOptions(){
-  const sel = $('itemSel');
-  const prev = sel.value;
-  sel.innerHTML = '';
-  // 그룹: 저장된 group 값 기준 (사용자 추가 품목은 '직접 추가')
-  const groups = [];
-  prices.forEach(p=>{
-    const g = p.group || '직접 추가';
-    let found = groups.find(x=>x.name===g);
-    if(!found){ found = {name:g, items:[]}; groups.push(found); }
-    found.items.push(p);
-  });
-  groups.forEach(g=>{
-    const og = document.createElement('optgroup');
-    og.label = g.name;
-    g.items.forEach(p=>{
-      const o = document.createElement('option');
-      o.value = p.name;
-      o.textContent = p.name + (priceRateFor(p,'both') ? ' · ' + nf(priceRateFor(p,'both')) + '원/톤' : '');
-      og.appendChild(o);
-    });
-    sel.appendChild(og);
-  });
-  if(prev && prices.some(p=>p.name===prev)) sel.value = prev;
+  const inp = $('itemSel');
+  const prev = inp.value;
+  // 품목 목록은 datalist 로 — 목록에서 고르거나 이름을 그대로 적을 수 있습니다.
+  $('itemList').innerHTML = prices.map(p=>{
+    const r = priceRateFor(p,'both');
+    return `<option value="${escapeHtml(p.name)}">${escapeHtml(p.group || '')}${r ? ' · ' + nf(r) + '원/톤' : ''}</option>`;
+  }).join('');
+  if(!prev && prices[0]) inp.value = prices[0].name;
   applyItemRates();
 }
 
-function currentItem(){ return prices.find(p=>p.name === $('itemSel').value) || prices[0] || {}; }
+function currentItem(){
+  const nm = ($('itemSel').value || '').trim();
+  return prices.find(p=>p.name === nm) || null;
+}
 
 function fmtRate(v){
   return (v==null || v==='') ? '' : String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 function applyItemRates(){
   const it = currentItem();
-  $('r-ship').value  = fmtRate(it.ship);
-  $('r-shore').value = fmtRate(it.shore);
-  $('r-ud').value    = fmtRate(it.ud);
-  $('r-uu').value    = fmtRate(it.uu);
-  $('r-in').value    = fmtRate(it.inbound);
-  $('r-load').value  = fmtRate(it.load);
-  $('r-pick').value  = fmtRate(it.etc && it.etc.pick);
-  $('r-pack').value  = fmtRate(it.etc && it.etc.pack);
-  const srcLabel = !it.src ? '' : (it.src==='2026' ? '· 2026 공식 단가' : it.src==='2023' ? '· 2023 단가표 유지' : '· 직접 수정');
-  $('rateNote').textContent = (it.code ? '['+it.code+'] ' : '') + srcLabel;
+  const rateOf = k => !it ? '' : (k==='in' ? it.inbound : k==='pick' ? (it.etc && it.etc.pick) : k==='pack' ? (it.etc && it.etc.pack) : it[k]);
+  $('r-ship').value  = fmtRate(rateOf('ship'));
+  $('r-shore').value = fmtRate(rateOf('shore'));
+  $('r-ud').value    = fmtRate(rateOf('ud'));
+  $('r-uu').value    = fmtRate(rateOf('uu'));
+  $('r-in').value    = fmtRate(rateOf('in'));
+  $('r-load').value  = fmtRate(rateOf('load'));
+  $('r-pick').value  = fmtRate(rateOf('pick'));
+  $('r-pack').value  = fmtRate(rateOf('pack'));
+  if(!it){
+    $('rateNote').textContent = '새 품목 · 단가를 직접 넣어 주세요';
+  }else{
+    const srcLabel = !it.src ? '' : (it.src==='2026' ? '· 2026 공식 단가' : it.src==='2023' ? '· 2023 단가표 유지' : '· 직접 수정');
+    $('rateNote').textContent = (it.code ? '['+it.code+'] ' : '') + srcLabel;
+  }
   syncRateCells();
   updateBulkPreview();
 }
@@ -765,6 +761,39 @@ function kindLabel(){
 }
 
 $('itemSel').onchange = applyItemRates;
+$('itemSel').addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); applyItemRates(); } });
+/* 목록에 있는 품목 이름을 그대로 적으면 그 단가를 바로 채웁니다 */
+$('itemSel').addEventListener('input', ()=>{
+  const nm = ($('itemSel').value || '').trim();
+  if(prices.some(p=>p.name === nm)) applyItemRates();
+});
+/* 지금 적은 품목과 단가를 단가표에 저장 (새 품목이면 새로 추가) */
+$('btnSaveItem').onclick = ()=>{
+  const nm = ($('itemSel').value || '').trim();
+  if(!nm){ toast('품목 이름을 먼저 적어 주세요'); return; }
+  const rates = {
+    ship: parseNum($('r-ship').value), shore: parseNum($('r-shore').value),
+    ud: parseNum($('r-ud').value), uu: parseNum($('r-uu').value),
+    inbound: parseNum($('r-in').value), load: parseNum($('r-load').value),
+    etc: { pick: parseNum($('r-pick').value), pack: parseNum($('r-pack').value) }
+  };
+  const exist = prices.find(p=>p.name === nm);
+  if(exist){
+    Object.assign(exist, rates, {src:'수정'});
+    if(exist.etc) exist.etc = Object.assign({}, exist.etc, {pick: rates.etc.pick, pack: rates.etc.pack});
+  }else{
+    prices.push(normalizePrice(Object.assign({name:nm, code:'', group:'직접 추가', src:'직접'}, rates)));
+  }
+  saveJSON(LS_PRICES, prices);
+  renderPrices(); renderItemOptions();
+  toast(exist ? `'${nm}' 단가를 저장했습니다` : `'${nm}' 품목을 단가표에 추가했습니다`);
+};
+$('btnSavePlace').onclick = ()=>{
+  const v = ($('bulkPlace').value || '').trim();
+  if(!v){ toast('작업위치를 먼저 적어 주세요'); return; }
+  rememberPreset('place', v);
+  toast(`작업위치 '${v}'를 저장했습니다 — 다음부터 목록에 나옵니다`);
+};
 document.querySelectorAll('#kindChips button').forEach(b=>{
   b.onclick = ()=>{
     kind = b.dataset.k;
@@ -830,7 +859,7 @@ function updateBulkPreview(){
 
 $('addBulk').onclick = ()=>{
   const c = calcBulk();
-  const it = currentItem();
+  const typedName = ($('itemSel').value || '').trim();
   if(!c.amount || c.amount<=0){ toast('물량과 단가를 입력해 주세요'); return; }
   const timeTxt = [];
   if(c.day) timeTxt.push('주간 '+nf(c.day)+'톤');
@@ -844,7 +873,7 @@ $('addBulk').onclick = ()=>{
     id: 'e'+Date.now()+Math.random().toString(36).slice(2,6),
     date: currentDate,
     kind: 'bulk',
-    name: it.name || '품목',
+    name: typedName || '품목',
     vendor: vendor,
     place: place,
     desc: kindLabel()+' · '+timeTxt.join(' · '),
@@ -1208,6 +1237,7 @@ function editRowHtml(e){
     ${calc}
     <div class="b">
       <button class="no" data-cancel="${e.id}">취소</button>
+      ${isLabor ? '' : `<button class="no" data-saveprice="${e.id}" title="지금 적은 품목명과 단가를 단가표에 저장합니다">단가표에 저장</button>`}
       <button class="ok" data-save="${e.id}">저장</button>
     </div>
   </div>`;
@@ -1235,6 +1265,27 @@ function bindEntryActions(){
   });
   root.querySelectorAll('[data-cancel]').forEach(b=>{
     b.onclick = ()=>{ editingId = null; renderSum(); };
+  });
+  root.querySelectorAll('[data-saveprice]').forEach(b=>{
+    b.onclick = ()=>{
+      const id = b.dataset.saveprice;
+      const box = root.querySelector(`[data-editbox="${id}"]`);
+      if(!box) return;
+      const nm = panelText(box,'name').trim();
+      if(!nm){ toast('품목 이름을 먼저 적어 주세요'); return; }
+      const rate = parseNum(panelText(box,'rate'));
+      const exist = prices.find(p=>p.name === nm);
+      if(exist){ exist.src = '수정'; }
+      else { prices.push(normalizePrice({name:nm, code:'', group:'직접 추가', src:'직접'})); }
+      const it = prices.find(p=>p.name === nm);
+      const kindKey = panelText(box,'jobKind') || 'both';
+      const field = kindKey === 'in' ? 'inbound' : kindKey === 'load' ? 'load' : kindKey === 'uu' ? 'uu' : kindKey === 'ud' ? 'ud' : kindKey === 'shore' ? 'shore' : kindKey === 'pick' ? null : kindKey === 'pack' ? null : 'ship';
+      if(kindKey === 'pick' || kindKey === 'pack'){ it.etc = it.etc || {}; it.etc[kindKey] = rate; }
+      else if(field){ it[field] = rate; }
+      saveJSON(LS_PRICES, prices);
+      renderPrices();
+      toast(`'${nm}' ${nf(rate)}원/톤을 단가표에 저장했습니다`);
+    };
   });
   root.querySelectorAll('[data-save]').forEach(b=>{
     b.onclick = ()=>{
