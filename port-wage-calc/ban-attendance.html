@@ -265,6 +265,7 @@ details.help .body b{color:#0b2545}
 /* ══ 월출근부 (엑셀 양식 · 인쇄) ══ */
 /* 월출근부를 볼 때는 넓은 화면에서 카드를 넓게 (휴대폰은 그대로) */
 body.ms-wide main{max-width:1240px}
+.msRetry{margin-top:6px;border:1.5px solid #a9c6f7;background:#fff;color:#1653a5;border-radius:8px;padding:3px 9px;font-size:11.5px;font-weight:800;cursor:pointer}
 .msCtrl{display:grid;gap:8px;margin-bottom:10px}
 .msRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .msRow label{display:block;font-size:11.5px;font-weight:800;color:#64748b}
@@ -1069,17 +1070,20 @@ async function msFetch(force){
   if(msData && !force) return true;
   msDataErr = '';
   if(typeof BanSheet === 'undefined'){ msDataErr = 'ban-sheet.js 를 불러오지 못했습니다'; return false; }
-  try{
-    msData = await BanSheet.fetchAll(12000);
-    Object.keys(msDayCache).forEach(k => { delete msDayCache[k]; });
-    const t = new Date();
-    msDataAt = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
-    return true;
-  }catch(e){
-    msData = null;
-    msDataErr = String((e && e.message) || e || '');
-    return false;
+  for(let attempt = 0; attempt < 2; attempt++){
+    try{
+      const d = await BanSheet.fetchAll(20000);
+      msData = d;
+      Object.keys(msDayCache).forEach(k => { delete msDayCache[k]; });
+      const t = new Date();
+      msDataAt = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+      return true;
+    }catch(e){
+      msDataErr = String((e && e.message) || e || '');
+      if(attempt === 0) await new Promise(r => setTimeout(r, 900));
+    }
   }
+  return false;
 }
 
 async function msBuild(force){
@@ -1128,6 +1132,7 @@ async function msBuild(force){
     let txt = `${ban}반 · ` + models.map(x => x.year + '년 ' + x.month + '월').join(', ') + ' · 명단 ' + roster.all.length + '명<br>';
     txt += ok ? '구글 시트에 저장된 반장님 기록 + 이 폰 기록으로 채웠습니다.' : '시트를 불러오지 못해 <b>이 폰에 저장된 기록만</b>으로 만들었습니다.';
     if(unk.length) txt += '<br><b>' + unk.map(x => x.m + ' ' + MonthSheet.rangeText(x.days) + '일').join(' · ') + '</b>은 기록이 없어 비워 두었습니다.';
+    if(!ok) txt += ' <button type="button" class="msRetry" data-retry="1">다시 불러오기</button>';
     state.innerHTML = txt;
   }catch(e){
     state.className = 'msState err';
@@ -1186,6 +1191,10 @@ function msRender(){
   box.innerHTML = msModels.length ? msModels.map(msPageHTML).join('') : '';
 }
 
+$('msState').addEventListener('click', e => {
+  const b = e.target.closest ? e.target.closest('[data-retry]') : null;
+  if(b) msBuild(true);
+});
 $('msMonth').value = currentDate.slice(0, 7);
 $('msMonth').addEventListener('change', () => { msBuild(false); });
 $('msCount').addEventListener('change', () => { msBuild(false); });
