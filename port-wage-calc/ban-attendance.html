@@ -166,6 +166,13 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .gsTotal div.sum{background:#0f7a4d;border-color:#0f7a4d;color:#c7f0da}
 .gsTotal div.sum b{color:#fff}
 .gsTotal div.sum b i{color:#d9f5e6}
+/* 인당 공수 (가용/체크 기준) */
+.gsPer{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:-3px 0 11px}
+.gsPer div{background:#edf5ff;border:1px solid #cfe0f5;border-radius:11px;padding:7px 10px;font-size:11px;font-weight:800;color:#5c7391;min-width:0}
+.gsPer div .v{display:block;font-size:20px;color:#0b2545;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.2;margin-top:1px}
+.gsPer div .v i{font-style:normal;font-size:10.5px;font-weight:800;color:#7d93ad;margin-left:2px}
+.gsPer div .k b{color:#0b2545;font-variant-numeric:tabular-nums}
+@media (max-width:360px){.gsPer{grid-template-columns:1fr}}
 .gsTop{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:12px}
 .gcellGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:6px}
 .gcell{border:1.5px solid var(--line);border-radius:11px;background:#fff;padding:5px 5px 6px;text-align:center}
@@ -178,6 +185,11 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .gcell .bs button:active{transform:scale(.96)}
 .gcell .bs button.on[data-slot="d"]{border-color:#0f7a4d;background:#e7f7ee;color:#0b6a43}
 .gcell .bs button.on[data-slot="n"]{border-color:#1d4ed8;background:#e7edff;color:#1d4ed8}
+.gcell .gt{font-size:9.5px;font-weight:800;color:#94a3b8;margin-top:3px;line-height:1.2;letter-spacing:-.03em;white-space:nowrap}
+.gcell .gt b{color:#0b2545;font-variant-numeric:tabular-nums}
+.gcell .gt.on b{color:#0f7a4d}
+.gcell .gt.two b{color:#1d4ed8}
+.gcell .gt.blocked{color:#b7a8cd}
 .gcell.has{border-color:#b9e5ca;background:#fbfefc}
 /* 산재·공상·질병 등 출근 제외 기간 — 공수 체크 잠금 */
 .gcell.blocked{border-color:#e3d4f3;background:#faf7fe}
@@ -354,7 +366,7 @@ body.ms-wide main{max-width:1240px}
 @media print{
   @page{size:A4 landscape;margin:7mm}
   html,body{background:#fff;padding:0}
-  .topbar,.bottomBar,.toast,.sheetWrap,#hero,#helpCard,#syncLine,.foot,details.help{display:none!important}
+  .topbar,.bottomBar,.toast,.sheetWrap,#hero,#helpCard,.foot,details.help{display:none!important}
   .msFlex{zoom:1.28}
   main{padding:0;max-width:none}
   main > .card{display:none!important}
@@ -462,7 +474,7 @@ body.ms-wide main{max-width:1240px}
     <button class="btn blue sm" id="pAdd" type="button" style="width:100%">기간 등록</button>
     <div class="plist" id="pList"></div>
     <div class="hintline">
-      등록한 기간의 날짜는 <b>자동으로 같은 상태</b>가 반영됩니다(현장·임금 집계와 저장 내용에 그대로 반영).<br>
+      등록한 기간의 날짜는 <b>자동으로 같은 상태</b>가 반영됩니다(현장·임금 집계에 그대로 반영).<br>
       하루만 다르게 하려면 그 날짜에서 <b>번호를 눌러 상태를 바꾸면</b> 되고, 기간 등록은 그대로 남습니다.
     </div>
   </div>
@@ -476,6 +488,7 @@ body.ms-wide main{max-width:1240px}
   <div class="card" id="gsCard" hidden>
     <h2>공수 체크 <span class="hint">신호수·반원 · 하루 최대 2공수</span></h2>
     <div class="gsTotal" id="gsTotal"></div>
+    <div class="gsPer" id="gsPer"></div>
     <div class="gsTop">
       <button class="btn primary sm" id="gsAllDay" type="button">전원 주간 체크</button>
       <button class="btn ghost sm" id="gsClear" type="button">공수 지우기</button>
@@ -484,6 +497,7 @@ body.ms-wide main{max-width:1240px}
     <div class="gsPrev" id="gsReport"></div>
     <div class="hintline">
       번호별로 <b>주간</b>·<b>철야</b>를 누를 때마다 체크·해제됩니다. 둘 다 누르면 <b>2공수</b>이고, <b>간부는 공수 대상이 아닙니다</b>.
+      위의 <b>인당</b>은 그날 공수 ÷ 인원입니다 — <b>가용</b>은 이 반 신호수·반원 중 현장 출근(당직 포함) 인원, <b>체크</b>는 공수를 하나라도 남긴 인원입니다.
     </div>
     <div class="hintline" style="background:#faf7fe;color:#5b4a7a">
       <b>산재·공상·질병·징계·결근·휴가</b>로 잡힌 날(기간 등록 포함)은 그 사람의 공수 버튼이 <b>잠깁니다</b>. 사유가 끝나면 다시 체크할 수 있습니다.
@@ -558,18 +572,6 @@ body.ms-wide main{max-width:1240px}
     </div>
   </div>
 
-  <div class="card" id="reportCard" hidden>
-    <h2>저장 내용 <span class="hint">저장하면 바로 반영됩니다</span></h2>
-    <pre class="report" id="reportBox"></pre>
-    <div class="saveLine" id="saveLine" hidden>✔ <span id="saveState">저장 완료</span></div>
-    <div class="saveLine" id="syncLine" hidden></div>
-    <button class="btn ghost sm" id="btnPrev2" type="button" style="width:100%">↩ 어제와 동일</button>
-    <div class="hintline">
-      맨 아래 <b>💾 저장하기</b>를 누르면 이 내용이 이 폰에 저장되고 바로 반영됩니다.
-      저장한 기록은 <b>월출근부</b>를 만들 때 그대로 쓰입니다.
-    </div>
-  </div>
-
   <details class="help" id="helpCard" hidden>
     <summary>이 화면 사용법</summary>
     <div class="body">
@@ -578,10 +580,10 @@ body.ms-wide main{max-width:1240px}
       3) <b>당직·부당직·외부당직</b>은 <b>간부(연락원·총무·소장)</b> 타일에서만 고를 수 있습니다. 셋 다 <b>근무</b>라서 <b>현장 출근과 임금 계산 인원에 출근과 똑같이 1명씩 들어갑니다</b>(타일 우상단에 <b>당·부·외</b> 표시).<br>
       3-1) <b>신호수(우)·반원(반)</b>은 <b>출근·휴가·근속휴가·경조사·퇴직여행·해외휴가·교육·산재·공상·질병·징계·결근</b> 12종만 고를 수 있습니다. <b>휴가·근속휴가·경조사·퇴직여행·해외휴가·교육</b>은 모두 <b>유급</b>이라 <b>현장 출근에서는 빠지지만 임금 계산 인원에는 들어갑니다</b>. 산재·공상·질병·<b>징계</b>·결근은 현장 출근과 임금 계산 <b>둘 다에서 빠집니다</b>.<br>
       4) 위의 <b>공수 체크</b> 탭으로 바꾸면 <b>신호수(우)·반원(반)</b>의 <b>주간·철야</b> 공수를 번호별로 체크합니다. 하루 최대 <b>2공수</b>이고 간부는 대상이 아닙니다. <b>전원 주간 체크</b>로 한 번에 채울 수 있고, 위에 <b>주간·철야·계</b> 공수 합계가 나옵니다.<br>
-      5) 아래 <b>저장 내용</b> 카드에 <b>[2026-12-04 1반 출근] 현장 20명 / 임금 22명 / 해외휴가: 반3 / 교육: 반5 / 징계: 반9</b> 같은 한 줄 요약이 나오고, 공수를 체크했으면 뒤에 <b>| [공수] 주간 4 · 철야 2 · 계 6 (주간: 우1~2,반1~2 / 철야: 반3~4)</b>가 붙습니다. 이 내용이 그대로 저장됩니다.<br>
+      5) <b>공수 체크</b> 탭 위에는 그날 <b>주간·철야·계</b> 공수와 <b>인당 공수</b>(가용 인원 기준 · 실제 체크 인원 기준)가 같이 나옵니다. 번호 칸 아래 <b>오늘 0/1/2공수</b>로 그 사람의 그날 공수를 바로 볼 수 있습니다.<br>
       6) 입력은 <b>이 폰</b>에 저장되고, <b>저장</b>을 누르면 자동으로 전송됩니다. 보내는 내용에는 이름·연락처가 없고 <b>번호와 직책만</b> 씁니다.<br>
       7) 다음 날 다시 열면 <b>어제와 동일</b>을 눌러 출근 상태를 그대로 불러올 수 있습니다(공수는 따로 체크).<br>
-      8) <b>기간 등록</b> — 여러 날 계속되는 사유(해외휴가·교육·산재·공상·질병·징계·결근)는 <b>기간 등록</b> 카드에서 <b>번호·사유·시작일·종료일</b>을 넣고 <b>기간 등록</b>을 누르면, 그 기간의 날짜마다 같은 상태가 <b>자동으로 반영</b>됩니다(현장·임금 집계와 저장 내용에 그대로 들어감). 등록한 기간은 목록에서 <b>삭제</b>할 수 있고, 하루만 다르게 하려면 그 날짜에서 번호를 눌러 상태를 바꾸면 됩니다(기간은 그대로 남습니다). 타일 왼쪽 위 <b>점</b>이 기간으로 반영된 표시입니다.<br>
+      8) <b>기간 등록</b> — 여러 날 계속되는 사유(해외휴가·교육·산재·공상·질병·징계·결근)는 <b>기간 등록</b> 카드에서 <b>번호·사유·시작일·종료일</b>을 넣고 <b>기간 등록</b>을 누르면, 그 기간의 날짜마다 같은 상태가 <b>자동으로 반영</b>됩니다(현장·임금 집계에 그대로 들어감). 등록한 기간은 목록에서 <b>삭제</b>할 수 있고, 하루만 다르게 하려면 그 날짜에서 번호를 눌러 상태를 바꾸면 됩니다(기간은 그대로 남습니다). 타일 왼쪽 위 <b>점</b>이 기간으로 반영된 표시입니다.<br>
       9) <b>💾 저장하기</b> — 맨 아래 큰 버튼 하나만 누르면 됩니다. 출근·공수 입력이 <b>이 폰에 저장</b>되고 동시에 자동으로 전송됩니다.<br>
       10) 저장하면 버튼 위에 <b>✔ 저장 완료 (시각)</b> 표시가 남습니다. 아직 저장하지 않은 변경이 있으면 <b>저장하지 않은 변경이 있습니다</b>라고 나옵니다. 전송이 실패하면 빨간 글씨로 나오는데, 그때는 통신 상태를 확인하고 <b>💾 저장하기</b>를 다시 눌러 주세요(같은 반·날짜는 덮어써서 중복되지 않습니다).<br>
       11) <b>월출근부</b> 탭 — 기준 월과 기간(1~3개월)을 고르면 그 반의 <b>엑셀 출근부</b>를 만듭니다. 명단은 <b>반장(연락원)과 그 반 조합원</b>이고, <b>총무·소장은 상시근무라 빠집니다</b>. <b>⬇ 엑셀 저장(.xlsx)</b>은 월별 시트로, <b>🖨 인쇄·PDF</b>는 A4 가로로 한 달에 한 장씩 나옵니다. 색·글씨는 <b>월급명세서와 같은 톤</b>이고, 반장·총무·소장 <b>도장</b>은 오른쪽 확인란에 그대로 찍힙니다. 기록이 없는 날은 비워 두고 알려 줍니다.<br>
@@ -1110,23 +1112,6 @@ function syncMark(date, banNo, ok){
   if(!syncDb[date] || typeof syncDb[date] !== 'object') syncDb[date] = {};
   syncDb[date][banNo] = { ok: !!ok, at: hh + ':' + mm };
   saveJSON(LS_SYNC, syncDb);
-  renderSyncLine();
-}
-function renderSyncLine(){
-  paintDirty();                       /* 버튼 위 안내(변경됨 / 반영 완료) 먼저 갱신 */
-  const box = $('syncLine');
-  if(!box || !ban) return;
-  const rec = (syncDb[currentDate] || {})[ban];
-  if(!rec){ box.hidden = true; box.textContent = ''; return; }
-  box.hidden = false;
-  const label = dateKo(currentDate) + ' ' + ban + '반';
-  if(rec.ok){
-    box.className = 'saveLine';
-    box.textContent = '☁️ 저장 완료 (' + rec.at + ') · ' + label;
-  }else{
-    box.className = 'saveLine err';
-    box.textContent = '☁️ 저장 실패 (' + rec.at + ') — 통신 상태를 확인하고 다시 저장해 주세요';
-  }
   paintDirty();
 }
 async function syncToSheet(opts){
@@ -1138,7 +1123,6 @@ async function syncToSheet(opts){
   if(o.toast !== false) toast(ok ? '☁️ 저장 완료' : '☁️ 저장 실패 — 통신 상태를 확인해 주세요');
   return { ok: ok };
 }
-$('syncLine').addEventListener('click', ()=>{ if(ban) syncToSheet(); });
 
 /* ══════════════════════════════════════════════════════════════
    월출근부 — 반별 한 달(또는 최근 3개월) 출근부를 엑셀·인쇄로
@@ -1402,12 +1386,14 @@ function paint(){
   $('bAll').textContent = '/' + r.b.length;
   $('sAll').textContent = '/' + r.staff.length;
 
-  // 상태별 정리
-  $('sumBox').innerHTML = ST.map(st=>{
-    const items = s.by[st.k];
-    const txt = items.length ? itemsText(items).join(' · ') : '<span class="none">없음</span>';
-    return `<div class="srow"><span class="tag ${st.cls}">${st.label}</span><b>${items.length}명</b><span class="nums">${txt}</span></div>`;
-  }).join('');
+  // 상태별 정리 — 1명 이상 있는 상태만 보여 줍니다(0명은 숨김)
+  const shown = ST.filter(st => s.by[st.k].length);
+  $('sumBox').innerHTML = shown.length
+    ? shown.map(st=>{
+        const items = s.by[st.k];
+        return `<div class="srow"><span class="tag ${st.cls}">${st.label}</span><b>${items.length}명</b><span class="nums">${itemsText(items).join(' · ')}</span></div>`;
+      }).join('')
+    : '<div class="pempty">특이 상태 없음 — 전원 출근</div>';
   $('sumHint').textContent = (s.paid + s.other) ? `열외 ${s.paid + s.other}명` : (s.duty ? `당직 ${s.duty}명 포함` : '전원 출근');
   const otherTxt = [
     s.by.inj.length ? '산재 ' + s.by.inj.length : '',
@@ -1427,10 +1413,8 @@ function paint(){
   // 기간 목록(현재 날짜 기준 적용중 표시)
   renderPeriods();
 
-  // 저장 내용 · 공수
-  paintReport();
+  // 공수
   paintGs();
-  renderSyncLine();
 
   // 어제 안내
   const prev = prevRecord();
@@ -1443,9 +1427,9 @@ function paint(){
 }
 
 function paintReport(){
-  $('reportBox').textContent = reportText();
+  const el = $('reportBox');
+  if(el) el.textContent = reportText();
 }
-
 /* ── 공수 화면 ── */
 function buildGs(){
   const r = rosterOf(ban);
@@ -1469,7 +1453,8 @@ function buildGs(){
         `<div class="bs">` +
           `<button type="button" data-k="${p.k}" data-slot="d" aria-label="${p.label} 주간" aria-pressed="false">주간</button>` +
           `<button type="button" data-k="${p.k}" data-slot="n" aria-label="${p.label} 철야" aria-pressed="false">철야</button>` +
-        `</div>`;
+        `</div>` +
+        `<div class="gt"></div>`;
       grid.appendChild(cell);
     });
     box.appendChild(grid);
@@ -1497,6 +1482,15 @@ function paintGs(){
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       b.setAttribute('aria-disabled', blk ? 'true' : 'false');
     });
+    /* 개인별 당일 공수 — 오늘 몇 공수인지 버튼 아래에 함께 */
+    const gt = cell.querySelector('.gt');
+    if(gt){
+      const t = (v.d ? 1 : 0) + (v.n ? 1 : 0);
+      gt.innerHTML = `오늘 <b>${t}</b>공수`;
+      gt.classList.toggle('on', t === 1);
+      gt.classList.toggle('two', t === 2);
+      gt.classList.toggle('blocked', !!blk);
+    }
   });
   ['u','b'].forEach(k=>{
     const el = box.querySelector('[data-gscnt="'+k+'"]');
@@ -1506,6 +1500,16 @@ function paintGs(){
     `<div>주간<b>${g.dTotal}<i>공수</i></b></div>` +
     `<div>철야<b>${g.nTotal}<i>공수</i></b></div>` +
     `<div class="sum">계<b>${g.total}<i>공수</i></b></div>`;
+  /* 인당 공수 — 가용(출근한 신호수·반원) 기준 / 실제 체크 인원 기준 */
+  const r = rosterOf(ban);
+  const cand = r.u.concat(r.b);
+  const avail = cand.filter(p => WORKING.indexOf(statusOf(p.k)) >= 0).length;
+  const checked = cand.filter(p => { const v = gsOf(p.k); return v.d || v.n; }).length;
+  const per = (n, c) => c ? (n / c).toFixed(2) : '—';
+  const perEl = $('gsPer');
+  if(perEl) perEl.innerHTML =
+    `<div><span class="k">인당 · 가용 <b>${avail}명</b> 기준</span><span class="v">${per(g.total, avail)}<i>공수</i></span></div>` +
+    `<div><span class="k">인당 · 체크 <b>${checked}명</b> 기준</span><span class="v">${per(g.total, checked)}<i>공수</i></span></div>`;
   $('gsReport').innerHTML = g.total
     ? '저장하면 함께 기록됩니다: <b>[공수] ' + gongsuReport().replace('[공수] ','') + '</b>'
     : '아직 체크한 공수가 없습니다 — 번호별 <b>주간</b>·<b>철야</b>를 눌러 주세요';
@@ -1663,7 +1667,6 @@ function applyPrev(){
   toast(dateKo(prev.date) + ' 기록을 그대로 불러왔습니다');
 }
 $('prevApply').addEventListener('click', applyPrev);
-$('btnPrev2').addEventListener('click', applyPrev);
 
 /* ── 전체 출근 ── */
 $('btnAllIn').addEventListener('click', ()=>{
@@ -1803,11 +1806,6 @@ function saveNow(){
   saveJSON(LS_LAST, ban);
 }
 function markSaved(){
-  const t = new Date();
-  const hh = String(t.getHours()).padStart(2, '0');
-  const mm = String(t.getMinutes()).padStart(2, '0');
-  $('saveLine').hidden = false;
-  $('saveState').textContent = `${dateKo(currentDate)} ${ban}반 저장 완료 (${hh}:${mm})`;
   sigBase = currentSig();
   paintDirty();
 }
@@ -1828,8 +1826,6 @@ $('btnSave').addEventListener('click', async ()=>{
     msData = null;                 /* 다음 월출근부에서 시트를 새로 읽는다 */
     toast('저장 완료 — 반영했습니다');
   }else{
-    $('saveLine').hidden = false;
-    $('saveState').textContent = `${dateKo(currentDate)} ${ban}반 이 폰에는 저장됨 · 전송은 실패했습니다`;
     sigBase = null;
     paintDirty();
     toast('저장 실패 — 통신 상태를 확인하고 다시 저장해 주세요');
@@ -1881,7 +1877,6 @@ function setTab(t){
   $('gsCard').hidden = tab !== 'gs';
   $('msCard').hidden = !ms;
   $('hrCard').hidden = !hr;
-  $('reportCard').hidden = ms || hr;
   /* 반원 인사 탭에서는 출근·공수 저장 바를 감춥니다(인사 저장은 카드 안 저장 버튼) */
   $('bottomBar').hidden = hr || !ban;
   window.scrollTo({top:0, behavior:'smooth'});
@@ -1907,7 +1902,6 @@ function selectBan(b, updateUrl){
   $('rosterCard').hidden = false;
   $('periodCard').hidden = false;
   $('sumCard').hidden = false;
-  $('reportCard').hidden = false;
   $('helpCard').hidden = false;
   $('bottomBar').hidden = false;
   if(builtBan !== b){ buildRoster(); buildGs(); buildPeriodCard(); }
