@@ -40,9 +40,9 @@ input,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .banRow button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#fff;border-radius:10px;padding:11px 0;font-size:14px;font-weight:800;cursor:pointer}
 .banRow button.on{background:#fff;color:#0b2545;border-color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.18)}
 
-/* ── 출근/공수 탭 ── */
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:12px;background:rgba(0,0,0,.18);border-radius:12px;padding:4px}
-.tabs button{border:0;background:transparent;color:#c9dcf5;border-radius:9px;padding:9px 0;font-size:13.5px;font-weight:800;cursor:pointer}
+/* ── 출근/공수/월출근부/반원 인사 탭 ── */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:12px;background:rgba(0,0,0,.18);border-radius:12px;padding:4px}
+.tabs button{border:0;background:transparent;color:#c9dcf5;border-radius:9px;padding:9px 0;font-size:12.5px;font-weight:800;cursor:pointer;letter-spacing:-.02em;white-space:nowrap}
 .tabs button.on{background:#fff;color:#0b2545;box-shadow:0 2px 8px rgba(0,0,0,.16)}
 
 /* ── 요약 ── */
@@ -262,6 +262,57 @@ details.help summary{cursor:pointer;font-weight:700;color:var(--brand2);font-siz
 details.help .body{margin-top:8px;line-height:1.75;background:#f8fafd;border-radius:10px;padding:10px}
 details.help .body b{color:#0b2545}
 
+/* ── 반원 인사 (반장님 웹 · 비밀번호 잠금) ── */
+.hrLockBox{border:1.5px dashed #cddff7;background:#f7fbff;border-radius:14px;padding:16px 14px;text-align:center}
+.hrLockIcon{font-size:27px;line-height:1}
+.hrLockTitle{font-size:15px;font-weight:800;color:#0b2545;margin-top:5px}
+.hrLockSub{font-size:12px;color:#64748b;font-weight:700;margin-top:4px;line-height:1.5;word-break:keep-all}
+.hrLockBox form{display:flex;gap:7px;margin-top:12px}
+.hrLockBox input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;font-size:16px;letter-spacing:.22em;font-variant-numeric:tabular-nums;text-align:center}
+.hrLockBox .btn{padding:11px 16px;white-space:nowrap}
+.hrLockErr{min-height:17px;font-size:12px;font-weight:800;color:#c02b2b;margin-top:7px;line-height:1.4}
+.hrLockErr.ok{color:#0b6f47}
+.hrLockNote{font-size:11px;color:#94a3b8;font-weight:700;margin-top:8px;line-height:1.5}
+.hrTool{display:grid;gap:8px;margin-bottom:10px}
+.hrSearch{display:flex;align-items:center;gap:7px;border:1.5px solid var(--line);border-radius:11px;padding:8px 10px;background:#fff}
+.hrSearch span{flex:none;font-size:14px;color:#94a3b8}
+.hrSearch input{flex:1;min-width:0;border:0;outline:0;font-size:14px;font-weight:700;background:transparent;color:var(--ink)}
+.hrRow{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.hrState{font-size:11.5px;font-weight:800;color:#64748b;background:#f7fafd;border:1px dashed #cfdcee;border-radius:9px;padding:7px 9px;line-height:1.45;display:flex;gap:6px;align-items:center;justify-content:space-between}
+.hrState b{color:#0b2545}
+.hrState button{border:1.5px solid #a9c6f7;background:#fff;color:#1653a5;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+.hrItem{display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px 10px;margin-bottom:7px;cursor:pointer;text-align:left;width:100%;font-family:inherit}
+.hrItem:active{transform:scale(.995)}
+.hrItem .no{flex:none;width:44px;min-height:42px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#eef4ff;color:#1653a5;font-weight:800;font-size:15px;line-height:1.05;padding:3px 2px;font-variant-numeric:tabular-nums}
+.hrItem .no small{font-size:9px;font-weight:800;opacity:.8;letter-spacing:-.02em}
+.hrItem .no.b{background:#e7f7ee;color:#0b6f47}
+.hrItem .no.s{background:#fdf6e2;color:#8a6508;font-size:11px;letter-spacing:-.03em}
+.hrItem .mid{flex:1;min-width:0}
+.hrItem .nm{font-size:14.5px;font-weight:800;color:#0f172a;display:flex;gap:5px;align-items:baseline;flex-wrap:wrap}
+.hrItem .nm .role{font-size:10.5px;font-weight:800;color:#475569;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:20px;padding:0 6px}
+.hrItem .nm .bn{font-size:10.5px;font-weight:800;color:#94a3b8}
+.hrItem .sub2{font-size:11.5px;font-weight:700;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrItem .sub2 b{color:#334155}
+.hrItem .sub2 .miss{color:#b45309;font-weight:800}
+.hrItem .go{flex:none;color:#c3cfdd;font-size:18px;font-weight:900}
+.hrEmpty{font-size:12.5px;color:#94a3b8;font-weight:700;padding:10px 2px;line-height:1.6}
+.hrLink{display:block;text-align:center;margin-top:11px;font-size:12.5px;font-weight:800;color:#1653a5;text-decoration:none}
+.hrFld{margin-bottom:9px}
+.hrFld label{display:block;font-size:11.5px;font-weight:800;color:#64748b;margin-bottom:4px}
+.hrFld label .agehint{font-weight:800;color:#1653a5;margin-left:5px}
+.hrFld input,.hrFld select,.hrFld textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 10px;font-size:14px;font-weight:700;background:#fff;color:var(--ink)}
+.hrFld textarea{min-height:58px;resize:vertical;font-weight:600;line-height:1.5}
+.hrFld .ro{border:1.5px dashed var(--line);border-radius:10px;padding:9px 10px;font-size:12.5px;font-weight:700;color:#64748b;background:#f8fafc}
+.hrSec{margin:14px 0 8px;font-size:12px;font-weight:800;color:#0b2545;border-bottom:1px solid var(--line);padding-bottom:5px;display:flex;justify-content:space-between;align-items:baseline}
+.hrSec span{font-size:11px;font-weight:700;color:#94a3b8}
+.hrTwo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hrSheetFoot{display:grid;grid-template-columns:1fr;gap:7px;margin-top:10px;position:sticky;bottom:-2px;background:#fff;padding:8px 0 2px;box-shadow:0 -8px 12px -8px rgba(15,23,42,.18)}
+.hrSheetFoot .row2{grid-template-columns:1fr 1fr}
+.hrDel{font-size:11.5px;font-weight:800;color:#94a3b8;text-align:center;margin-top:9px;line-height:1.5}
+
+/* 반원 인사 탭에서는 하단 저장 바가 없으니 아래 여백을 줄입니다 */
+body.hr-wide{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+
 /* ══ 월출근부 (엑셀 양식 · 인쇄) — 월급명세서와 같은 톤(#3b6ea5 · #cbd5e1) ══ */
 /* 월출근부를 볼 때는 넓은 화면에서 카드를 넓게 (휴대폰은 그대로) */
 body.ms-wide main{max-width:1240px}
@@ -335,6 +386,7 @@ body.ms-wide main{max-width:1240px}
     <button type="button" data-tab="att" class="on" role="tab" aria-selected="true">출근 체크</button>
     <button type="button" data-tab="gs" role="tab" aria-selected="false">공수 체크</button>
     <button type="button" data-tab="ms" role="tab" aria-selected="false">월출근부</button>
+    <button type="button" data-tab="hr" role="tab" aria-selected="false">반원 인사</button>
   </div>
 </header>
 
@@ -458,6 +510,50 @@ body.ms-wide main{max-width:1240px}
     </div>
   </div>
 
+  <div class="card" id="hrCard" hidden>
+    <h2>반원 인사 <span class="hint" id="hrHint">반 조합원 인사정보</span></h2>
+
+    <!-- 잠금 화면 (비밀번호는 서버에서 확인 · 이 파일에는 없음) -->
+    <div id="hrLock">
+      <div class="hrLockBox">
+        <div class="hrLockIcon">🔐</div>
+        <div class="hrLockTitle">반원 인사는 비밀번호가 필요합니다</div>
+        <div class="hrLockSub">비밀번호를 넣으면 지금 고른 반의 조합원 인사정보가 열립니다.</div>
+        <form id="hrPinForm" autocomplete="on">
+          <input id="hrPin" type="password" inputmode="numeric" maxlength="12" placeholder="비밀번호"
+                 autocomplete="current-password" aria-label="인사 비밀번호" enterkeyhint="go">
+          <button class="btn blue" id="hrPinBtn" type="submit">열기</button>
+        </form>
+        <div class="hrLockErr" id="hrLockErr"></div>
+        <div class="hrLockNote">
+          조합원 개인정보는 <b>비공개 구글 시트</b>에만 있고 이 화면에는 담겨 있지 않습니다.<br>
+          비밀번호는 서버(Apps Script)에서 확인합니다.
+        </div>
+      </div>
+    </div>
+
+    <!-- 잠금 해제 후 -->
+    <div id="hrBody" hidden>
+      <div class="hrTool">
+        <div class="hrSearch">
+          <span>🔎</span>
+          <input id="hrQ" type="search" inputmode="search" placeholder="이름 · 번호 · 연락처 · 자격증 검색" autocomplete="off" aria-label="조합원 검색">
+        </div>
+        <div class="hrRow">
+          <button class="btn ghost sm" id="hrScope" type="button">전체 반 보기</button>
+          <button class="btn blue sm" id="hrAddMember" type="button">＋ 조합원 추가</button>
+        </div>
+        <div class="hrRow">
+          <button class="btn ghost sm" id="hrAddCol" type="button">＋ 항목 추가</button>
+          <button class="btn ghost sm" id="hrReload" type="button">🔄 새로고침</button>
+        </div>
+        <div class="hrState" id="hrState"><span>—</span></div>
+      </div>
+      <div id="hrList"></div>
+      <a class="hrLink" href="hr.html" target="_blank" rel="noopener">전체 인사관리 웹 열기 ↗</a>
+    </div>
+  </div>
+
   <div class="card" id="reportCard" hidden>
     <h2>저장 내용 <span class="hint">저장하면 총무님 구글 시트에 바로 반영됩니다</span></h2>
     <pre class="report" id="reportBox"></pre>
@@ -486,7 +582,8 @@ body.ms-wide main{max-width:1240px}
       9) <b>💾 저장하기</b> — 맨 아래 큰 버튼 하나만 누르면 됩니다. 출근·공수 입력이 <b>이 폰에 저장</b>되고 동시에 총무님 <b>구글 시트로 바로 전송</b>되어, 총무님 화면과 노임 정산기에 그대로 반영됩니다.<br>
       10) 저장하면 버튼 위에 <b>✔ 구글 시트 반영 완료 (시각)</b> 표시가 남습니다. 아직 저장하지 않은 변경이 있으면 <b>저장하지 않은 변경이 있습니다</b>라고 나옵니다. 전송이 실패하면 빨간 글씨로 나오는데, 그때는 통신 상태를 확인하고 <b>💾 저장하기</b>를 다시 눌러 주세요(같은 반·날짜는 덮어써서 중복되지 않습니다).<br>
       11) <b>월출근부</b> 탭 — 기준 월과 기간(1~3개월)을 고르면 그 반의 <b>엑셀 출근부</b>를 만듭니다. 명단은 <b>반장(연락원)과 그 반 조합원</b>이고, <b>총무·소장은 상시근무라 빠집니다</b>. <b>⬇ 엑셀 저장(.xlsx)</b>은 월별 시트로, <b>🖨 인쇄·PDF</b>는 A4 가로로 한 달에 한 장씩 나옵니다. 색·글씨는 <b>월급명세서와 같은 톤</b>이고, 반장·총무·소장 <b>도장</b>은 오른쪽 확인란에 그대로 찍힙니다. 기록이 없는 날은 비워 두고 알려 줍니다.<br>
-      12) <b>공수 잠금</b> — 산재·공상·질병·징계·일반 열외·휴가로 잡힌 날(기간 등록 포함)은 그 사람의 <b>주간·철야 버튼이 잠깁니다</b>. 저장할 때도 공수로 들어가지 않습니다.
+      12) <b>공수 잠금</b> — 산재·공상·질병·징계·일반 열외·휴가로 잡힌 날(기간 등록 포함)은 그 사람의 <b>주간·철야 버튼이 잠깁니다</b>. 저장할 때도 공수로 들어가지 않습니다.<br>
+      13) <b>반원 인사</b> 탭 — 비밀번호를 넣으면 지금 고른 반의 조합원 인사정보(연락처·생일·입사일·자격증·작업복·추가 항목 등)가 열립니다. 카드를 누르면 그 자리에서 <b>고치고 저장</b>할 수 있고, <b>＋ 조합원 추가</b>로 이 반에 새 반원을 등록할 수 있습니다. <b>＋ 항목 추가</b>는 모든 조합원에게 공통으로 붙는 새 항목(열)을 구글 시트에 만듭니다. 저장하면 총무님 구글 시트와 <b>조합원 인사관리 미니앱</b>에 그대로 반영됩니다. 인사정보는 이 화면 파일에 담기지 않고 비밀번호는 서버에서 확인합니다.
     </div>
   </details>
 
@@ -517,6 +614,35 @@ body.ms-wide main{max-width:1240px}
     </div>
     <div class="per" id="sheetPer" hidden></div>
     <div class="opt" id="sheetOpt"></div>
+  </div>
+</div>
+
+<!-- 반원 인사 상세/편집 -->
+<div class="sheetWrap" id="hrSheetWrap" hidden>
+  <div class="sheetBg" id="hrSheetBg"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hrSheetTitle">
+    <div class="top">
+      <b id="hrSheetTitle">조합원 정보</b>
+      <span class="cur" id="hrSheetSub"></span>
+      <button class="x" id="hrSheetClose" type="button">닫기</button>
+    </div>
+    <div id="hrSheetBody"></div>
+    <div class="hrSheetFoot">
+      <button class="btn primary" id="hrSave" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 반원 인사 · 새 항목 만들기 -->
+<div class="sheetWrap" id="hrColWrap" hidden>
+  <div class="sheetBg" id="hrColBg"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hrColTitle">
+    <div class="top">
+      <b id="hrColTitle">항목 관리</b>
+      <span class="cur">모든 조합원에게 공통</span>
+      <button class="x" id="hrColClose" type="button">닫기</button>
+    </div>
+    <div id="hrColBody"></div>
   </div>
 </div>
 
@@ -1740,26 +1866,31 @@ $('btnToday').addEventListener('click', ()=>{
   toast('오늘(' + dateKo(currentDate) + ') 기준');
 });
 
-/* ── 출근/공수 탭 ── */
+/* ── 출근/공수/월출근부/반원 인사 탭 ── */
 let tab = 'att';
 function setTab(t){
-  tab = (t === 'gs') ? 'gs' : (t === 'ms' ? 'ms' : 'att');
+  tab = (t === 'gs') ? 'gs' : (t === 'ms' ? 'ms' : (t === 'hr' ? 'hr' : 'att'));
   document.querySelectorAll('#tabs button').forEach(b=>{
     const on = b.dataset.tab === tab;
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  const att = tab === 'att', ms = tab === 'ms';
+  const att = tab === 'att', ms = tab === 'ms', hr = tab === 'hr';
   document.body.classList.toggle('ms-wide', ms);
+  document.body.classList.toggle('hr-wide', hr);
   $('hero').hidden = !att;
   $('rosterCard').hidden = !att;
   $('periodCard').hidden = !att;
   $('sumCard').hidden = !att;
   $('gsCard').hidden = tab !== 'gs';
   $('msCard').hidden = !ms;
-  $('reportCard').hidden = ms;
+  $('hrCard').hidden = !hr;
+  $('reportCard').hidden = ms || hr;
+  /* 반원 인사 탭에서는 출근·공수 저장 바를 감춥니다(인사 저장은 카드 안 저장 버튼) */
+  $('bottomBar').hidden = hr || !ban;
   window.scrollTo({top:0, behavior:'smooth'});
   if(ms) msBuild(false);
+  if(hr) hrInit();
 }
 $('tabs').addEventListener('click', e=>{
   const b = e.target.closest('button[data-tab]');
@@ -1820,6 +1951,446 @@ function selectBan(b, updateUrl){
   const last = parseInt(loadJSON(LS_LAST, 0), 10);
   if(BD[last]){ selectBan(last, true); return; }
 })();
+
+/* ══════════════════════════════════════════════════════════════
+   반원 인사 탭 — 반별 조합원 인사정보 조회 · 수정 · 신규 추가 · 항목 추가
+   · 비밀번호는 이 파일(HTML)에 없습니다. Apps Script(서버)가 확인합니다.
+   · 전체 인사관리 웹(hr.html)과 같은 서버·같은 구글 시트를 씁니다.
+   · 조회한 데이터는 이 탭의 메모리에만 있고, 비밀번호는 탭을 닫으면 지워집니다.
+   ══════════════════════════════════════════════════════════════ */
+const HR_URL = 'https://script.google.com/macros/s/AKfycbyNUbMyLNcHmiD6IXVzky2HUTnzETwiOivnc4GS5y4gWKmdRN4iMzNJPzFWk20_d8ri/exec';
+const HR_SESS = 'pw_ban_hr_pin_v1';
+const HR_BANS = ['1반','2반','3반','4반','5반'];
+const HR_ROLES = ['연락원','소장','총무','신호수','반원','조합원'];
+const HR_TYPES = [['text','텍스트'],['date','날짜'],['number','숫자'],['memo','메모'],['yn','유무(유/무)']];
+const HR_TYPE_LABEL = { text:'텍스트', date:'날짜', number:'숫자', memo:'메모', yn:'유무' };
+
+const HR = { pin:'', busy:false, loaded:false, online:false, members:[], columns:[], meta:{}, q:'', scope:'ban', draft:null };
+
+function hrEsc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function hrISO(v){
+  const s = String(v == null ? '' : v).trim();
+  if(!s) return '';
+  let m = s.match(/^(\d{4})[.\-\/]\s*(\d{1,2})[.\-\/]\s*(\d{1,2})\.?$/);
+  if(m) return m[1] + '-' + ('0'+m[2]).slice(-2) + '-' + ('0'+m[3]).slice(-2);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  return '';
+}
+function hrAge(birth){
+  const iso = hrISO(birth); if(!iso) return null;
+  const by = +iso.slice(0,4), bm = +iso.slice(5,7), bd = +iso.slice(8,10);
+  const now = new Date();
+  let a = now.getFullYear() - by;
+  const md = (now.getMonth()+1) - bm;
+  if(md < 0 || (md === 0 && now.getDate() < bd)) a -= 1;
+  if(a < 0 || a > 130) return null;
+  return a;
+}
+function hrTen(hire){
+  const iso = hrISO(hire); if(!iso) return '';
+  const h = new Date(iso + 'T00:00:00'); if(isNaN(h.getTime())) return '';
+  const now = new Date();
+  let y = now.getFullYear() - h.getFullYear(), m = now.getMonth() - h.getMonth();
+  if(now.getDate() < h.getDate()) m -= 1;
+  if(m < 0){ y -= 1; m += 12; }
+  if(y < 0) return '';
+  return (y > 0 ? y + '년 ' : '') + m + '개월';
+}
+function hrBanLabel(){ return ban ? ban + '반' : ''; }
+function hrSessRead(){ try{ return JSON.parse(sessionStorage.getItem(HR_SESS) || 'null'); }catch(e){ return null; } }
+function hrSessSave(){ try{ sessionStorage.setItem(HR_SESS, JSON.stringify({ pin: HR.pin })); }catch(e){} }
+function hrSessClear(){ try{ sessionStorage.removeItem(HR_SESS); }catch(e){} }
+
+function hrErrText(j){
+  const e = (j && (j.error || j.message)) || '';
+  if(e === 'unauthorized') return '비밀번호가 맞지 않습니다';
+  if(e === 'bad_json') return '요청 형식이 잘못되었습니다';
+  if(e === 'name_required') return '성명을 입력해 주세요';
+  if(e === 'busy') return '다른 저장이 진행 중입니다. 잠시 뒤 다시 시도해 주세요';
+  if(e === 'unknown_action') return '서버가 이 기능을 모릅니다';
+  return e || '알 수 없는 오류';
+}
+function hrApi(action, extra){
+  return new Promise((resolve, reject)=>{
+    const body = Object.assign({ action: action, pin: HR.pin }, extra || {});
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = ctl ? setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 25000) : null;
+    fetch(HR_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body),
+      redirect: 'follow', cache: 'no-store',
+      signal: ctl ? ctl.signal : undefined
+    }).then(r => r.text()).then(txt=>{
+      if(timer) clearTimeout(timer);
+      let j = null; try{ j = JSON.parse(txt); }catch(e){}
+      if(!j || typeof j !== 'object'){ reject({ code:'bad_response', message:'서버 응답을 읽지 못했습니다 (배포 권한을 확인해 주세요)' }); return; }
+      if(j.ok !== true){ reject({ code: j.error || 'fail', message: hrErrText(j) }); return; }
+      resolve(j);
+    }).catch(err=>{
+      if(timer) clearTimeout(timer);
+      const aborted = err && err.name === 'AbortError';
+      reject({ code:'network', message: aborted ? '응답이 너무 늦습니다. 잠시 뒤 다시 시도해 주세요' : '서버에 닿지 못했습니다. 통신 상태를 확인해 주세요' });
+    });
+  });
+}
+function hrApiNoCors(action, extra){
+  const body = JSON.stringify(Object.assign({ action: action, pin: HR.pin }, extra || {}));
+  try{ return fetch(HR_URL, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: body }); }
+  catch(e){ return Promise.reject(e); }
+}
+
+/* ── 잠금/해제 ── */
+function hrShowLock(msg){
+  HR.loaded = false; HR.pin = ''; HR.members = []; HR.columns = [];
+  $('hrBody').hidden = true;
+  $('hrLock').hidden = false;
+  const e = $('hrLockErr');
+  e.textContent = msg || '';
+  e.className = 'hrLockErr';
+  try{ $('hrPin').focus(); }catch(err){}
+}
+function hrShowApp(){
+  $('hrLock').hidden = true;
+  $('hrBody').hidden = false;
+}
+function hrInit(){
+  if(HR.loaded){ hrRender(); return; }
+  if(HR.busy) return;
+  const saved = hrSessRead();
+  if(saved && saved.pin){
+    HR.pin = saved.pin; HR.busy = true;
+    hrShowApp();
+    $('hrList').innerHTML = '<div class="hrEmpty">시트에서 인사정보를 불러오는 중…</div>';
+    $('hrState').innerHTML = '<span>불러오는 중…</span>';
+    hrLoad().catch(err=>{
+      hrSessClear(); hrShowLock(err && err.code === 'unauthorized' ? '비밀번호가 바뀌었습니다. 다시 넣어 주세요' : (err && err.message) || '불러오지 못했습니다');
+    }).finally(()=>{ HR.busy = false; });
+    return;
+  }
+  hrShowLock('');
+}
+function hrUnlock(e){
+  if(e) e.preventDefault();
+  if(HR.busy) return;
+  const pin = ($('hrPin').value || '').trim();
+  const err = $('hrLockErr');
+  if(!pin){ err.textContent = '비밀번호를 입력해 주세요'; return; }
+  HR.pin = pin; HR.busy = true;
+  const btn = $('hrPinBtn');
+  btn.disabled = true; btn.textContent = '여는 중…';
+  err.textContent = ''; err.className = 'hrLockErr';
+  hrLoad().then(j=>{
+    hrSessSave();
+    $('hrPin').value = '';
+    hrShowApp();
+    toast('인사정보 ' + HR.members.length + '명을 불러왔습니다');
+  }).catch(e2=>{
+    HR.pin = '';
+    err.className = 'hrLockErr';
+    err.textContent = (e2.code === 'unauthorized') ? '비밀번호가 맞지 않습니다' : (e2.message || '연결하지 못했습니다');
+    $('hrPin').value = '';
+    try{ $('hrPin').focus(); }catch(e3){}
+  }).finally(()=>{
+    HR.busy = false;
+    btn.disabled = false; btn.textContent = '열기';
+  });
+}
+function hrLoad(){
+  return hrApi('load').then(j=>{
+    HR.members = j.members || [];
+    HR.columns = j.columns || [];
+    HR.meta = j.meta || {};
+    HR.loaded = true; HR.online = true;
+    hrRender();
+    return j;
+  });
+}
+function hrReload(){
+  if(HR.busy) return;
+  HR.busy = true;
+  $('hrReload').disabled = true;
+  $('hrList').innerHTML = '<div class="hrEmpty">시트에서 다시 불러오는 중…</div>';
+  hrLoad().then(()=>toast('시트에서 ' + HR.members.length + '명을 다시 불러왔습니다'))
+    .catch(err=>{
+      if(err.code === 'unauthorized'){ hrSessClear(); hrShowLock('다시 열어 주세요'); }
+      else { hrRender(); toast(err.message || '불러오지 못했습니다'); }
+    })
+    .finally(()=>{ HR.busy = false; $('hrReload').disabled = false; });
+}
+
+/* ── 목록 ── */
+function hrPool(){
+  let list = HR.members.slice();
+  if(HR.scope === 'ban'){
+    const b = hrBanLabel();
+    if(b) list = list.filter(m => String(m.ban || '').trim() === b);
+  }
+  const q = HR.q.trim();
+  if(q){
+    const needle = q.replace(/-/g, '').toLowerCase();
+    list = list.filter(m=>{
+      const custom = m.custom || {};
+      const blob = [m.name, m.code, m.phone, m.emergency, m.ban, m.role, m.address, m.certs, m.edu, m.pass_no, m.note, m.bank]
+        .concat(Object.keys(custom).map(k => k + ' ' + (custom[k] || '')))
+        .join(' ').replace(/-/g, '').toLowerCase();
+      return blob.indexOf(needle) >= 0;
+    });
+  }
+  return list;
+}
+function hrSortKey(m){
+  const c = String(m.code || '');
+  let g = 3, n = 9999;
+  if(c.indexOf('연락원') >= 0){ g = 0; n = 0; }
+  else if(c === '임원-총무'){ g = 0; n = 1; }
+  else if(c === '임원-소장'){ g = 0; n = 2; }
+  else {
+    let mm = c.match(/^우-(\d+)$/);
+    if(mm){ g = 1; n = +mm[1]; }
+    else {
+      mm = c.match(/^반-(\d+)$/);
+      if(mm){ g = 2; n = +mm[1]; }
+      else if(m.role === '신호수'){ g = 1; }
+      else if(m.role === '반원'){ g = 2; }
+    }
+  }
+  const b = parseInt(String(m.ban || ''), 10) || 9;
+  return ('0'+b).slice(-2) + g + ('0000'+n).slice(-4) + String(m.name || '');
+}
+function hrBadge(m){
+  const c = String(m.code || '');
+  let mm = c.match(/^우-(\d+)$/);
+  if(mm) return '<div class="no"><small>우</small>' + mm[1] + '</div>';
+  mm = c.match(/^반-(\d+)$/);
+  if(mm) return '<div class="no b"><small>반</small>' + mm[1] + '</div>';
+  if(c.indexOf('연락원') >= 0) return '<div class="no s">반장</div>';
+  if(c === '임원-총무') return '<div class="no s">총무</div>';
+  if(c === '임원-소장') return '<div class="no s">소장</div>';
+  return '<div class="no s">' + hrEsc(m.role || '조합원') + '</div>';
+}
+function hrSubText(m){
+  const parts = [];
+  parts.push(m.phone ? '<b>' + hrEsc(m.phone) + '</b>' : '<span class="miss">연락처 없음</span>');
+  const a = hrAge(m.birthday);
+  if(a != null) parts.push('만 ' + a + '세');
+  const t = hrTen(m.hire_date);
+  if(t) parts.push('근속 ' + t);
+  return parts.join(' · ');
+}
+function hrRender(){
+  if(!HR.loaded) return;
+  const list = hrPool().sort((x, y)=>{ const a = hrSortKey(x), b = hrSortKey(y); return a < b ? -1 : (a > b ? 1 : 0); });
+  const total = HR.members.length;
+  const banCount = HR.members.filter(m => String(m.ban || '').trim() === hrBanLabel()).length;
+  $('hrHint').textContent = (HR.scope === 'ban') ? (hrBanLabel() + ' ' + banCount + '명') : ('전체 ' + total + '명');
+  $('hrScope').textContent = (HR.scope === 'ban') ? '전체 반 보기' : (hrBanLabel() + '만 보기');
+  $('hrState').innerHTML = '<span>' + (HR.scope === 'ban' ? hrBanLabel() : '전체') + ' <b>' + list.length + '명</b> · 시트 ' +
+    hrEsc(((HR.meta && HR.meta.synced_at) || '').slice(11,16) || '—') + ' 기준 · 추가항목 ' + HR.columns.length + '개</span>';
+  if(HR.q.trim()) $('hrState').innerHTML += '<span style="color:#1653a5">검색: ' + hrEsc(HR.q.trim()) + '</span>';
+  if(!list.length){
+    $('hrList').innerHTML = '<div class="hrEmpty">' + (HR.q.trim() ? '검색 결과가 없습니다.' : '이 반에 조합원이 없습니다. <b>＋ 조합원 추가</b>로 등록할 수 있습니다.') + '</div>';
+    return;
+  }
+  $('hrList').innerHTML = list.map(m=>
+    '<button type="button" class="hrItem" data-code="' + hrEsc(m.code) + '">' +
+      hrBadge(m) +
+      '<div class="mid">' +
+        '<div class="nm">' + hrEsc(m.name || '(이름 없음)') +
+          ' <span class="role">' + hrEsc(m.role || '') + '</span>' +
+          (HR.scope === 'all' ? ' <span class="bn">' + hrEsc(m.ban || '') + '</span>' : '') +
+        '</div>' +
+        '<div class="sub2">' + hrSubText(m) + '</div>' +
+      '</div>' +
+      '<span class="go">›</span>' +
+    '</button>'
+  ).join('');
+}
+
+/* ── 상세 · 편집 ── */
+function hrFld(label, key, value, type, opts){
+  const v = value == null ? '' : String(value);
+  let input;
+  if(type === 'select'){
+    const list = (opts || []).slice();
+    if(v && list.indexOf(v) < 0) list.push(v);
+    input = '<select data-k="' + key + '">' + list.map(o => '<option' + (String(o) === v ? ' selected' : '') + '>' + hrEsc(o) + '</option>').join('') + '</select>';
+  } else if(type === 'yn'){
+    input = '<select data-k="' + key + '"><option value=""' + (v ? '' : ' selected') + '>—</option>' +
+      ['유','무'].map(o => '<option value="' + o + '"' + (v === o ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>';
+  } else if(type === 'date'){
+    const iso = hrISO(v);
+    input = (v && !iso) ? '<input type="text" data-k="' + key + '" value="' + hrEsc(v) + '">'
+                        : '<input type="date" data-k="' + key + '" value="' + hrEsc(iso) + '">';
+  } else if(type === 'textarea'){
+    input = '<textarea data-k="' + key + '">' + hrEsc(v) + '</textarea>';
+  } else if(type === 'tel'){
+    input = '<input type="tel" inputmode="tel" data-k="' + key + '" value="' + hrEsc(v) + '">';
+  } else if(type === 'number'){
+    input = '<input type="text" inputmode="numeric" data-k="' + key + '" value="' + hrEsc(v) + '">';
+  } else {
+    input = '<input type="text" data-k="' + key + '" value="' + hrEsc(v) + '">';
+  }
+  return '<div class="hrFld"><label>' + hrEsc(label) + '</label>' + input + '</div>';
+}
+function hrFormHTML(m){
+  const cols = HR.columns || [];
+  let h = '';
+  h += '<div class="hrSec">기본<span>' + (m.code ? hrEsc(m.code) : '저장하면 코드 자동 부여') + '</span></div>';
+  h += '<div class="hrTwo">' + hrFld('성명', 'name', m.name, 'text') + hrFld('반', 'ban', m.ban || hrBanLabel(), 'select', HR_BANS) + '</div>';
+  h += '<div class="hrTwo">' + hrFld('직책', 'role', m.role || '반원', 'select', HR_ROLES) + hrFld('입사날짜', 'hire_date', m.hire_date, 'date') + '</div>';
+  h += hrFld('생일', 'birthday', m.birthday, 'date');
+  h += '<div class="hrSec">연락 · 주소</div>';
+  h += '<div class="hrTwo">' + hrFld('연락처', 'phone', m.phone, 'tel') + hrFld('비상연락망', 'emergency', m.emergency, 'tel') + '</div>';
+  h += hrFld('주소', 'address', m.address, 'text');
+  h += '<div class="hrSec">자격 · 교육</div>';
+  h += hrFld('자격증 (쉼표로 구분)', 'certs', m.certs, 'text');
+  h += hrFld('교육이수', 'edu', m.edu, 'text');
+  h += '<div class="hrSec">작업복 · 안전화</div>';
+  h += '<div class="hrTwo">' + hrFld('동복', 'uniform_winter', m.uniform_winter, 'text') + hrFld('하복', 'uniform_summer', m.uniform_summer, 'text') + '</div>';
+  h += '<div class="hrTwo">' + hrFld('안전화', 'safety_shoes', m.safety_shoes, 'text') + hrFld('출입증', 'pass_no', m.pass_no, 'text') + '</div>';
+  h += '<div class="hrSec">급여</div>';
+  h += '<div class="hrTwo">' + hrFld('급여은행', 'bank', m.bank, 'text') + hrFld('계좌번호', 'account', m.account, 'text') + '</div>';
+  h += '<div class="hrSec">추가 항목<span>' + cols.length + '개</span></div>';
+  if(cols.length){
+    h += '<div class="hrTwo">' + cols.map(c=>{
+      const v = (m.custom && m.custom[c.label] != null) ? m.custom[c.label] : ((m.custom && m.custom[c.key] != null) ? m.custom[c.key] : '');
+      const ty = c.type === 'date' ? 'date' : (c.type === 'number' ? 'number' : (c.type === 'memo' ? 'textarea' : (c.type === 'yn' ? 'yn' : 'text')));
+      return hrFld(c.label, 'c:' + c.label, v, ty);
+    }).join('') + '</div>';
+  } else {
+    h += '<div class="hrEmpty">추가 항목이 없습니다. 목록 위의 <b>＋ 항목 추가</b>로 만들 수 있습니다.</div>';
+  }
+  h += '<div class="hrSec">비고</div>' + hrFld('메모', 'note', m.note, 'textarea');
+  h += '<div class="hrDel">' + (m.code ? '코드 ' + hrEsc(m.code) : '신규 조합원') + ' · 저장하면 구글 시트 인사명부에 바로 반영됩니다</div>';
+  return h;
+}
+function hrOpen(m){
+  HR.draft = m ? JSON.parse(JSON.stringify(m)) : {
+    code:'', ban: hrBanLabel(), role:'반원', name:'', hire_date:'', phone:'', emergency:'', address:'',
+    birthday:'', certs:'', edu:'', bank:'', account:'', uniform_winter:'', uniform_summer:'',
+    safety_shoes:'', pass_no:'', note:'', custom:{}
+  };
+  if(!HR.draft.custom) HR.draft.custom = {};
+  $('hrSheetTitle').textContent = m ? (m.name || '조합원') : '새 조합원 추가';
+  $('hrSheetSub').textContent = m ? ((m.ban || '') + ' · ' + (m.role || '')) : (hrBanLabel() + ' 신규');
+  $('hrSheetBody').innerHTML = hrFormHTML(HR.draft);
+  $('hrSheetWrap').hidden = false;
+  document.body.style.overflow = 'hidden';
+  const sheet = $('hrSheetWrap').querySelector('.sheet');
+  if(sheet) sheet.scrollTop = 0;
+}
+function hrCloseSheet(){
+  $('hrSheetWrap').hidden = true;
+  HR.draft = null;
+  document.body.style.overflow = '';
+}
+function hrCollect(){
+  const out = JSON.parse(JSON.stringify(HR.draft || {}));
+  if(!out.custom) out.custom = {};
+  $('hrSheetBody').querySelectorAll('[data-k]').forEach(el=>{
+    const k = el.getAttribute('data-k');
+    const v = el.value;
+    if(k.indexOf('c:') === 0) out.custom[k.slice(2)] = v;
+    else out[k] = v;
+  });
+  ['has_photo','photo_v','row'].forEach(k=>{ delete out[k]; });
+  return out;
+}
+function hrSave(){
+  if(HR.busy) return;
+  const m = hrCollect();
+  if(!String(m.name || '').trim()){ toast('성명을 입력해 주세요'); return; }
+  HR.busy = true;
+  const btn = $('hrSave');
+  btn.disabled = true; btn.textContent = '저장 중…';
+  hrApi('save_member', { member: m }).then(j=>{
+    const saved = j.member || m;
+    if(!saved.code && j.code) saved.code = j.code;
+    const i = HR.members.findIndex(x => String(x.code) === String(saved.code));
+    if(i >= 0) HR.members[i] = saved; else HR.members.push(saved);
+    if(j.columns) HR.columns = j.columns;
+    hrCloseSheet();
+    hrRender();
+    toast(String(saved.name || m.name) + ' 저장했습니다 · 구글 시트 반영 완료');
+  }).catch(err=>{
+    if(err.code === 'network'){
+      hrApiNoCors('save_member', { member: m }).then(()=>{
+        hrCloseSheet(); toast('전송했습니다 · 🔄 새로고침으로 시트 반영을 확인해 주세요');
+      }).catch(()=>toast('저장하지 못했습니다 · ' + err.message));
+    } else {
+      toast('저장하지 못했습니다 · ' + (err.message || '오류'));
+    }
+  }).finally(()=>{
+    HR.busy = false;
+    btn.disabled = false; btn.textContent = '저장';
+  });
+}
+
+/* ── 새 항목(열) 만들기 ── */
+function hrOpenCols(){
+  const cols = HR.columns || [];
+  let h = '';
+  if(cols.length){
+    h += cols.map(c=>'<div class="pitem"><span class="who">' + hrEsc(c.label) + '</span>' +
+      '<span class="st" style="--c:#475569;--b:#e2e8f0;--bg2:#f1f5f9">' + hrEsc(HR_TYPE_LABEL[c.type] || c.type || '텍스트') + '</span></div>').join('');
+  } else {
+    h += '<div class="hrEmpty">아직 추가한 항목이 없습니다.</div>';
+  }
+  h += '<div class="hrSec" style="margin-top:14px">새 항목</div>';
+  h += '<div class="hrFld"><label>항목 이름</label><input id="hrNcLabel" type="text" placeholder="예: 건강검진일, 운전면허, 동거가족"></div>';
+  h += '<div class="hrTwo"><div class="hrFld"><label>형식</label><select id="hrNcType">' +
+       HR_TYPES.map(t=>'<option value="' + t[0] + '">' + t[1] + '</option>').join('') +
+       '</select></div><div class="hrFld"><label>&nbsp;</label><button class="btn blue sm" id="hrNcAdd" type="button" style="width:100%">추가</button></div></div>';
+  h += '<div class="hrDel">항목을 만들면 구글 시트 인사명부에 새 열이 생기고, 117명 전원의 편집 화면에 함께 나타납니다.</div>';
+  $('hrColBody').innerHTML = h;
+  $('hrColWrap').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function hrCloseCols(){
+  $('hrColWrap').hidden = true;
+  document.body.style.overflow = '';
+}
+function hrAddColumn(){
+  const label = ($('hrNcLabel').value || '').trim();
+  const type = $('hrNcType').value;
+  if(!label){ toast('항목 이름을 입력해 주세요'); return; }
+  const btn = $('hrNcAdd');
+  btn.disabled = true; btn.textContent = '추가 중…';
+  hrApi('add_column', { label: label, type: type }).then(j=>{
+    if(j.columns) HR.columns = j.columns;
+    hrOpenCols();
+    hrRender();
+    toast("'" + label + "' 항목을 추가했습니다");
+  }).catch(err=>{
+    toast('추가하지 못했습니다 · ' + (err.message || '오류'));
+  }).finally(()=>{
+    const b = $('hrNcAdd');
+    if(b){ b.disabled = false; b.textContent = '추가'; }
+  });
+}
+
+/* ── 이벤트 ── */
+$('hrPinForm').addEventListener('submit', hrUnlock);
+$('hrQ').addEventListener('input', e=>{ HR.q = e.target.value || ''; hrRender(); });
+$('hrScope').addEventListener('click', ()=>{ HR.scope = (HR.scope === 'ban') ? 'all' : 'ban'; hrRender(); });
+$('hrAddMember').addEventListener('click', ()=>{ hrOpen(null); });
+$('hrAddCol').addEventListener('click', hrOpenCols);
+$('hrReload').addEventListener('click', hrReload);
+$('hrList').addEventListener('click', e=>{
+  const b = e.target.closest('[data-code]');
+  if(!b) return;
+  const m = HR.members.find(x => String(x.code) === b.getAttribute('data-code'));
+  if(m) hrOpen(m);
+});
+$('hrSave').addEventListener('click', hrSave);
+$('hrSheetClose').addEventListener('click', hrCloseSheet);
+$('hrSheetBg').addEventListener('click', hrCloseSheet);
+$('hrColClose').addEventListener('click', hrCloseCols);
+$('hrColBg').addEventListener('click', hrCloseCols);
+$('hrColBody').addEventListener('click', e=>{ if(e.target && e.target.id === 'hrNcAdd') hrAddColumn(); });
 
 })();
 </script>
