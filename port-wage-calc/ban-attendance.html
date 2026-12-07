@@ -263,6 +263,8 @@ details.help .body{margin-top:8px;line-height:1.75;background:#f8fafd;border-rad
 details.help .body b{color:#0b2545}
 
 /* ══ 월출근부 (엑셀 양식 · 인쇄) ══ */
+/* 월출근부를 볼 때는 넓은 화면에서 카드를 넓게 (휴대폰은 그대로) */
+body.ms-wide main{max-width:1240px}
 .msCtrl{display:grid;gap:8px;margin-bottom:10px}
 .msRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .msRow label{display:block;font-size:11.5px;font-weight:800;color:#64748b}
@@ -1730,6 +1732,7 @@ function setTab(t){
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   const att = tab === 'att', ms = tab === 'ms';
+  document.body.classList.toggle('ms-wide', ms);
   $('hero').hidden = !att;
   $('rosterCard').hidden = !att;
   $('periodCard').hidden = !att;
