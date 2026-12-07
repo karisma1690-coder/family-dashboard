@@ -26,22 +26,27 @@ var STATUS = {
   '출근': 'in',
   '당직': 'dang', '부당직': 'budang', '외부당직': 'oehang',
   '해외휴가': 'away', '교육': 'edu',
+  '휴가': 'vac', '근속휴가': 'svac', '경조사': 'fam', '퇴직여행': 'trip',
   '산재': 'inj', '공상': 'ind', '질병': 'sick', '징계': 'disc',
   '열외': 'out', '일반 열외': 'out', '일반열외': 'out'
 };
 var STATUS_LABEL = {
   in: '출근', dang: '당직', budang: '부당직', oehang: '외부당직',
-  away: '해외휴가', edu: '교육', inj: '산재', ind: '공상', sick: '질병',
+  away: '해외휴가', edu: '교육',
+  vac: '휴가', svac: '근속휴가', fam: '경조사', trip: '퇴직여행',
+  inj: '산재', ind: '공상', sick: '질병',
   disc: '징계', out: '열외'
 };
 /* 현장 출근·임금 계산에 1명으로 들어가는 근무 상태 */
 var WORKING = ['in', 'dang', 'budang', 'oehang'];
-/* 임금 계산에만 더해지는 유급 상태 */
-var PAID = ['away', 'edu'];
+/* 임금 계산에만 더해지는 유급 상태 — 휴가 4종도 모두 유급 */
+var PAID = ['away', 'edu', 'vac', 'svac', 'fam', 'trip'];
 /* 열외 사유 (사유가 있는 결근) */
-var REASONS = ['away', 'edu', 'inj', 'ind', 'sick', 'disc'];
+var REASONS = ['away', 'edu', 'vac', 'svac', 'fam', 'trip', 'inj', 'ind', 'sick', 'disc'];
 /* 간부 전용 근무 표시 */
 var DUTY = ['dang', 'budang', 'oehang'];
+/* 현장에 나가지 않는 상태 — 공수(출근) 체크 금지 */
+var GS_LOCK = ['away', 'edu', 'vac', 'svac', 'fam', 'trip', 'inj', 'ind', 'sick', 'disc', 'out'];
 
 var TOTAL_MEMBERS = 117;   /* 우21 + 반89 + 임원·반장 7(소장·총무·반장1~5) */
 
@@ -173,7 +178,9 @@ function buildDay(data, date){
 
 /* 상태 맵 → 인원 집계 (기록 없는 사람은 출근으로 봄) */
 function counts(status){
-  var c = { in: 0, dang: 0, budang: 0, oehang: 0, away: 0, edu: 0, inj: 0, ind: 0, sick: 0, disc: 0, out: 0 };
+  var c = { in: 0, dang: 0, budang: 0, oehang: 0, away: 0, edu: 0,
+            vac: 0, svac: 0, fam: 0, trip: 0,
+            inj: 0, ind: 0, sick: 0, disc: 0, out: 0 };
   var reported = 0;
   Object.keys(status || {}).forEach(function(e){
     var k = status[e];
@@ -188,7 +195,7 @@ function counts(status){
   c.total = TOTAL_MEMBERS;
   c.duty = c.dang + c.budang + c.oehang;
   c.field = c.in + c.duty;                          /* 현장 출근 */
-  c.paid = c.away + c.edu;                          /* 유급 */
+  c.paid = c.away + c.edu + c.vac + c.svac + c.fam + c.trip;   /* 유급 (휴가 4종 포함) */
   c.pay = c.field + c.paid;                         /* 임금 계산 */
   c.absent = c.paid + c.inj + c.ind + c.sick + c.disc + c.out;
   return c;
@@ -219,6 +226,7 @@ global.BanSheet = {
   PAID: PAID,
   REASONS: REASONS,
   DUTY: DUTY,
+  GS_LOCK: GS_LOCK,
   TOTAL_MEMBERS: TOTAL_MEMBERS,
   banNo: banNo,
   memberEntry: memberEntry,

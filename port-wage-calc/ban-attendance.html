@@ -41,7 +41,7 @@ input,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .banRow button.on{background:#fff;color:#0b2545;border-color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.18)}
 
 /* ── 출근/공수 탭 ── */
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:12px;background:rgba(0,0,0,.18);border-radius:12px;padding:4px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:12px;background:rgba(0,0,0,.18);border-radius:12px;padding:4px}
 .tabs button{border:0;background:transparent;color:#c9dcf5;border-radius:9px;padding:9px 0;font-size:13.5px;font-weight:800;cursor:pointer}
 .tabs button.on{background:#fff;color:#0b2545;box-shadow:0 2px 8px rgba(0,0,0,.16)}
 
@@ -81,6 +81,10 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:3px;vertical-align:-2px;border:1.5px solid}
 .legend .c-in{background:#e7f7ee;border-color:#a9e0bf}
 .legend .c-away{background:#e2f7f3;border-color:#8fd8c8}
+.legend .c-vac{background:#e0f4fc;border-color:#8ec9ea}
+.legend .c-svac{background:#e8f4fb;border-color:#9fd0e8}
+.legend .c-fam{background:#fff4d8;border-color:#e8c878}
+.legend .c-trip{background:#f0e8fd;border-color:#c4a8ef}
 .legend .c-edu{background:#fdf6e2;border-color:#e8cf8a}
 .legend .c-inj{background:#f3e8ff;border-color:#cdb0f5}
 .legend .c-ind{background:#fff2e0;border-color:#f5c98a}
@@ -112,6 +116,11 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .tile[data-per]::before{content:'';position:absolute;left:3px;top:3px;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55}
 .st-in{--c:#0f7a4d;--b:#a9e0bf;--bg2:#e7f7ee}
 .st-away{--c:#0b6b58;--b:#8fd8c8;--bg2:#e2f7f3}
+/* 휴가 계열 4종 — 모두 유급(현장 출근 제외·임금 계산 포함) */
+.st-vac{--c:#0b5f86;--b:#8ec9ea;--bg2:#e0f4fc}
+.st-svac{--c:#0d5f7a;--b:#9fd0e8;--bg2:#e8f4fb}
+.st-fam{--c:#8a6508;--b:#e8c878;--bg2:#fff4d8}
+.st-trip{--c:#5b3aa0;--b:#c4a8ef;--bg2:#f0e8fd}
 /* 교육 — 해외휴가와 같은 유급 계열이지만 금색으로 구분 */
 .st-edu{--c:#8a6508;--b:#e8cf8a;--bg2:#fdf6e2}
 .st-inj{--c:#6b21a8;--b:#cdb0f5;--bg2:#f3e8ff}
@@ -169,6 +178,13 @@ main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
 .gcell .bs button.on[data-slot="d"]{border-color:#0f7a4d;background:#e7f7ee;color:#0b6a43}
 .gcell .bs button.on[data-slot="n"]{border-color:#1d4ed8;background:#e7edff;color:#1d4ed8}
 .gcell.has{border-color:#b9e5ca;background:#fbfefc}
+/* 산재·공상·질병 등 출근 제외 기간 — 공수 체크 잠금 */
+.gcell.blocked{border-color:#e3d4f3;background:#faf7fe}
+.gcell.blocked .bs button{background:#f1eef7;border-color:#e0d7ee;color:#a99cc0;cursor:not-allowed;opacity:.75}
+.gcell .blkb{display:none;font-size:9.5px;font-weight:800;color:#7c3aed;background:#f3e8ff;border:1px solid #d9c4f5;border-radius:6px;line-height:1.25;padding:1px 3px;margin:0 0 3px;letter-spacing:-.03em;white-space:nowrap;overflow:hidden}
+.gcell.blocked .blkb{display:block}
+.gcell .lock{display:none}
+.gcell.blocked .lock{display:inline}
 .gsPrev{margin-top:11px;background:#f7fafd;border:1px dashed #cfdcee;border-radius:11px;padding:9px 11px;font-size:12px;line-height:1.55;color:#475569;font-weight:700;word-break:keep-all}
 .gsPrev b{color:#0b2545}
 
@@ -245,6 +261,51 @@ details.help{margin-top:10px;font-size:12.5px;color:#54637a}
 details.help summary{cursor:pointer;font-weight:700;color:var(--brand2);font-size:12.5px}
 details.help .body{margin-top:8px;line-height:1.75;background:#f8fafd;border-radius:10px;padding:10px}
 details.help .body b{color:#0b2545}
+
+/* ══ 월출근부 (엑셀 양식 · 인쇄) ══ */
+.msCtrl{display:grid;gap:8px;margin-bottom:10px}
+.msRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msRow label{display:block;font-size:11.5px;font-weight:800;color:#64748b}
+.msRow input,.msRow select{width:100%;margin-top:4px;border:1.5px solid var(--line);border-radius:10px;padding:9px 8px;font-size:14px;font-weight:700;background:#fff;color:var(--ink)}
+.msState{font-size:12px;font-weight:700;color:#475569;background:#f7fafd;border:1px dashed #cfdcee;border-radius:10px;padding:8px 10px;line-height:1.5;word-break:keep-all}
+.msState b{color:#0b2545}
+.msState.warn{color:#a15c00;background:#fff8ec;border-color:#f0d9a8}
+.msState.err{color:#a83232;background:#fdecec;border-color:#f1b9b9}
+.msScroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 8px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.msPage{background:#fff;margin:0 auto 14px;width:max-content}
+.msPage:last-child{margin-bottom:0}
+.msFlex{display:flex;align-items:flex-start;gap:5px;padding:4px}
+.msT{border-collapse:collapse;table-layout:fixed;font-size:10px;color:#111;background:#fff}
+.msT th,.msT td{border:1px solid #000;padding:0;height:16px;text-align:center;vertical-align:middle;font-weight:600;white-space:nowrap;overflow:hidden}
+.msT .msTitle{background:#FFFF00;font-size:15px;font-weight:900;letter-spacing:.05em;height:34px;white-space:nowrap}
+.msT .msConfH{font-size:8px;font-weight:700;background:#fff;height:14px}
+.msT .msConf{position:relative;height:46px;vertical-align:top;font-size:7.5px;line-height:1.1;font-weight:700}
+.msT .msConf .r{display:block;text-align:left;padding:1px 2px;color:#333;font-size:7px}
+.msT .msConf .n{display:block;position:absolute;left:0;right:0;bottom:1px;font-size:7.5px;font-weight:800}
+.msStamp{position:absolute;left:50%;top:52%;width:34px;height:34px;transform:translate(-50%,-50%);opacity:.9;mix-blend-mode:multiply}
+.msT .sat{color:#1565C0}
+.msT .sun{color:#C00000}
+.msT tbody th{font-weight:700}
+.msT .nm{text-align:center}
+.msT .wk{text-align:center;font-weight:800}
+.msT .nt{text-align:left;padding:0 3px;font-size:8.5px}
+.msT .msFoot td{border:1px solid #000;font-size:8px;text-align:left;padding:2px 4px;color:#333;white-space:normal;line-height:1.3}
+.msLegend{border-collapse:collapse;font-size:8px;margin-top:0}
+.msLegend td{border:1px solid #000;height:15px;padding:0 3px;white-space:nowrap}
+.msLegend td.sw{width:15px;padding:0}
+@media print{
+  @page{size:A4 landscape;margin:7mm}
+  html,body{background:#fff;padding:0}
+  .topbar,.bottomBar,.toast,.sheetWrap,#hero,#helpCard,#syncLine{display:none!important}
+  main{padding:0;max-width:none}
+  main > .card{display:none!important}
+  main > #msCard{display:block!important;box-shadow:none;border-radius:0;padding:0;margin:0;background:#fff}
+  #msCard > h2,#msCard > .msCtrl,#msCard > .hintline{display:none!important}
+  .msScroll{overflow:visible;border:0;border-radius:0;padding:0}
+  .msPage{page-break-after:always;break-after:page;margin:0}
+  .msPage:last-child{page-break-after:auto;break-after:auto}
+  .msT{font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -266,6 +327,7 @@ details.help .body b{color:#0b2545}
   <div class="tabs" id="tabs" role="tablist" hidden>
     <button type="button" data-tab="att" class="on" role="tab" aria-selected="true">출근 체크</button>
     <button type="button" data-tab="gs" role="tab" aria-selected="false">공수 체크</button>
+    <button type="button" data-tab="ms" role="tab" aria-selected="false">월출근부</button>
   </div>
 </header>
 
@@ -306,6 +368,10 @@ details.help .body b{color:#0b2545}
       <span><i class="c-budang"></i>부당직</span>
       <span><i class="c-oehang"></i>외부당직</span>
       <span><i class="c-away"></i>해외휴가</span>
+      <span><i class="c-vac"></i>휴가</span>
+      <span><i class="c-svac"></i>근속휴가</span>
+      <span><i class="c-fam"></i>경조사</span>
+      <span><i class="c-trip"></i>퇴직여행</span>
       <span><i class="c-edu"></i>교육</span>
       <span><i class="c-inj"></i>산재</span>
       <span><i class="c-ind"></i>공상</span>
@@ -313,7 +379,7 @@ details.help .body b{color:#0b2545}
       <span><i class="c-disc"></i>징계</span>
       <span><i class="c-out"></i>일반 열외</span>
     </div>
-    <div class="legendNote">※ 당직·부당직·외부당직은 간부(연락원·총무·소장)만 고를 수 있습니다 · 타일 왼쪽 위 점은 <b>기간 등록</b>으로 자동 반영된 상태입니다</div>
+    <div class="legendNote">※ 당직·부당직·외부당직은 간부(연락원·총무·소장)만 고를 수 있습니다 · 타일 왼쪽 위 점은 <b>기간 등록</b>으로 자동 반영된 상태입니다 · <b>휴가·근속휴가·경조사·퇴직여행·해외휴가·교육</b>은 모두 <b>유급</b>입니다</div>
     <div class="banner" id="prevBanner" hidden>
       <span>어제 <b id="prevDate"></b> 입력이 있습니다.</span>
       <button type="button" id="prevApply">어제와 동일</button>
@@ -355,6 +421,33 @@ details.help .body b{color:#0b2545}
     <div class="hintline">
       번호별로 <b>주간</b>·<b>철야</b>를 누를 때마다 체크·해제됩니다. 둘 다 누르면 <b>2공수</b>이고, <b>간부는 공수 대상이 아닙니다</b>.
     </div>
+    <div class="hintline" style="background:#faf7fe;color:#5b4a7a">
+      <b>산재·공상·질병·징계·일반 열외·휴가</b>로 잡힌 날(기간 등록 포함)은 그 사람의 공수 버튼이 <b>잠깁니다</b>. 사유가 끝나면 다시 체크할 수 있습니다.
+    </div>
+  </div>
+
+  <div class="card" id="msCard" hidden>
+    <h2>월출근부 <span class="hint">엑셀 그대로 · 도장 찍어서 인쇄</span></h2>
+    <div class="msCtrl">
+      <div class="msRow">
+        <label>기준 월<input type="month" id="msMonth"></label>
+        <label>기간<select id="msCount">
+          <option value="1">1개월</option>
+          <option value="2">최근 2개월</option>
+          <option value="3">최근 3개월 (산재 신청용)</option>
+        </select></label>
+      </div>
+      <div class="row2">
+        <button class="btn blue sm" id="msXlsx" type="button">⬇ 엑셀 저장(.xlsx)</button>
+        <button class="btn ghost sm" id="msPrint" type="button">🖨 인쇄 · PDF</button>
+      </div>
+      <div class="msState" id="msState">반·월을 고르면 출근부를 만듭니다.</div>
+    </div>
+    <div class="msScroll" id="msScroll"><div id="msPreview"></div></div>
+    <div class="hintline">
+      <b>출근부 양식</b>은 총무님이 쓰시던 엑셀과 같습니다 — 노란 제목, 1일~말일 ○·X, 사유별 색, 출근일수·결근·비고, 오른쪽 범례, 그리고 <b>반장·총무·소장 도장</b>까지.<br>
+      엑셀은 <b>시트가 월별</b>로 나뉘고(최근 3개월이면 3장), 인쇄는 <b>A4 가로 한 장에 한 달</b>씩 나옵니다. 기록이 없는 날은 비우고 아래에 알려 줍니다.
+    </div>
   </div>
 
   <div class="card" id="reportCard" hidden>
@@ -376,14 +469,16 @@ details.help .body b{color:#0b2545}
       1) 위에서 <b>반</b>을 고르면 그 반 명단만 나옵니다. 반장님 링크(<b>?ban=1</b> ~ <b>?ban=5</b>)로 열면 바로 그 반이 열립니다.<br>
       2) <b>출근 체크</b> 탭에서 <b>번호를 누르면</b> 상태를 고를 수 있습니다. 처음에는 <b>전부 출근</b>입니다. 번호·직책 아래 작은 글씨는 <b>조합원 이름</b>입니다(이 화면에만 보이고 시트로는 보내지 않습니다).<br>
       3) <b>당직·부당직·외부당직</b>은 <b>간부(연락원·총무·소장)</b> 타일에서만 고를 수 있습니다. 셋 다 <b>근무</b>라서 <b>현장 출근과 임금 계산 인원에 출근과 똑같이 1명씩 들어갑니다</b>(타일 우상단에 <b>당·부·외</b> 표시).<br>
-      3-1) <b>신호수(우)·반원(반)</b>은 <b>출근·해외휴가·교육·산재·공상·질병·징계·일반 열외</b> 8종만 고를 수 있습니다. <b>해외휴가·교육</b>은 유급이라 <b>현장 출근에서는 빠지지만 임금 계산 인원에는 들어갑니다</b>(교육은 타일 우상단 <b>교</b>, 금색). 산재·공상·질병·<b>징계</b>·일반 열외는 현장 출근과 임금 계산 <b>둘 다에서 빠집니다</b>(징계는 <b>징</b>, 자주색).<br>
+      3-1) <b>신호수(우)·반원(반)</b>은 <b>출근·휴가·근속휴가·경조사·퇴직여행·해외휴가·교육·산재·공상·질병·징계·일반 열외</b> 12종만 고를 수 있습니다. <b>휴가·근속휴가·경조사·퇴직여행·해외휴가·교육</b>은 모두 <b>유급</b>이라 <b>현장 출근에서는 빠지지만 임금 계산 인원에는 들어갑니다</b>. 산재·공상·질병·<b>징계</b>·일반 열외는 현장 출근과 임금 계산 <b>둘 다에서 빠집니다</b>.<br>
       4) 위의 <b>공수 체크</b> 탭으로 바꾸면 <b>신호수(우)·반원(반)</b>의 <b>주간·철야</b> 공수를 번호별로 체크합니다. 하루 최대 <b>2공수</b>이고 간부는 대상이 아닙니다. <b>전원 주간 체크</b>로 한 번에 채울 수 있고, 위에 <b>주간·철야·계</b> 공수 합계가 나옵니다.<br>
       5) 아래 <b>저장 내용</b> 카드에 <b>[2026-12-04 1반 출근] 현장 20명 / 임금 22명 / 해외휴가: 반3 / 교육: 반5 / 징계: 반9</b> 같은 한 줄 요약이 나오고, 공수를 체크했으면 뒤에 <b>| [공수] 주간 4 · 철야 2 · 계 6 (주간: 우1~2,반1~2 / 철야: 반3~4)</b>가 붙습니다. 이 내용이 그대로 시트에 저장됩니다.<br>
       6) 입력은 <b>이 폰</b>에 저장되고, <b>저장</b>을 누르면 총무님 <b>구글 시트</b>로도 자동 전송됩니다. 시트로 보내는 내용에는 이름·연락처가 없고 <b>번호와 직책만</b> 씁니다.<br>
       7) 다음 날 다시 열면 <b>어제와 동일</b>을 눌러 출근 상태를 그대로 불러올 수 있습니다(공수는 따로 체크).<br>
       8) <b>기간 등록</b> — 여러 날 계속되는 사유(해외휴가·교육·산재·공상·질병·징계·일반 열외)는 <b>기간 등록</b> 카드에서 <b>번호·사유·시작일·종료일</b>을 넣고 <b>기간 등록</b>을 누르면, 그 기간의 날짜마다 같은 상태가 <b>자동으로 반영</b>됩니다(현장·임금 집계와 저장 내용에 그대로 들어감). 등록한 기간은 목록에서 <b>삭제</b>할 수 있고, 하루만 다르게 하려면 그 날짜에서 번호를 눌러 상태를 바꾸면 됩니다(기간은 그대로 남습니다). 타일 왼쪽 위 <b>점</b>이 기간으로 반영된 표시입니다.<br>
       9) <b>💾 저장하기</b> — 맨 아래 큰 버튼 하나만 누르면 됩니다. 출근·공수 입력이 <b>이 폰에 저장</b>되고 동시에 총무님 <b>구글 시트로 바로 전송</b>되어, 총무님 화면과 노임 정산기에 그대로 반영됩니다.<br>
-      10) 저장하면 버튼 위에 <b>✔ 구글 시트 반영 완료 (시각)</b> 표시가 남습니다. 아직 저장하지 않은 변경이 있으면 <b>저장하지 않은 변경이 있습니다</b>라고 나옵니다. 전송이 실패하면 빨간 글씨로 나오는데, 그때는 통신 상태를 확인하고 <b>💾 저장하기</b>를 다시 눌러 주세요(같은 반·날짜는 덮어써서 중복되지 않습니다).
+      10) 저장하면 버튼 위에 <b>✔ 구글 시트 반영 완료 (시각)</b> 표시가 남습니다. 아직 저장하지 않은 변경이 있으면 <b>저장하지 않은 변경이 있습니다</b>라고 나옵니다. 전송이 실패하면 빨간 글씨로 나오는데, 그때는 통신 상태를 확인하고 <b>💾 저장하기</b>를 다시 눌러 주세요(같은 반·날짜는 덮어써서 중복되지 않습니다).<br>
+      11) <b>월출근부</b> 탭 — 기준 월과 기간(1~3개월)을 고르면 그 반의 <b>엑셀 출근부</b>를 만듭니다. <b>⬇ 엑셀 저장(.xlsx)</b>은 월별 시트로, <b>🖨 인쇄·PDF</b>는 A4 가로로 한 달에 한 장씩 나옵니다. 반장·총무·소장 <b>도장</b>이 찍혀 나가고, 기록이 없는 날은 비워 두고 알려 줍니다.<br>
+      12) <b>공수 잠금</b> — 산재·공상·질병·징계·일반 열외·휴가로 잡힌 날(기간 등록 포함)은 그 사람의 <b>주간·철야 버튼이 잠깁니다</b>. 저장할 때도 공수로 들어가지 않습니다.
     </div>
   </details>
 
@@ -419,6 +514,9 @@ details.help .body b{color:#0b2545}
 
 <div class="toast" id="toast"></div>
 
+<script src="ban-sheet.js?v=2"></script>
+<script src="stamps.js"></script>
+<script src="month-sheet.js"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    반별 출근 입력 (반장님용)
@@ -495,6 +593,10 @@ const ST = [
   {k:'budang', label:'부당직',    short:'부', cls:'st-budang', desc:'간부 · 현장·임금 포함', staffOnly:true},
   {k:'oehang', label:'외부당직',  short:'외', cls:'st-oehang', desc:'간부 · 현장·임금 포함', staffOnly:true},
   {k:'away',   label:'해외휴가',  short:'해', cls:'st-away',   desc:'유급 · 임금 계산 포함'},
+  {k:'vac',    label:'휴가',      short:'휴', cls:'st-vac',    desc:'유급 · 임금 계산 포함'},
+  {k:'svac',   label:'근속휴가',  short:'근', cls:'st-svac',   desc:'유급 · 임금 계산 포함'},
+  {k:'fam',    label:'경조사',    short:'경', cls:'st-fam',    desc:'유급 · 임금 계산 포함'},
+  {k:'trip',   label:'퇴직여행',  short:'퇴', cls:'st-trip',   desc:'유급 · 임금 계산 포함'},
   {k:'edu',    label:'교육',      short:'교', cls:'st-edu',    desc:'유급 · 임금 계산 포함'},
   {k:'inj',    label:'산재',      short:'산', cls:'st-inj',    desc:'현장·임금 모두 제외'},
   {k:'ind',    label:'공상',      short:'공', cls:'st-ind',    desc:'현장·임금 모두 제외'},
@@ -504,13 +606,13 @@ const ST = [
 ];
 const ST_BY = {};
 ST.forEach(s=>{ ST_BY[s.k] = s; });
-const REPORT_ORDER = ['dang','budang','oehang','away','edu','inj','ind','sick','disc','out'];
+const REPORT_ORDER = ['dang','budang','oehang','away','vac','svac','fam','trip','edu','inj','ind','sick','disc','out'];
 /* 현장 출근·임금 계산에 1명으로 들어가는 근무 상태 */
 const WORKING = ['in','dang','budang','oehang'];
-/* 임금 계산에만 더해지는 유급 상태 */
-const PAID = ['away','edu'];
+/* 임금 계산에만 더해지는 유급 상태 — 휴가 4종도 모두 유급 */
+const PAID = ['away','vac','svac','fam','trip','edu'];
 /* 기간 등록으로 고를 수 있는 사유 */
-const PER_REASONS = ['away','edu','inj','ind','sick','disc','out'];
+const PER_REASONS = ['away','vac','svac','fam','trip','edu','inj','ind','sick','disc','out'];
 
 const LS_DB   = 'pw_ban_att_v1';
 const LS_GS   = 'pw_ban_gongsu_v1';
@@ -652,6 +754,8 @@ function setStatus(key, st){
   if(!Object.keys(db[currentDate]).length) delete db[currentDate];
   saveJSON(LS_DB, db);
   saveJSON(LS_LAST, ban);
+  /* 현장에 나가지 않는 상태(산재·공상·질병·휴가 등)로 바꾸면 그날 공수는 지운다 */
+  if(WORKING.indexOf(st) < 0) gsDropKey(key);
 }
 
 /* ── 집계 ── */
@@ -723,7 +827,40 @@ function gsOf(key){
   const v = m ? m[key] : null;
   return { d: !!(v && v.d), n: !!(v && v.n) };
 }
+/* ── 공수 잠금 ───────────────────────────────────────────────
+   현장에 나가지 않는 상태(산재·공상·질병·징계·일반 열외·휴가 계열)면
+   그날은 공수를 체크할 수 없습니다. 기간 등록이 걸린 날짜도 같습니다. */
+function gsBlockOf(key){
+  const st = statusOf(key);
+  if(WORKING.indexOf(st) >= 0) return null;
+  const meta = ST_BY[st];
+  const per = activePeriod(key);
+  const span = per ? (per.start.slice(5).replace('-', '/') + '~' + per.end.slice(5).replace('-', '/')) : '';
+  return { st: st, label: meta ? meta.label : '', span: span };
+}
+/* 예전에 체크해 둔 공수가 있으면 지운다 */
+function gsPurgeBlocked(){
+  const m = gsDayMap(currentDate, ban);
+  if(!m) return 0;
+  let n = 0;
+  Object.keys(m).forEach(k => { if(gsBlockOf(k)){ delete m[k]; n++; } });
+  if(n){
+    if(gsDb[currentDate] && gsDb[currentDate][ban] && !Object.keys(gsDb[currentDate][ban]).length) delete gsDb[currentDate][ban];
+    if(gsDb[currentDate] && !Object.keys(gsDb[currentDate]).length) delete gsDb[currentDate];
+    saveJSON(LS_GS, gsDb);
+  }
+  return n;
+}
+function gsDropKey(key){
+  const m = gsDayMap(currentDate, ban);
+  if(!m || !m[key]) return;
+  delete m[key];
+  if(gsDb[currentDate] && gsDb[currentDate][ban] && !Object.keys(gsDb[currentDate][ban]).length) delete gsDb[currentDate][ban];
+  if(gsDb[currentDate] && !Object.keys(gsDb[currentDate]).length) delete gsDb[currentDate];
+  saveJSON(LS_GS, gsDb);
+}
 function setGs(key, slot, on){
+  if(on && gsBlockOf(key)) return false;
   if(!gsDb[currentDate] || typeof gsDb[currentDate] !== 'object') gsDb[currentDate] = {};
   const day = gsDb[currentDate];
   if(!day[ban] || typeof day[ban] !== 'object') day[ban] = {};
@@ -735,6 +872,7 @@ function setGs(key, slot, on){
   if(!Object.keys(m).length) delete day[ban];
   if(!Object.keys(day).length) delete gsDb[currentDate];
   saveJSON(LS_GS, gsDb);
+  return true;
 }
 function gsStats(){
   const r = rosterOf(ban);
@@ -780,7 +918,8 @@ function banSheetPayload(){
   r.all.forEach(p=>{
     att[sheetMemberKey(p)] = sheetStatusName(statusOf(p.k));
     if(p.g === 's') return;                       /* 간부는 공수 대상 아님 */
-    const g = gsOf(p.k);
+    const blk = gsBlockOf(p.k);
+    const g = blk ? { d:false, n:false } : gsOf(p.k);
     gongsu[sheetMemberKey(p)] = { d: g.d ? 1 : 0, n: g.n ? 1 : 0 };
   });
   return { work_date: currentDate, ban: ban + '반', kind: 'ban_report', data: { att: att, gongsu: gongsu } };
@@ -865,6 +1004,199 @@ async function syncToSheet(opts){
 }
 $('syncLine').addEventListener('click', ()=>{ if(ban) syncToSheet(); });
 
+/* ══════════════════════════════════════════════════════════════
+   월출근부 — 반별 한 달(또는 최근 3개월) 출근부를 엑셀·인쇄로
+   · 그날 기록이 있으면 이 폰(localStorage) 값을 먼저 쓰고,
+     없으면 반장 웹이 구글 시트에 저장한 값, 그다음 기간 등록을 씁니다.
+   · 기록이 없는 날은 비워 두고 몇 일인지 알려 줍니다.
+   ══════════════════════════════════════════════════════════════ */
+let msData = null;
+let msDataAt = '';
+let msDataErr = '';
+let msModels = [];
+let msBusy = false;
+const msDayCache = {};
+
+function ymAdd(ym, k){
+  const a = String(ym || '').split('-');
+  const y = +a[0], m = +a[1];
+  if(!y || !m) return currentDate.slice(0, 7);
+  const d = new Date(y, m - 1 + k, 1);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function msYmValue(){
+  const v = $('msMonth').value;
+  return /^\d{4}-\d{2}$/.test(v) ? v : currentDate.slice(0, 7);
+}
+function msDayOf(date){
+  if(!msData) return null;
+  if(msDayCache[date] === undefined){
+    try{ msDayCache[date] = BanSheet.buildDay(msData, date); }
+    catch(e){ msDayCache[date] = null; }
+  }
+  return msDayCache[date];
+}
+function sheetEntryOf(p){
+  if(p.g !== 's') return p.k;
+  return p.label === '연락원' ? 's:반장' + ban : 's:' + p.label;
+}
+function msStatusAt(date, p){
+  const dm = dayMap(date, ban);
+  if(dm){
+    const v = dm[p.k];
+    if(ST_BY[v] && (p.g === 's' || !ST_BY[v].staffOnly)) return v;
+    const per = periodOn(p.k, date);
+    return per ? per.st : 'in';
+  }
+  const day = msDayOf(date);
+  if(day){
+    const k = day.status[sheetEntryOf(p)];
+    if(ST_BY[k] && (p.g === 's' || !ST_BY[k].staffOnly)) return k;
+  }
+  const per = periodOn(p.k, date);
+  if(per) return per.st;
+  if(day){
+    const e = sheetEntryOf(p);
+    const hit = (day.periods || []).filter(x => x.entry === e).pop();
+    if(hit && ST_BY[hit.key]) return hit.key;
+  }
+  return '';
+}
+
+async function msFetch(force){
+  if(msData && !force) return true;
+  msDataErr = '';
+  if(typeof BanSheet === 'undefined'){ msDataErr = 'ban-sheet.js 를 불러오지 못했습니다'; return false; }
+  try{
+    msData = await BanSheet.fetchAll(12000);
+    Object.keys(msDayCache).forEach(k => { delete msDayCache[k]; });
+    const t = new Date();
+    msDataAt = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+    return true;
+  }catch(e){
+    msData = null;
+    msDataErr = String((e && e.message) || e || '');
+    return false;
+  }
+}
+
+async function msBuild(force){
+  if(!ban || msBusy) return;
+  msBusy = true;
+  const state = $('msState');
+  state.className = 'msState';
+  state.textContent = '출근부를 만드는 중… (시트를 불러옵니다)';
+  $('msXlsx').disabled = true;
+  let ok = false;
+  try{ ok = await msFetch(force); }catch(e){ ok = false; }
+  try{
+    const ym = msYmValue();
+    const cnt = Math.max(1, Math.min(3, parseInt($('msCount').value, 10) || 1));
+    const roster = rosterOf(ban);
+    const leader = (NAMES[ban] && NAMES[ban].s && NAMES[ban].s['연락원']) || '';
+    const chief = (NAMES[3] && NAMES[3].s && NAMES[3].s['총무']) || '서성영';
+    const director = (NAMES[4] && NAMES[4].s && NAMES[4].s['소장']) || '윤정민';
+    const models = [];
+    for(let i = cnt - 1; i >= 0; i--){
+      const m = ymAdd(ym, -i);
+      const y = +m.slice(0, 4), mo = +m.slice(5, 7);
+      const dim = MonthSheet.daysInMonth(y, mo);
+      const members = roster.all.map(p => {
+        const sts = [];
+        for(let d = 1; d <= dim; d++){
+          sts.push(msStatusAt(m + '-' + String(d).padStart(2, '0'), p));
+        }
+        /* 번호 칸 — 신호수(우)·반원(반)은 자기 번호, 간부는 번호가 없어 비웁니다 */
+        return { kind: p.g, label: p.label, name: nameOf(p), statuses: sts, no: p.g === 's' ? '' : p.n };
+      });
+      models.push(MonthSheet.make({ ban: ban, year: y, month: mo, members: members,
+        stamps: { leader: leader, chief: chief, director: director } }));
+    }
+    msModels = models;
+    msRender();
+    const unk = models.map(x => ({ m: x.month + '월', d: x.unknown.length })).filter(x => x.d > 0);
+    state.className = 'msState' + ((unk.length || !ok) ? ' warn' : '');
+    let txt = `${ban}반 · ` + models.map(x => x.year + '년 ' + x.month + '월').join(', ') + ' · 명단 ' + roster.all.length + '명<br>';
+    txt += ok ? '구글 시트에 저장된 반장님 기록 + 이 폰 기록으로 채웠습니다.' : '시트를 불러오지 못해 <b>이 폰에 저장된 기록만</b>으로 만들었습니다.';
+    if(unk.length) txt += '<br><b>' + unk.map(x => x.m + ' ' + x.d + '일').join(' · ') + '</b>은 기록이 없어 비워 두었습니다.';
+    state.innerHTML = txt;
+  }catch(e){
+    state.className = 'msState err';
+    state.textContent = '출근부를 만들지 못했습니다 — ' + ((e && e.message) || e);
+    msModels = [];
+    $('msPreview').innerHTML = '';
+  }
+  $('msXlsx').disabled = false;
+  msBusy = false;
+}
+
+function msPageHTML(m){
+  const D = m.days.length;
+  const meta = k => MonthSheet.ST[k] || MonthSheet.ST.in;
+  let h = '<div class="msPage"><div class="msFlex"><table class="msT">';
+  h += '<colgroup><col style="width:26px"><col style="width:66px">';
+  for(let i = 0; i < D; i++) h += '<col style="width:18px">';
+  h += '<col style="width:34px"><col style="width:30px"><col style="width:104px"></colgroup>';
+  h += '<thead><tr><th class="msTitle" colspan="' + (D + 2) + '" rowspan="2">' + m.title + '</th>' +
+       '<th class="msConfH" colspan="3">확인란</th></tr><tr>';
+  [['반장', m.stamps.leader], ['총무', m.stamps.chief], ['소장', m.stamps.director]].forEach(function(pair){
+    const nm = pair[1] || '', img = MonthSheet.stamp(nm);
+    h += '<th class="msConf"><span class="r">' + pair[0] + '</span>' +
+         (img ? '<img class="msStamp" src="' + img + '" alt="' + nm + ' 도장">' : '') +
+         '<span class="n">' + nm + '</span></th>';
+  });
+  h += '</tr><tr><th rowspan="2">번호</th><th rowspan="2">반원명</th>';
+  m.days.forEach(d => {
+    h += '<th class="' + (d.sat ? 'sat' : d.sun ? 'sun' : '') + '">' + d.d + '</th>';
+  });
+  h += '<th rowspan="2">출근<br>일수</th><th rowspan="2">결근</th><th rowspan="2">비고</th></tr><tr>';
+  m.days.forEach(d => {
+    h += '<th class="' + (d.sat ? 'sat' : d.sun ? 'sun' : '') + '">' + d.wd + '</th>';
+  });
+  h += '</tr></thead><tbody>';
+  m.members.forEach(mm => {
+    h += '<tr><th>' + mm.no + '</th><th class="nm">' + (mm.name || mm.label) + '</th>';
+    mm.statuses.forEach(s => {
+      if(!s){ h += '<td></td>'; return; }
+      const mt = meta(s);
+      h += '<td' + (mt.fill ? ' style="background:#' + mt.fill + '"' : '') + '>' + mt.mark + '</td>';
+    });
+    h += '<td class="wk">' + mm.work + '</td><td class="wk">' + mm.absent + '</td><td class="nt">' + (mm.note || '') + '</td></tr>';
+  });
+  h += '<tr class="msFoot"><td colspan="' + (D + 5) + '">※ ○ = 출근(당직 포함) · X = 결근·사유별 색 · 출근일수는 ○ 날짜 수이고, 유급휴가(휴가·근속휴가·경조사·퇴직여행·해외휴가·교육)는 결근에 넣지 않습니다.' +
+       (m.unknown.length ? '  기록이 없는 날: ' + m.unknown.map(d => d + '일').join(', ') : '') + '</td></tr>';
+  h += '</tbody></table>';
+  h += '<table class="msLegend">' + MonthSheet.LEGEND.map(l =>
+    '<tr><td class="sw" style="background:#' + l.fill + '"></td><td>' + l.label + '</td></tr>').join('') + '</table>';
+  h += '</div></div>';
+  return h;
+}
+function msRender(){
+  const box = $('msPreview');
+  if(!box) return;
+  box.innerHTML = msModels.length ? msModels.map(msPageHTML).join('') : '';
+}
+
+$('msMonth').value = currentDate.slice(0, 7);
+$('msMonth').addEventListener('change', () => { msBuild(false); });
+$('msCount').addEventListener('change', () => { msBuild(false); });
+$('msPrint').addEventListener('click', async () => {
+  if(!msModels.length){ await msBuild(false); }
+  if(!msModels.length) return;
+  setTimeout(() => { try{ window.print(); }catch(e){ toast('이 브라우저에서는 인쇄 창을 열 수 없습니다'); } }, 120);
+});
+$('msXlsx').addEventListener('click', () => {
+  if(!msModels.length){ toast('먼저 출근부를 만들어 주세요'); return; }
+  try{
+    const first = msModels[0], last = msModels[msModels.length - 1];
+    const tail = first === last ? first.year + '년' + first.month + '월' : first.year + '년' + first.month + '월~' + last.month + '월';
+    MonthSheet.download(msModels, '일반연락소_' + ban + '반_출근부_' + tail + '.xlsx');
+    toast('엑셀 파일을 만들었습니다 — 다운로드 폴더를 확인해 주세요');
+  }catch(e){
+    toast('엑셀 파일을 만들지 못했습니다 — ' + ((e && e.message) || e));
+  }
+});
+
 /* ── 화면 ── */
 let ban = 0;
 let builtBan = 0;
@@ -902,15 +1234,13 @@ function paint(){
   $('heroDate').textContent = dateKo(currentDate);
   $('fieldNum').textContent = s.field;
   $('payNum').textContent = s.pay;
-  const noteParts = [];
-  if(s.away) noteParts.push('해외휴가 +' + s.away);
-  if(s.edu)  noteParts.push('교육 +' + s.edu);
-  if(s.duty) noteParts.push('당직 ' + s.duty);
-  $('awayNote').textContent = noteParts.length ? noteParts.join(' · ') : '해외휴가 0';
+  const paidParts = PAID.filter(k => s.by[k].length).map(k => ST_BY[k].label + ' ' + s.by[k].length);
+  $('awayNote').textContent = s.paid ? ('유급 +' + s.paid + (paidParts.length > 1 ? ' · ' + paidParts.join('·') : '')) : '유급 0';
   let line = `현장 출근 <b>${s.field}명</b>`;
   if(s.duty) line += ` <span style="opacity:.85">(출근 ${s.inOnly} + 당직 ${s.duty})</span>`;
-  if(s.away) line += ` + 해외휴가 <b>${s.away}명</b>(유급)`;
-  if(s.edu)  line += ` + 교육 <b>${s.edu}명</b>(유급)`;
+  PAID.forEach(k=>{
+    if(s.by[k].length) line += ` + ${ST_BY[k].label} <b>${s.by[k].length}명</b>(유급)`;
+  });
   line += ` = 임금 계산 <b>${s.pay}명</b>`;
   if(!s.paid) line += ' · 유급 없음';
   $('payLine').innerHTML = line;
@@ -927,7 +1257,7 @@ function paint(){
     const txt = items.length ? itemsText(items).join(' · ') : '<span class="none">없음</span>';
     return `<div class="srow"><span class="tag ${st.cls}">${st.label}</span><b>${items.length}명</b><span class="nums">${txt}</span></div>`;
   }).join('');
-  $('sumHint').textContent = (s.away + s.edu + s.other) ? `현장 제외 ${s.away + s.edu + s.other}명` : (s.duty ? `당직 ${s.duty}명 포함` : '전원 출근');
+  $('sumHint').textContent = (s.paid + s.other) ? `현장 제외 ${s.paid + s.other}명` : (s.duty ? `당직 ${s.duty}명 포함` : '전원 출근');
   const otherTxt = [
     s.by.inj.length ? '산재 ' + s.by.inj.length : '',
     s.by.ind.length ? '공상 ' + s.by.ind.length : '',
@@ -937,9 +1267,8 @@ function paint(){
   ].filter(Boolean).join(' · ');
   const totParts = [`출근 <b>${s.inOnly}</b>`];
   if(s.duty) totParts.push(`당직 <b>${s.duty}</b>`);
-  totParts.push(`해외휴가 <b>${s.away}</b>`);
-  totParts.push(`교육 <b>${s.edu}</b>`);
-  totParts.push(`기타 <b>${s.other}</b>`);
+  PAID.forEach(k=>{ if(s.by[k].length) totParts.push(`${ST_BY[k].label} <b>${s.by[k].length}</b>`); });
+  if(s.other) totParts.push(`기타 <b>${s.other}</b>`);
   $('totalBox').innerHTML =
     `<div class="big">${ban}반 <b>${s.total}명</b> = ` + totParts.join(' + ') + `</div>` +
     `<div>현장 출근 <b>${s.field}명</b> · 임금 계산 <b>${s.pay}명</b>${otherTxt ? ' (' + otherTxt + ' 제외)' : ''}</div>`;
@@ -988,6 +1317,7 @@ function buildGs(){
       cell.dataset.k = p.k;
       cell.innerHTML = `<div class="n"><small>${p.g === 'u' ? '우' : '반'}</small>${p.n}</div>` +
         `<div class="nm">${nameOf(p)}</div>` +
+        `<div class="blkb"></div>` +
         `<div class="bs">` +
           `<button type="button" data-k="${p.k}" data-slot="d" aria-label="${p.label} 주간" aria-pressed="false">주간</button>` +
           `<button type="button" data-k="${p.k}" data-slot="n" aria-label="${p.label} 철야" aria-pressed="false">철야</button>` +
@@ -1002,15 +1332,22 @@ function buildGs(){
 }
 function paintGs(){
   if(!ban) return;
+  gsPurgeBlocked();
   const g = gsStats();
   const box = $('gsBox');
   box.querySelectorAll('.gcell').forEach(cell=>{
     const v = gsOf(cell.dataset.k);
+    const blk = gsBlockOf(cell.dataset.k);
     cell.classList.toggle('has', v.d || v.n);
+    cell.classList.toggle('blocked', !!blk);
+    const lab = cell.querySelector('.blkb');
+    if(lab) lab.textContent = blk ? ('🔒 ' + blk.label + (blk.span ? ' ' + blk.span : '')) : '';
     cell.querySelectorAll('button[data-slot]').forEach(b=>{
       const on = b.dataset.slot === 'd' ? v.d : v.n;
       b.classList.toggle('on', on);
+      b.disabled = !!blk;
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-disabled', blk ? 'true' : 'false');
     });
   });
   ['u','b'].forEach(k=>{
@@ -1031,6 +1368,11 @@ $('gsBox').addEventListener('click', e=>{
   const key = b.dataset.k, slot = b.dataset.slot;
   const p = personOf(key);
   if(!p || p.g === 's') return;
+  const blk = gsBlockOf(key);
+  if(blk){
+    toast(`${p.label}은(는) ${blk.label}${blk.span ? ' ' + blk.span : ''} 기간이라 공수를 체크할 수 없습니다`);
+    return;
+  }
   const cur = gsOf(key);
   const on = slot === 'd' ? !cur.d : !cur.n;
   setGs(key, slot, on);
@@ -1041,14 +1383,16 @@ $('gsBox').addEventListener('click', e=>{
 });
 $('gsAllDay').addEventListener('click', ()=>{
   const r = rosterOf(ban);
-  let n = 0;
+  let n = 0, skip = 0;
   r.all.forEach(p=>{
     if(p.g === 's') return;
+    if(gsBlockOf(p.k)){ skip++; return; }
     if(!gsOf(p.k).d){ setGs(p.k, 'd', true); n++; }
   });
   paintGs();
   paintReport();
-  toast(n ? `${ban}반 신호수·반원 ${n}명 주간 공수 체크` : '이미 전원 주간이 체크되어 있습니다');
+  const tail = skip ? ' · 출근 제외 ' + skip + '명은 건너뜁니다' : '';
+  toast(n ? `${ban}반 신호수·반원 ${n}명 주간 공수 체크${tail}` : (skip ? '체크할 수 있는 사람이 없습니다 — 출근 제외 기간을 확인하세요' : '이미 전원 주간이 체크되어 있습니다'));
 });
 $('gsClear').addEventListener('click', ()=>{
   const g = gsStats();
@@ -1372,20 +1716,22 @@ $('btnToday').addEventListener('click', ()=>{
 /* ── 출근/공수 탭 ── */
 let tab = 'att';
 function setTab(t){
-  tab = (t === 'gs') ? 'gs' : 'att';
+  tab = (t === 'gs') ? 'gs' : (t === 'ms' ? 'ms' : 'att');
   document.querySelectorAll('#tabs button').forEach(b=>{
     const on = b.dataset.tab === tab;
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  const att = tab === 'att';
+  const att = tab === 'att', ms = tab === 'ms';
   $('hero').hidden = !att;
   $('rosterCard').hidden = !att;
   $('periodCard').hidden = !att;
   $('sumCard').hidden = !att;
-  $('gsCard').hidden = att;
-  $('reportCard').hidden = false;
+  $('gsCard').hidden = tab !== 'gs';
+  $('msCard').hidden = !ms;
+  $('reportCard').hidden = ms;
   window.scrollTo({top:0, behavior:'smooth'});
+  if(ms) msBuild(false);
 }
 $('tabs').addEventListener('click', e=>{
   const b = e.target.closest('button[data-tab]');
@@ -1397,6 +1743,7 @@ $('tabs').addEventListener('click', e=>{
 function selectBan(b, updateUrl){
   ban = b;
   sigBase = null;
+  msModels = [];
   saveJSON(LS_LAST, b);
   $('banRow').querySelectorAll('button').forEach(el=>el.classList.toggle('on', +el.dataset.ban === b));
   $('pickCard').hidden = true;
