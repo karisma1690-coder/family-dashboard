@@ -40,10 +40,9 @@ var ST = {
   ind:     {label:'공상',     mark:'X', fill:'F6BCCB',  count:'absent', legend:true},
   sick:    {label:'질병(병결)', mark:'X', fill:'EEB994', count:'absent', legend:true},
   disc:    {label:'징계',     mark:'X', fill:'DEBFEC',  count:'absent', legend:true},
-  out:     {label:'일반 열외', mark:'X', fill:'C9CCDC',  count:'absent', legend:true}
+  out:     {label:'결근',     mark:'X', fill:'C9CCDC',  count:'absent', legend:true}
 };
 var LEGEND = [
-  {fill:'F9C97C', label:'결근(사유 없음)', note:'X'},
   {fill:ST.vac.fill,  label:'휴가(유급)'},
   {fill:ST.svac.fill, label:'근속휴가(유급)'},
   {fill:ST.fam.fill,  label:'경조사(유급)'},
@@ -54,7 +53,7 @@ var LEGEND = [
   {fill:ST.ind.fill,  label:'공상'},
   {fill:ST.sick.fill, label:'병결근(질병)'},
   {fill:ST.disc.fill, label:'징계'},
-  {fill:ST.out.fill,  label:'일반 열외'}
+  {fill:ST.out.fill,  label:'결근(사유 없음)'}
 ];
 
 var WD = ['일','월','화','수','목','금','토'];

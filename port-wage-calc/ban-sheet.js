@@ -28,14 +28,14 @@ var STATUS = {
   '해외휴가': 'away', '교육': 'edu',
   '휴가': 'vac', '근속휴가': 'svac', '경조사': 'fam', '퇴직여행': 'trip',
   '산재': 'inj', '공상': 'ind', '질병': 'sick', '징계': 'disc',
-  '열외': 'out', '일반 열외': 'out', '일반열외': 'out'
+  '열외': 'out', '일반 열외': 'out', '일반열외': 'out', '결근': 'out'
 };
 var STATUS_LABEL = {
   in: '출근', dang: '당직', budang: '부당직', oehang: '외부당직',
   away: '해외휴가', edu: '교육',
   vac: '휴가', svac: '근속휴가', fam: '경조사', trip: '퇴직여행',
   inj: '산재', ind: '공상', sick: '질병',
-  disc: '징계', out: '열외'
+  disc: '징계', out: '결근'
 };
 /* 현장 출근·임금 계산에 1명으로 들어가는 근무 상태 */
 var WORKING = ['in', 'dang', 'budang', 'oehang'];
