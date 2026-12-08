@@ -39,7 +39,7 @@
     orders: [], settings: { startU: 1, startB: 1, priorityU: [], priorityB: [], extraExclU: [], extraExclB: [], shrink: false },
     config: { roroSigU: [], roroSigB: [] }, types: [],
     editingId: null, result: null, saveTimer: null, saveState: "idle", loaded: false,
-    hidePri: false
+    hidePri: false, _timeWinch: {}
   };
 
   const F = {
@@ -142,7 +142,7 @@
     return p.rank;
   }
   function sortKey(o) {
-    return [String(o.time || "99:99"), o.prev ? 0 : 1, isRoro(o) ? 1 : 0, rankOf(o)];
+    return [String(o.time || "99:99"), o.prev ? 0 : 1, (isRoro(o) && (S._timeWinch[o.time] || false)) ? 1 : 0, rankOf(o)];
   }
   function cmpOrder(a, b) {
     const ka = sortKey(a), kb = sortKey(b);
@@ -248,6 +248,15 @@
 
     const qU = buildQueue(availU, (s.priorityU || []).filter((n) => !exU.has(n)), s.startU, U_MAX);
     const qB = buildQueue(availB, (s.priorityB || []).filter((n) => !exB.has(n)), s.startB, B_MAX);
+
+    // 같은 시작시간에 윈치(우)가 필요한 작업이 있으면 차배는 그 뒤로 (윈치는 갱 작업 우선)
+    const tw = {};
+    S.orders.forEach((o) => {
+      if (isRoro(o)) return;
+      const sp = specOf(o);
+      if (((sp.u || 0) * (sp.count || 1)) > 0) tw[o.time] = true;
+    });
+    S._timeWinch = tw;
 
     const seq = S.orders.map((o, idx) => ({ o, idx }))
       .sort((a, b) => cmpOrder(a.o, b.o) || (a.idx - b.idx));
@@ -397,7 +406,7 @@
       const bits = [];
       if (g.b.length) bits.push(dot(g.b));
       if (g.u.length) bits.push("(우 " + dot(g.u) + ")");
-      if (bits.length) L.push(k + ": " + bits.join(" "));
+      if (bits.length) L.push(k + (g.cls === "paid" ? "(유급)" : "") + ": " + bits.join(" "));
     });
     L.push("");
 
@@ -410,14 +419,19 @@
       if (o.prev) head.push("(전일 연속)");
       L.push(head.join(" · "));
 
-      if (o.type === "gang" || isCustom(o) || isFork(o)) {
+      if (o.type === "gang") {
+        row.units.forEach((u) => {
+          const w = dot(u.u), c = dot(u.b);
+          const line = w && c ? w + " ~ " + c : (w ? "우 " + w : (c ? "~ " + c : "-"));
+          const suffix = u.bNeed > 1 ? " (아래 " + (u.bNeed - 1) + "명)" : "";
+          L.push("  " + u.no + "# " + line + suffix);
+        });
+      } else if (isCustom(o) || isFork(o)) {
         row.units.forEach((u) => {
           const bits = [];
           if (u.u.length) bits.push("우 " + dot(u.u));
-          if (u.b.length) bits.push((o.type === "gang" ? "~ " : "반 ") + dot(u.b));
-          if (!bits.length) bits.push("-");
-          const suffix = o.type === "gang" ? " (아래 " + (u.bNeed - 1) + "명)" : "";
-          L.push("  " + u.no + "# " + bits.join(" / ") + suffix + (row.gp && u.no === 1 ? " + GP" : ""));
+          if (u.b.length) bits.push("반 " + dot(u.b));
+          L.push("  " + u.no + "# " + (bits.join(" / ") || "-") + (o.withGp && isFork(o) ? " + GP" : ""));
         });
       } else if (o.type === "coal") {
         L.push("  석탄 복포 - " + (dot(row.b) || "-"));
@@ -1703,6 +1717,7 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{max-width:100%;overflow-x:hidden}
+  html{background:var(--bg)}
   body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
     background:var(--bg);color:var(--text);line-height:1.45;font-variant-numeric:tabular-nums;
     -webkit-font-smoothing:antialiased;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
