@@ -163,13 +163,16 @@ window.ORDER_HOST = (function () {
   }
 
   return {
-    loadState: function (date, mode) {
+    loadState: function (date, mode, force) {
       return loadAttendance(date).then(function (att) {
         var local = ls(planKey(date, mode), null);
         return sheetPull(date, mode).then(function (sp) {
           var plan = local;
           var synced = false;
-          if (sp && (!local || (sp.at || 0) >= (local.at || 0))) { plan = sp; synced = !!(sp.orders && sp.orders.length) && !local; }
+          if (sp && (force || !local || (sp.at || 0) >= (local.at || 0))) {
+            plan = sp;
+            synced = !!(sp.orders && sp.orders.length) && (force || !local);
+          }
           if (plan) lsSet(planKey(date, mode), plan);
           return {
             ok: true, date: date, mode: mode, attendance: att,

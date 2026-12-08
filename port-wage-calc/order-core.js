@@ -946,14 +946,15 @@
     };
   }
 
-  async function loadDate(d, mode) {
+  async function loadDate(d, mode, force) {
     mode = mode || S.mode;
-    setSaveState("saving", "불러오는 중…");
+    setSaveState("saving", force ? "시트에서 불러오는 중…" : "불러오는 중…");
     try {
-      const data = await HOST.loadState(d, mode);
+      const data = await HOST.loadState(d, mode, !!force);
       if (data && data.ok) {
         applyState(data);
-        if (data.synced_from_sheet) toast("웹에서 만든 오더를 불러왔습니다");
+        if (force) toast(data.synced_from_sheet ? "시트(웹 버전)에서 다시 불러왔습니다" : "시트에 이 날짜 오더가 없습니다");
+        else if (data.synced_from_sheet) toast("웹에서 만든 오더를 불러왔습니다");
       } else {
         toast("출결을 불러오지 못했습니다");
         setSaveState("err", "불러오기 실패");
@@ -1392,6 +1393,8 @@
     });
 
     $("saveState").addEventListener("click", () => { if (S.saveState === "err") saveNow(); });
+    const pullBtn = $("btnPullSheet");
+    if (pullBtn) pullBtn.addEventListener("click", () => loadDate(S.date, S.mode, true));
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible" || !S.loaded) return;
@@ -1663,6 +1666,10 @@
           <span>부족 시 가용인원에 맞춰 자동 축소 배치</span>
         </label>
         <div class="note-mini">필요 인원이 오늘 가용 인원보다 많으면, 마지막 오더부터 차례로 줄여 배치하고 어느 오더에서 몇 명 줄었는지 표시합니다. 끄면 부족 경고만 띄웁니다.</div>
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="btn sm" id="btnPullSheet">🔄 시트(웹 버전)에서 다시 불러오기</button>
+        </div>
+        <div class="note-mini">폰과 웹에서 같은 오더를 씁니다. 다른 쪽에서 고쳤으면 이 버튼으로 받아 오세요.</div>
       </div>
 
       <div class="card">
