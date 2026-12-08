@@ -35,6 +35,13 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .dateRow input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.85}
 .quickNav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .quickNav a,.quickNav button{flex:1 1 45%;text-align:center;text-decoration:none;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#fff;font-size:12.5px;font-weight:700;padding:9px 6px;border-radius:10px;cursor:pointer;font-family:inherit;line-height:1.25}
+.syncRow{margin-top:10px;display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:7px 10px}
+.syncRow button{border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:12px;font-weight:800;padding:6px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.syncRow button[disabled]{opacity:.6}
+.syncmsg{font-size:11.5px;font-weight:700;color:#bcd3f0;line-height:1.35;min-width:0}
+.syncmsg.ok{color:#9ff0c4}
+.syncmsg.wait{color:#ffe08a}
+.syncmsg.err{color:#ffb4b4}
 
 .notice{margin:10px 12px 0;background:#fff7e6;border:1px solid #f5d9a8;color:#7c4a03;font-size:12.5px;padding:10px 12px;border-radius:12px;line-height:1.5}
 .notice b{color:#8a4b00}
@@ -308,6 +315,10 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
   <div class="dateRow">
     <label for="dateInput">작업일자</label>
     <input type="date" id="dateInput">
+  </div>
+  <div class="syncRow">
+    <button type="button" id="sheetSyncBtn">🔄 시트 동기화</button>
+    <span class="syncmsg" id="sheetSyncMsg">잠금을 풀면 미니앱과 같은 시트를 봅니다</span>
   </div>
   <div class="quickNav">
     <a href="attendance.html" id="attLink">👥 출근 인원 체크</a>
@@ -2476,7 +2487,7 @@ function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<
 
 $('workersInput').addEventListener('input', ()=>{
   const v = parseInt(String($('workersInput').value).replace(/[^0-9]/g,''),10);
-  if(!isNaN(v) && v>0){ workers = v; saveJSON(LS_WORKERS, workers); renderSum(); }
+  if(!isNaN(v) && v>0){ workers = v; saveJSON(LS_WORKERS, workers); renderSum(); queueSheetPush('day', currentDate); }
 });
 $('workersInput').addEventListener('blur', ()=>{ if(!workers) workers=DEFAULT_WORKERS; $('workersInput').value = workers; });
 
@@ -3071,6 +3082,7 @@ $('dateInput').onchange = ()=>{
   saveJSON(LS_DATE, currentDate);
   applyDateWorkers();          /* 그 날짜 출근 기록이 없으면 전원 출근(117명) */
   loadSheetWorkers({ silent:true });
+  if(sheetPin()) pullSheet(currentDate, { silent:true });   /* 그 날짜도 시트(미니앱)와 맞춥니다 */
 };
 
 /* ══════════ 주소 파라미터 (?date=YYYY-MM-DD&workers=N) ══════════ */
@@ -3109,6 +3121,306 @@ $('dateInput').onchange = ()=>{
   }
 })();
 
+/* ══════════ 시트 동기화 — 미니앱 '일반연락소 임금·명세서'와 같은 값을 봅니다 ══════════
+   구글 시트의 WageDays·WageSettings 탭을 허브로 웹 정산기 ↔ 피클 미니앱이 하루치 품목과
+   단가표·설정을 주고받습니다(Apps Script 액션 wage_load / wage_save_day / wage_save_settings).
+   · 잠금(총무 비번)을 풀면 그 날짜 하루치와 단가표·설정을 시트에서 먼저 불러옵니다.
+   · 이 화면에서 작업을 추가·수정·삭제하면 그 날짜 하루치를 통째로 시트에 다시 저장합니다.
+   · 미니앱도 같은 시트를 보므로 어느 쪽에서 고쳐도 품목·금액이 같아집니다. */
+const LS_SHEET_AT = 'pw_sheet_at_v1';   // { 'YYYY-MM-DD': 시트 수정시각(ms) }
+const LS_SET_AT   = 'pw_setsync_at_v1'; // { 키: 시트 수정시각(ms) }
+const SETTING_KEYS = ['prices_json', 'default_wage', 'pipe_settings', 'rice_vendors'];
+let sheetSyncReady = false;
+let syncApplying = false;       // 시트에서 받은 값을 저장하는 중 — 되쏘지 않습니다
+let pushTimer = null;
+let pushBusy = false;
+let pushQueue = { day: '', sets: {} };
+
+function sheetPin(){
+  try{ const s = JSON.parse(sesRead(SS_SESSION) || 'null'); return (s && s.pin) ? String(s.pin) : ''; }catch(e){ return ''; }
+}
+function hhmmss(){ const d = new Date(); return d.toTimeString().slice(0,8); }
+function setSheetStatus(text, kind){
+  const el = $('sheetSyncMsg');
+  if(el){ el.textContent = text; el.className = 'syncmsg ' + (kind || ''); }
+  const b = $('sheetSyncBtn'); if(b) b.disabled = (kind === 'wait');
+}
+
+async function sheetFetch(opts){
+  const url = lockUrl();
+  if(!url) throw new Error('웹 앱 주소가 없습니다');
+  const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = ctl ? setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, (opts && opts.ms) || 15000) : null;
+  try{
+    const res = (opts && opts.post)
+      ? await fetch(url, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+          body: JSON.stringify(opts.body || {}), redirect:'follow', cache:'no-store', signal: ctl ? ctl.signal : undefined })
+      : await fetch(url + '?' + opts.query + '&_=' + Date.now(), { method:'GET', redirect:'follow', cache:'no-store', signal: ctl ? ctl.signal : undefined });
+    const txt = await res.text();
+    let j = null;
+    try{ j = JSON.parse(txt); }catch(e){ throw new Error('시트 응답을 읽지 못했습니다'); }
+    return j;
+  }finally{
+    if(timer) clearTimeout(timer);
+  }
+}
+
+/* ── 시트 품목 한 건 ↔ 이 화면의 작업(entry) ── */
+function itemToEntry(it){
+  it = it || {};
+  const mode = {bulk:1, labor:1, pipe:1, vehicle:1, equip:1, midi:1, grade:1}[it.work_mode] ? it.work_mode : 'bulk';
+  const m = (it.meta && typeof it.meta === 'object') ? it.meta : {};
+  const e = {
+    id: it.uid || ('s' + Math.random().toString(36).slice(2,9)),
+    date: it.work_date || currentDate,
+    kind: mode, name: it.item_name || '', vendor: it.stevedore || '', place: it.location || '',
+    vessel: it.vessel || '', desc: '', amount: Math.round(parseNum(it.amount)), detail: {}
+  };
+  if(mode === 'bulk'){
+    e.detail = {
+      rate: parseNum(it.unit_price), shipRate: parseNum(m.ship_rate) || parseNum(it.unit_price),
+      total: parseNum(it.tonnage), jobKind: it.work_kind || 'both',
+      tons: { night: parseNum(it.night_ton), deep: parseNum(it.midnight_ton), hol: parseNum(it.holiday_ton),
+              heat: parseNum(it.heat_ton), rain: parseNum(m.rain_ton), heatwave: parseNum(m.heatwave_ton),
+              cold: parseNum(m.cold_ton), struct: parseNum(m.struct_ton) }
+    };
+  }else if(mode === 'labor'){
+    const h = (it.hours && typeof it.hours === 'object') ? it.hours : {};
+    const d = { people: parseNum(it.workers), wage: parseNum(it.daily_rate),
+                hd: parseNum(h.day), hn: parseNum(h.night), hp: parseNum(h.deep), hh: parseNum(h.hol) };
+    d.hours = d.hd + d.hn*1.5 + d.hp*1.6 + d.hh*0.5;
+    e.detail = d;
+  }else if(mode === 'pipe'){
+    e.detail = { shipRate: parseNum(m.ship_rate), shoreRatio: parseNum(m.shore_ratio) || 90,
+      shipTon: parseNum(m.ship_ton), shoreTon: parseNum(m.shore_ton), weightPct: parseNum(m.weight_pct),
+      loadingPct: parseNum(m.loading_pct), weather: (m.weather && typeof m.weather === 'object') ? m.weather : {},
+      holidayPct: parseNum(m.holiday_pct), midi: Array.isArray(m.midi) ? m.midi : [] };
+  }else if(mode === 'vehicle' || mode === 'equip'){
+    e.detail = { qty: parseNum(m.qty), rate: parseNum(m.rate),
+      surch: (m.surch && typeof m.surch === 'object') ? m.surch : {}, vehicleKind: m.vehicle_kind || '' };
+  }else if(mode === 'midi'){
+    e.detail = { qty: parseNum(m.qty), rate: parseNum(m.rate), unit: m.unit || '대', rain: parseNum(m.rain_pct) > 0 };
+  }else if(mode === 'grade'){
+    e.detail = { gradeKind: m.grade_kind || 'bulk', vendor: m.vendor || '', qty: parseNum(m.qty), rate: parseNum(m.rate) };
+  }
+  return e;
+}
+function entryToItem(e){
+  const d = e.detail || {};
+  const mode = e.kind || 'bulk';
+  const it = {
+    uid: e.id, work_date: e.date, stevedore: e.vendor || '', location: e.place || '', vessel: e.vessel || '',
+    work_mode: mode, item_code: '', item_name: e.name || '', work_kind: d.jobKind || 'both',
+    tonnage: 0, unit_price: 0, night_ton: 0, midnight_ton: 0, holiday_ton: 0, heat_ton: 0,
+    workers: 0, daily_rate: 0, hours: {day:0, night:0, deep:0, hol:0}, meta: {}, memo: '',
+    amount: Math.round(parseNum(e.amount))
+  };
+  if(mode === 'bulk'){
+    const b = bulkInfo(d);
+    it.tonnage = b.total; it.unit_price = b.rate; it.work_kind = d.jobKind || 'both';
+    it.night_ton = b.tons.night; it.midnight_ton = b.tons.deep; it.holiday_ton = b.tons.hol; it.heat_ton = b.tons.heat;
+    it.meta = { rain_ton: b.tons.rain || 0, heatwave_ton: b.tons.heatwave || 0, cold_ton: b.tons.cold || 0,
+                struct_ton: b.tons.struct || 0, ship_rate: b.shipRate || 0 };
+  }else if(mode === 'labor'){
+    it.workers = parseNum(d.people); it.daily_rate = parseNum(d.wage);
+    it.hours = { day: parseNum(d.hd), night: parseNum(d.hn), deep: parseNum(d.hp), hol: parseNum(d.hh) };
+  }else if(mode === 'pipe'){
+    const wx = d.weather || {};
+    it.meta = { ship_rate: parseNum(d.shipRate), ship_ton: parseNum(d.shipTon), shore_ton: parseNum(d.shoreTon),
+      weight_pct: parseNum(d.weightPct), loading_pct: parseNum(d.loadingPct), shore_ratio: parseNum(d.shoreRatio) || 90,
+      holiday_pct: parseNum(d.holidayPct),
+      weather: { rain: parseNum(wx.rain), heatwave: parseNum(wx.heatwave), searing: parseNum(wx.searing), cold: parseNum(wx.cold) },
+      midi: (Array.isArray(d.midi) ? d.midi : []).map(r=>({ name: r.name || '', cnt: parseNum(r.cnt), rate: parseNum(r.rate) })) };
+  }else if(mode === 'vehicle' || mode === 'equip'){
+    it.meta = { qty: parseNum(d.qty), rate: parseNum(d.rate), surch: d.surch || {}, vehicle_kind: d.vehicleKind || '', unit: 'RT' };
+  }else if(mode === 'midi'){
+    it.meta = { qty: parseNum(d.qty), rate: parseNum(d.rate), unit: d.unit || '대', rain_pct: d.rain ? 50 : 0 };
+  }else if(mode === 'grade'){
+    it.meta = { grade_kind: d.gradeKind || 'bulk', vendor: d.vendor || '', qty: parseNum(d.qty), rate: parseNum(d.rate) };
+  }
+  return it;
+}
+
+/* ── 시트에서 받은 값 반영 ── */
+function settingValueOf(key){
+  if(key === 'prices_json') return prices;
+  if(key === 'default_wage') return defaultWage;
+  if(key === 'pipe_settings') return { loading_pct: Number(pipeSettings.loadingPct) || 8, shore_ratio: Number(pipeSettings.shoreRatio) || 90 };
+  if(key === 'rice_vendors') return riceVendors;
+  return null;
+}
+function applySheetSettings(settings){
+  if(!settings || typeof settings !== 'object') return;
+  const atMap = loadJSON(LS_SET_AT, {}) || {};
+  let changed = false;
+  const take = key => {
+    const s = settings[key];
+    if(!s || s.value === null || s.value === undefined) return null;
+    if((s.at || 0) < (atMap[key] || 0)) return null;
+    atMap[key] = s.at || 0;
+    return s.value;
+  };
+  const pr = take('prices_json');
+  if(Array.isArray(pr) && pr.length){ prices = pr.map(normalizePrice); changed = true; }
+  const dw = take('default_wage');
+  if(dw !== null){ defaultWage = parseNum(dw) || DEFAULT_LABOR_WAGE; changed = true; }
+  const ps = take('pipe_settings');
+  if(ps && typeof ps === 'object'){
+    pipeSettings = { loadingPct: Number(ps.loading_pct) || 8, shoreRatio: Number(ps.shore_ratio) || 90 };
+    changed = true;
+  }
+  const rv = take('rice_vendors');
+  if(Array.isArray(rv) && rv.length){ riceVendors = rv; changed = true; }
+  syncApplying = true;
+  saveJSON(LS_SET_AT, atMap);
+  if(changed){
+    saveJSON(LS_PRICES, prices);
+    saveJSON(LS_WAGE, defaultWage);
+    saveJSON(LS_PIPE, pipeSettings);
+    saveJSON(LS_RICE, riceVendors);
+  }
+  syncApplying = false;
+  if(changed){
+    try{
+      renderPrices(); renderItemOptions(); renderGradeVendors(); renderVesselList();
+      $('wageInput').value = fmtWage(defaultWage);
+      $('laborWage').value = fmtWage(defaultWage);
+      $('pipeLoadPct').value = pipeSettings.loadingPct || 8;
+    }catch(e){}
+  }
+}
+function adoptSheetDay(day){
+  const items = (day.items || []).map(itemToEntry);
+  syncApplying = true;
+  entries = entries.filter(e => e.date !== day.work_date).concat(items);
+  saveJSON(LS_ENTRIES, entries);
+  if(parseInt(day.pay_count, 10) > 0){
+    workers = parseInt(day.pay_count, 10);
+    saveJSON(LS_WORKERS, workers);
+  }
+  syncApplying = false;
+  if($('dateInput').value === day.work_date){
+    renderSum();
+    if($('sumWorkers')) $('sumWorkers').textContent = nf(workers) + '명';
+  }
+}
+
+/* ── 시트에서 불러오기 ── */
+async function pullSheet(date, opts){
+  const o = opts || {};
+  const pin = sheetPin();
+  if(!pin) return false;
+  if(!o.silent) setSheetStatus('시트에서 불러오는 중…', 'wait');
+  try{
+    const q = 'action=wage_load&pin=' + encodeURIComponent(pin) + '&date=' + encodeURIComponent(date);
+    const j = await sheetFetch({ query: q, ms: 20000 });
+    if(!j || j.ok !== true) throw new Error((j && (j.message || j.error)) || '시트가 응답하지 않았습니다');
+    applySheetSettings(j.settings || {});
+    const atMap = loadJSON(LS_SHEET_AT, {}) || {};
+    const day = j.day;
+    let note = '이 날짜는 아직 시트에 없습니다';
+    if(day && Array.isArray(day.items) && day.items.length){
+      if((day.at || 0) >= (atMap[date] || 0)){
+        adoptSheetDay(day);
+        atMap[date] = day.at || 0;
+        syncApplying = true; saveJSON(LS_SHEET_AT, atMap); syncApplying = false;
+      }
+      note = date.slice(5) + ' 품목 ' + day.items.length + '건';
+    }
+    sheetSyncReady = true;
+    setSheetStatus('시트 연결됨 · ' + note + ' · ' + hhmmss(), 'ok');
+    return true;
+  }catch(err){
+    setSheetStatus('시트에 닿지 못했습니다 — 이 브라우저 값으로 계산합니다', 'err');
+    if(!o.silent) toast('시트 동기화 실패: ' + ((err && err.message) || '통신 오류'));
+    return false;
+  }
+}
+
+/* ── 시트로 저장하기 (바꾼 하루치·설정) ── */
+async function pushSheetDay(date, pin){
+  const items = entries.filter(e => e.date === date).map(entryToItem);
+  const send = async at => await sheetFetch({ post:true, ms: 20000, body: {
+    action:'wage_save_day', pin: pin, date: date, items: items, at: at, pay_count: workers, source:'web' } });
+  let at = Date.now();
+  setSheetStatus('시트에 저장하는 중…', 'wait');
+  let j = await send(at);
+  if(j && j.ok !== true && j.error === 'stale'){
+    /* 시트에 더 새 시각이 있으면 그 시각+1초로 한 번만 다시 저장합니다(방금 고진 값이 우선) */
+    at = (Number(j.at) || Date.now()) + 1000;
+    j = await send(at);
+  }
+  if(!j || j.ok !== true){
+    if(j && j.error === 'stale'){
+      setSheetStatus('시트에 더 새 기록이 있습니다 — [🔄 시트 동기화]로 다시 불러오세요', 'err');
+      return false;
+    }
+    throw new Error((j && (j.message || j.error)) || '시트가 저장하지 못했습니다');
+  }
+  const atMap = loadJSON(LS_SHEET_AT, {}) || {};
+  atMap[date] = j.at || at;
+  syncApplying = true; saveJSON(LS_SHEET_AT, atMap); syncApplying = false;
+  setSheetStatus('시트 저장됨 · ' + (items.length ? items.length + '건' : '이 날짜 비움') + ' · ' + hhmmss(), 'ok');
+  return true;
+}
+async function pushSheetSetting(key, pin){
+  const value = settingValueOf(key);
+  if(value === null || value === undefined) return true;
+  const send = async at => await sheetFetch({ post:true, ms: 20000, body: {
+    action:'wage_save_settings', pin: pin, key: key, value: value, at: at, source:'web' } });
+  let at = Date.now();
+  let j = await send(at);
+  if(j && j.ok !== true && j.error === 'stale'){
+    at = (Number(j.at) || Date.now()) + 1000;
+    j = await send(at);
+  }
+  if(!j || j.ok !== true) throw new Error((j && (j.message || j.error)) || '설정을 저장하지 못했습니다');
+  const atMap = loadJSON(LS_SET_AT, {}) || {};
+  atMap[key] = j.at || at;
+  syncApplying = true; saveJSON(LS_SET_AT, atMap); syncApplying = false;
+  setSheetStatus('시트 저장됨 · 단가·설정 · ' + hhmmss(), 'ok');
+  return true;
+}
+
+/* ── 바뀐 것을 모아 한 번에 시트로 ── */
+function queueSheetPush(kind, key){
+  if(syncApplying) return;
+  if(!sheetPin()) return;
+  if(kind === 'day') pushQueue.day = key || currentDate;
+  else if(kind === 'set' && key) pushQueue.sets[key] = true;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(flushSheetPush, 700);
+}
+async function flushSheetPush(){
+  if(pushBusy){ clearTimeout(pushTimer); pushTimer = setTimeout(flushSheetPush, 1000); return; }
+  const pin = sheetPin();
+  if(!pin) return;
+  const job = pushQueue;
+  pushQueue = { day: '', sets: {} };
+  if(!job.day && !Object.keys(job.sets).length) return;
+  pushBusy = true;
+  try{
+    if(job.day) await pushSheetDay(job.day, pin);
+    for(const key of Object.keys(job.sets)) await pushSheetSetting(key, pin);
+  }catch(err){
+    setSheetStatus('시트 저장 실패 — ' + ((err && err.message) || '통신 오류'), 'err');
+  }finally{
+    pushBusy = false;
+  }
+}
+
+/* 저장소에 쓰이면 그때 시트로도 보냅니다 */
+const _saveJSONBase = saveJSON;
+saveJSON = function(k, v){
+  _saveJSONBase(k, v);
+  if(syncApplying) return;
+  if(k === LS_ENTRIES) queueSheetPush('day', currentDate);
+  else if(k === LS_PRICES) queueSheetPush('set', 'prices_json');
+  else if(k === LS_WAGE) queueSheetPush('set', 'default_wage');
+  else if(k === LS_PIPE) queueSheetPush('set', 'pipe_settings');
+  else if(k === LS_RICE) queueSheetPush('set', 'rice_vendors');
+};
+
 /* ══════════ 잠금 — Apps Script 서버 검증 (비밀번호는 페이지에 넣지 않습니다) ══════════ */
 const HR_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyNUbMyLNcHmiD6IXVzky2HUTnzETwiOivnc4GS5y4gWKmdRN4iMzNJPzFWk20_d8ri/exec';
 const LS_LOCK_URL = 'pw_script_url_v1';
@@ -3129,7 +3441,7 @@ async function serverVerify(pin){
   const url = lockUrl();
   if(!url) throw Object.assign(new Error('웹 앱 주소가 설정되지 않았습니다'), {code:'no_url'});
   const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-  const timer = ctl ? setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 15000) : null;
+  const timer = ctl ? setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 25000) : null;
   try{
     const res = await fetch(url, {
       method:'POST',
@@ -3150,8 +3462,8 @@ async function serverVerify(pin){
     }
     return j;
   }catch(err){
-    if(err && err.code) throw err;
-    const aborted = err && err.name === 'AbortError';
+    if(err && err.code && typeof err.code === 'string') throw err;   /* 우리가 만든 오류만 그대로 전달 */
+    const aborted = err && (err.name === 'AbortError' || err.code === 20);
     throw Object.assign(new Error(aborted ? '응답이 너무 늦습니다. 잠시 뒤 다시 시도해 주세요'
                                           : '서버에 닿지 못했습니다. 통신 상태를 확인해 주세요'), {code:'network'});
   }finally{
@@ -3179,6 +3491,7 @@ function afterUnlock(){
   if(sheetSynced) return;
   sheetSynced = true;
   setTimeout(()=>loadSheetWorkers({ silent:true }), 250);
+  setTimeout(()=>{ pullSheet(currentDate, { silent:true }); }, 600);
 }
 function unlock(e){
   if(e) e.preventDefault();
@@ -3252,6 +3565,14 @@ function bootLock(){
   }
   showLock('');
 }
+
+/* 시트 동기화 버튼 — 지금 날짜를 시트(미니앱과 같은 값)에서 다시 불러옵니다 */
+$('sheetSyncBtn').addEventListener('click', ()=>{
+  if(!sheetPin()){ toast('먼저 비밀번호로 잠금을 풀어 주세요'); return; }
+  pullSheet(currentDate, {}).then(ok=>{
+    if(ok) toast(dateKo(currentDate) + ' 내용을 시트에서 불러왔습니다');
+  });
+});
 
 /* ══════════ 시작 ══════════ */
 renderPresets();
