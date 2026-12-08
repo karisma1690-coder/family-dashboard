@@ -586,7 +586,7 @@ body.ms-wide main{max-width:1240px}
       8) <b>기간 등록</b> — 여러 날 계속되는 사유(해외휴가·교육·산재·공상·질병·징계·결근)는 <b>기간 등록</b> 카드에서 <b>번호·사유·시작일·종료일</b>을 넣고 <b>기간 등록</b>을 누르면, 그 기간의 날짜마다 같은 상태가 <b>자동으로 반영</b>됩니다(현장·임금 집계에 그대로 들어감). 등록한 기간은 목록에서 <b>삭제</b>할 수 있고, 하루만 다르게 하려면 그 날짜에서 번호를 눌러 상태를 바꾸면 됩니다(기간은 그대로 남습니다). 타일 왼쪽 위 <b>점</b>이 기간으로 반영된 표시입니다.<br>
       9) <b>💾 저장하기</b> — 맨 아래 큰 버튼 하나만 누르면 됩니다. 출근·공수 입력이 <b>이 폰에 저장</b>되고 동시에 자동으로 전송됩니다.<br>
       10) 저장하면 버튼 위에 <b>✔ 저장 완료 (시각)</b> 표시가 남습니다. 아직 저장하지 않은 변경이 있으면 <b>저장하지 않은 변경이 있습니다</b>라고 나옵니다. 전송이 실패하면 빨간 글씨로 나오는데, 그때는 통신 상태를 확인하고 <b>💾 저장하기</b>를 다시 눌러 주세요(같은 반·날짜는 덮어써서 중복되지 않습니다).<br>
-      11) <b>월출근부</b> 탭 — 기준 월과 기간(1~3개월)을 고르면 그 반의 <b>엑셀 출근부</b>를 만듭니다. 명단은 <b>반장(연락원)과 그 반 조합원</b>이고, <b>총무·소장은 상시근무라 빠집니다</b>. <b>⬇ 엑셀 저장(.xlsx)</b>은 월별 시트로, <b>🖨 인쇄·PDF</b>는 A4 가로로 한 달에 한 장씩 나옵니다. 색·글씨는 <b>월급명세서와 같은 톤</b>이고, 반장·총무·소장 <b>도장</b>은 오른쪽 확인란에 그대로 찍힙니다. 기록이 없는 날은 비워 두고 알려 줍니다.<br>
+      11) <b>월출근부</b> 탭 — 기준 월과 기간(1~3개월)을 고르면 그 반의 <b>엑셀 출근부</b>를 만듭니다. 명단은 <b>반장(연락원)과 그 반 조합원</b>이고, <b>총무·소장은 상시근무라 빠집니다</b>. <b>⬇ 엑셀 저장(.xlsx)</b>은 월별 시트로, <b>🖨 인쇄·PDF</b>는 A4 가로로 한 달에 한 장씩 나옵니다. 색·글씨는 <b>월급명세서와 같은 톤</b>이고, 반장·총무·소장 <b>도장</b>은 오른쪽 확인란에 그대로 찍힙니다. <b>출근(○)과 출근일수는 그날 저장된 공수(주간·철야) 기록을 따릅니다</b> — 공수도 사유도 없는 날은 빈 칸이고, 연락원(반장)은 공수 대상이 아니라 출근·당직 기록으로 표시합니다. 공수 기록이 없는 날은 위에서 몇 일인지 알려 줍니다.<br>
       12) <b>공수 잠금</b> — 산재·공상·질병·징계·결근·휴가로 잡힌 날(기간 등록 포함)은 그 사람의 <b>주간·철야 버튼이 잠깁니다</b>. 저장할 때도 공수로 들어가지 않습니다.<br>
       13) <b>반원 인사</b> 탭 — 비밀번호를 넣으면 지금 고른 반의 조합원 인사정보(연락처·생일·입사일·자격증·작업복·추가 항목 등)가 열립니다. 카드를 누르면 그 자리에서 <b>고치고 저장</b>할 수 있고, <b>＋ 조합원 추가</b>로 이 반에 새 반원을 등록할 수 있습니다. <b>＋ 항목 추가</b>는 모든 조합원에게 공통으로 붙는 새 항목(열)을 만듭니다. 저장하면 <b>인사명부</b>에 바로 저장됩니다. 인사정보는 이 화면 파일에 담기지 않고 비밀번호는 서버에서 확인합니다.
     </div>
@@ -654,7 +654,7 @@ body.ms-wide main{max-width:1240px}
 
 <script src="ban-sheet.js?v=2"></script>
 <script src="stamps.js?v=20261208"></script>
-<script src="month-sheet.js?v=20261208"></script>
+<script src="month-sheet.js?v=20261208b"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    반별 출근 입력 (반장님용)
@@ -1160,7 +1160,8 @@ function sheetEntryOf(p){
   if(p.g !== 's') return p.k;
   return p.label === '연락원' ? 's:반장' + ban : 's:' + p.label;
 }
-function msStatusAt(date, p){
+/* 그날 그 사람의 '신고된 상태' — 이 폰(localStorage) → 반장 웹 시트 → 기간 등록 순서 */
+function msReportedAt(date, p){
   const dm = dayMap(date, ban);
   if(dm){
     const v = dm[p.k];
@@ -1181,6 +1182,74 @@ function msStatusAt(date, p){
     if(hit && ST_BY[hit.key]) return hit.key;
   }
   return '';
+}
+
+/* 시트 공수 칸의 번호 키 — 반장 웹이 시트에 쓰는 "우10"·"반35" (이 폰의 'u10'·'b35'와 다릅니다) */
+function sheetGongsuKey(p){
+  if(!p) return '';
+  if(p.g === 's') return p.label;
+  return (p.g === 'u' ? '우' : '반') + p.n;
+}
+
+/* 그날 그 사람의 공수(주간+철야) — 이 폰에 그 반 기록이 있으면 이 폰 값, 없으면 시트 값.
+   간부(연락원·총무·소장)는 공수 대상이 아니라 0입니다. */
+function msGongsuAt(date, p){
+  if(!p || p.g === 's') return 0;
+  const local = gsDayMap(date, ban);
+  if(local){
+    const v = local[p.k];
+    return v ? ((v.d ? 1 : 0) + (v.n ? 1 : 0)) : 0;
+  }
+  const day = msDayOf(date);
+  const m = (day && day.gongsu && day.gongsu[ban]) || null;
+  const v = m ? m[sheetGongsuKey(p)] : null;
+  return v ? ((+v.d ? 1 : 0) + (+v.n ? 1 : 0)) : 0;
+}
+
+/* 그날 그 반에 공수 기록이 하나라도 있는지 (없으면 그날 줄은 비어 있습니다) */
+function msHasGongsuDay(date){
+  const local = gsDayMap(date, ban);
+  if(local) return Object.keys(local).length > 0;
+  const day = msDayOf(date);
+  const m = (day && day.gongsu && day.gongsu[ban]) || null;
+  if(!m) return false;
+  return Object.keys(m).some(k => (+((m[k] || {}).d) || 0) + (+((m[k] || {}).n) || 0) > 0);
+}
+
+/* 사유가 기록된 상태 — 이 날은 공수 대신 사유 색·표기를 그대로 씁니다 */
+const MS_REASON = ['vac', 'svac', 'fam', 'trip', 'away', 'edu', 'inj', 'ind', 'sick', 'disc', 'out'];
+/* 간부 근무 표시 — 간부는 공수 대상이 아니라 이 기록으로 출근을 봅니다 */
+const MS_DUTY = ['dang', 'budang', 'oehang'];
+
+/* 그날 그 사람에게 걸린 기간 등록 사유 — 이 폰에 있으면 이 폰 값, 없으면 시트 기간 등록 */
+function msPeriodAt(date, p){
+  const per = periodOn(p.k, date);
+  if(per && per.st) return per.st;
+  const day = msDayOf(date);
+  if(day){
+    const e = sheetEntryOf(p);
+    const hit = (day.periods || []).filter(x => x.entry === e).pop();
+    if(hit && ST_BY[hit.key]) return hit.key;
+  }
+  return '';
+}
+
+/* 월출근부 한 칸 — 실제 출근은 '공수에 저장된 기록'을 따릅니다.
+   ① 사유(휴가·산재·결근 등)가 기록된 날  → 그 사유 그대로
+      (기간 등록 사유는 그날 보고가 '출근'이라도 그 사유를 보여 줍니다 — 공수 잠금과 같은 기준)
+   ② 간부(연락원)  → 공수 대상이 아니므로 출근·당직 기록으로 표시
+   ③ 공수(주간·철야)가 저장된 날  → 출근(○)
+   ④ 공수도 사유도 없는 날  → 빈 칸 */
+function msStatusAt(date, p){
+  const st = msReportedAt(date, p);
+  let reason = MS_REASON.indexOf(st) >= 0 ? st : '';
+  if(!reason){
+    const per = msPeriodAt(date, p);
+    if(MS_REASON.indexOf(per) >= 0) reason = per;
+  }
+  if(reason) return reason;
+  if(p.g === 's') return (MS_DUTY.indexOf(st) >= 0) ? st : (st === 'in' ? 'in' : '');
+  return msGongsuAt(date, p) > 0 ? 'in' : '';
 }
 
 async function msFetch(force){
@@ -1235,22 +1304,30 @@ async function msBuild(force){
         /* 번호 칸 — 신호수(우)·반원(반)은 자기 번호, 간부는 번호가 없어 비웁니다 */
         return { kind: p.g, label: p.label, name: nameOf(p), statuses: sts, no: p.g === 's' ? '' : p.n };
       });
-      /* 그날 반장님이 저장한 기록이 있는지 (기간 등록만 걸린 날은 '기록 없음') */
-      const known = [];
+      /* 그날 반장님이 저장한 기록이 있는지 (기간 등록만 걸린 날은 '기록 없음')
+         · 공수 기록이 하나도 없는 날은 따로 모아 알려 줍니다 — 그날 줄은 비어 있습니다. */
+      const known = [], noGs = [];
       for(let d = 1; d <= dim; d++){
         const ds = m + '-' + String(d).padStart(2, '0');
         const day = msDayOf(ds);
-        known.push(!!dayMap(ds, ban) || !!(day && day.bans && day.bans[ban]));
+        const hasReport = !!dayMap(ds, ban) || !!(day && day.bans && day.bans[ban]);
+        const hasGs = msHasGongsuDay(ds);
+        known.push(hasReport || hasGs);          /* 공수만 저장된 날도 '기록이 있는 날' */
+        if(hasReport && !hasGs) noGs.push(d);
       }
-      models.push(MonthSheet.make({ ban: ban, year: y, month: mo, members: members, known: known,
-        stamps: { leader: leader, chief: chief, director: director } }));
+      const model = MonthSheet.make({ ban: ban, year: y, month: mo, members: members, known: known,
+        stamps: { leader: leader, chief: chief, director: director } });
+      model.noGongsu = noGs;
+      models.push(model);
     }
     msModels = models;
     msRender();
     const unk = models.map(x => ({ m: x.month + '월', days: x.unknown })).filter(x => x.days.length > 0);
-    state.className = 'msState' + ((unk.length || !ok) ? ' warn' : '');
+    const noGs = models.map(x => ({ m: x.month + '월', days: x.noGongsu || [] })).filter(x => x.days.length > 0);
+    state.className = 'msState' + ((unk.length || noGs.length || !ok) ? ' warn' : '');
     let txt = `${ban}반 · ` + models.map(x => x.year + '년 ' + x.month + '월').join(', ') + ' · 명단 ' + sheetRoster.length + '명(총무·소장 제외)<br>';
-    txt += ok ? '저장된 반장님 기록 + 이 폰 기록으로 채웠습니다.' : '저장 기록을 불러오지 못해 <b>이 폰에 저장된 기록만</b>으로 만들었습니다.';
+    txt += ok ? '출근(○)은 그날 <b>공수에 저장된 기록</b>을 따랐습니다 — 공수가 저장되지 않은 날은 빈 칸입니다.' : '저장 기록을 불러오지 못해 <b>이 폰에 저장된 기록만</b>으로 만들었습니다.';
+    if(noGs.length) txt += '<br><b>' + noGs.map(x => x.m + ' ' + MonthSheet.rangeText(x.days) + '일').join(' · ') + '</b>은 공수가 저장되지 않아 비워 두었습니다(반장 웹 공수 체크에서 채울 수 있습니다).';
     if(unk.length) txt += '<br><b>' + unk.map(x => x.m + ' ' + MonthSheet.rangeText(x.days) + '일').join(' · ') + '</b>은 기록이 없어 비워 두었습니다.';
     if(!ok) txt += ' <button type="button" class="msRetry" data-retry="1">다시 불러오기</button>';
     state.innerHTML = txt;
@@ -1300,7 +1377,7 @@ function msPageHTML(m){
     });
     h += '<td class="wk">' + mm.work + '</td><td class="wk">' + mm.absent + '</td><td class="nt" colspan="4">' + (mm.note || '') + '</td></tr>';
   });
-  h += '<tr class="msFoot"><td colspan="' + (D + 8) + '">※ ○ = 출근(당직 포함) · X = 결근·사유별 색 · 출근일수는 ○ 날짜 수이고, 유급휴가(휴가·근속휴가·경조사·퇴직여행·해외휴가·교육)는 결근에 넣지 않습니다.' +
+  h += '<tr class="msFoot"><td colspan="' + (D + 8) + '">※ ○ = 그날 공수(주간·철야)가 저장된 사람 — 공수가 저장되지 않은 날은 비어 있습니다(연락원은 공수 대상이 아니라 출근·당직 기록 기준). X = 결근·사유별 색. 출근일수는 ○ 날짜 수이고, 유급휴가(휴가·근속휴가·경조사·퇴직여행·해외휴가·교육)는 결근에 넣지 않습니다.' +
        (m.unknown.length ? '  기록이 없는 날: ' + MonthSheet.rangeText(m.unknown) + '일' : '') + '</td></tr>';
   h += '</tbody></table>';
   h += '<table class="msLegend">' + MonthSheet.LEGEND.map(l =>
