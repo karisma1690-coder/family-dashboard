@@ -265,6 +265,35 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
 #printArea .psum{display:flex;gap:20px;flex-wrap:wrap;margin-top:10px;font-size:12px;font-weight:700}
 #printArea .psum b{font-size:14px}
 #printArea .pnote{font-size:10px;color:#64748b;margin-top:9px}
+/* 일별·품목별 합계 문서 */
+.sumdoc-head{border-bottom:2px solid #0b2545;padding-bottom:8px;margin-bottom:10px}
+.sumdoc-head .org{font-size:10.5px;font-weight:800;color:#3b6ea5}
+.sumdoc-head h1{font-size:17px;font-weight:800;color:#0b2545;margin:2px 0 4px;letter-spacing:-.02em}
+.sumdoc-head .meta{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font-size:10px;color:#64748b;font-weight:700}
+.sumsec{font-size:12px;font-weight:800;color:#0b2545;margin:12px 0 5px}
+.sumsec span{font-size:10px;font-weight:700;color:#94a3b8;margin-left:4px}
+.sumtbl{width:100%;border-collapse:collapse;font-size:11px}
+.sumtbl th{background:#eef2f8;border:1px solid #c3cfdd;padding:4px 5px;font-size:10px;white-space:nowrap;color:#0b2545}
+.sumtbl td{border:1px solid #dbe3ec;padding:4px 5px;vertical-align:middle}
+.sumtbl td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sumtbl td.c{text-align:center;white-space:nowrap}
+.sumtbl td.sm{font-size:.92em;color:#475569}
+.sumtbl tr.sumday td{background:#f4f8fd;font-weight:800;border-top:1.6px solid #0b2545}
+.sumtbl tr.sumday td[colspan]{text-align:right}
+.sumtbl tr.sumgrand td{background:#0b2545;color:#fff;font-weight:800}
+.sumfoot{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:11.5px;font-weight:700}
+.sumfoot b{color:#0b2545;font-size:13px}
+.sumnote{margin-top:8px;font-size:9.5px;color:#94a3b8;line-height:1.5}
+@media print{
+  .sumdoc-head h1{font-size:15px}
+  .sumtbl{font-size:8.6px}
+  .sumtbl th{font-size:8px;padding:2.5px 3px}
+  .sumtbl td{padding:2.5px 3px}
+  .sumtbl tr{page-break-inside:avoid}
+  .sumtbl th{background:#eef2f8 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sumtbl tr.sumday td{background:#f4f8fd !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sumtbl tr.sumgrand td{background:#0b2545 !important;color:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 @media print{
   @page{size:A4 portrait;margin:12mm}
   html,body{background:#fff;padding:0}
@@ -719,6 +748,23 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
       <h2>당일 작업 목록 <span class="hint" id="entryCount"></span></h2>
       <div id="entryList"></div>
       <div class="sfoot" id="sumFoot"></div>
+    </div>
+
+    <div class="card">
+      <h2>📄 일별·품목별 합계 출력 <span class="hint" id="sumPill">-</span></h2>
+      <div style="font-size:12px;color:#64748b;line-height:1.6;margin:-2px 0 10px">
+        그날(또는 이 달) 계산한 <b>항목 상세</b>와 <b>품목별 합계</b>를 A4 문서로 인쇄하거나 엑셀(<b>.xlsx</b>)로 받습니다. 아래 미리보기가 그대로 출력됩니다.
+      </div>
+      <div class="seg" id="sumScopeSeg" style="margin-bottom:10px">
+        <button type="button" data-scope="day" class="on">당일</button>
+        <button type="button" data-scope="month">이 달 전체</button>
+      </div>
+      <div class="rowBtns" style="margin-top:0">
+        <button class="btn ghost sm" id="printSum" style="margin-top:0">🖨 인쇄 · PDF</button>
+        <button class="btn blue sm" id="exportSumXlsx" style="margin-top:0">⬇ 엑셀 저장(.xlsx)</button>
+      </div>
+      <div id="sumMsg" style="font-size:12px;font-weight:700;color:#0f7a4d;margin-top:8px;line-height:1.55"></div>
+      <div id="sumPreview" style="margin-top:10px"></div>
     </div>
 
     <div class="card">
@@ -1916,6 +1962,7 @@ function renderSum(){
   renderVesselSums();
   updateAttHint();
   updateAttLink();
+  renderSummary();
 }
 
 function entryRowHtml(e){
@@ -3573,6 +3620,492 @@ $('sheetSyncBtn').addEventListener('click', ()=>{
     if(ok) toast(dateKo(currentDate) + ' 내용을 시트에서 불러왔습니다');
   });
 });
+
+/* ══════════════════════════════════════════════════════════════════
+   일별·품목별 합계 — 화면 미리보기 · 인쇄/PDF · 엑셀(.xlsx)
+   ══════════════════════════════════════════════════════════════════ */
+let sumScope = 'day';   /* day | month */
+
+function sumDateLabel(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');
+  if(!m) return s || '';
+  const d = new Date(+m[1], +m[2]-1, +m[3]);
+  const wd = ['일','월','화','수','목','금','토'][d.getDay()];
+  return `${m[1]}-${m[2]}-${m[3]} (${wd})`;
+}
+function sumPeriodLabel(scope, ym){
+  if(scope === 'day') return dateKo(currentDate);
+  const m = /^(\d{4})-(\d{2})$/.exec(ym||'');
+  return m ? (+m[1]) + '년 ' + (+m[2]) + '월' : (ym||'');
+}
+function nf1(v){ return (Math.round(v*10)/10).toLocaleString('ko-KR'); }
+
+/* 한 작업의 물량·수량과 단위 */
+function sumQty(e){
+  const d = e.detail || {};
+  const k = e.kind;
+  if(k === 'labor') return {n: +d.people || 0, u: '명', t: nf1(+d.people || 0) + '명 × ' + nf1(+d.hours || 0) + 'h'};
+  if(k === 'pipe'){
+    const n = (+d.shipTon || 0) + (+d.shoreTon || 0);
+    const p = [];
+    if(+d.shipTon) p.push('선내 ' + nf(d.shipTon) + '톤');
+    if(+d.shoreTon) p.push('육상 ' + nf(d.shoreTon) + '톤');
+    return {n: n, u: '톤', t: p.join(' · ') || '0톤'};
+  }
+  if(k === 'vehicle' || k === 'equip') return {n: +d.qty || 0, u: 'RT', t: nf(+d.qty || 0) + ' RT'};
+  if(k === 'midi') return {n: +d.qty || 0, u: (d.unit || '대'), t: nf(+d.qty || 0) + (d.unit || '대')};
+  if(k === 'grade') return {n: +d.qty || 0, u: (GRADE_UNIT[d.gradeKind] || ''), t: nf(+d.qty || 0) + (GRADE_UNIT[d.gradeKind] || '')};
+  const b = bulkInfo(d);
+  return {n: b.total, u: '톤', t: nf(b.total) + '톤'};
+}
+function sumModeText(e){
+  if(e.kind === 'bulk') return '물량 · ' + (KIND_TXT[(e.detail||{}).jobKind] || '본선 양하·선적');
+  return MODE_TXT[e.kind] || e.kind || '';
+}
+function sumPayCount(date){
+  if(date === currentDate) return Math.max(1, workers);
+  const a = attFor(date);
+  const n = a ? attPay(a) : 0;
+  return (Number.isFinite(n) && n > 0) ? Math.max(1, Math.round(n)) : DEFAULT_WORKERS;
+}
+
+/* 합계 모델 — 화면·인쇄·엑셀이 모두 이 하나를 씁니다 */
+function sumModel(){
+  const ym = String(currentDate || '').slice(0, 7);
+  const scope = sumScope;
+  const list = entries.filter(e => scope === 'day' ? e.date === currentDate : String(e.date || '').slice(0, 7) === ym);
+  const byDate = {};
+  list.forEach(e => { (byDate[e.date] = byDate[e.date] || []).push(e); });
+  const dates = Object.keys(byDate).sort();
+  const mkItems = (arr) => arr.map((e, i) => {
+    const q = sumQty(e);
+    return {
+      no: i + 1, id: e.id,
+      vessel: e.vessel || '', vendor: e.vendor || '', place: e.place || '',
+      mode: sumModeText(e), name: e.name || '작업',
+      qtyNum: q.n, unit: q.u, qty: q.t,
+      rate: entryRateText(e) || '',
+      surch: entrySurchargeText(e) || '',
+      amount: +e.amount || 0,
+    };
+  });
+  const group = (items) => {
+    const out = [], map = {};
+    items.forEach(it => {
+      const key = it.mode + '|' + it.name;
+      if(!map[key]){ map[key] = {mode: it.mode, name: it.name, count: 0, qtyNum: 0, unit: it.unit, amount: 0, vendors: []}; out.push(map[key]); }
+      const g = map[key];
+      g.count += 1;
+      g.qtyNum += it.qtyNum;
+      g.amount += it.amount;
+      if(g.unit !== it.unit) g.unit = '';
+      if(it.vendor && g.vendors.indexOf(it.vendor) < 0) g.vendors.push(it.vendor);
+    });
+    return out;
+  };
+  const days = dates.map(d => {
+    const items = mkItems(byDate[d]);
+    const total = items.reduce((s, it) => s + it.amount, 0);
+    const pay = sumPayCount(d);
+    return {date: d, dateLabel: sumDateLabel(d), items: items, groups: group(items),
+            total: total, pay: pay, per: Math.floor(total / Math.max(1, pay)), count: items.length};
+  });
+  const allItems = mkItems(list);
+  return {
+    scope: scope, ym: ym,
+    period: sumPeriodLabel(scope, ym),
+    stamp: (() => { const n = new Date(); const p = x => String(x).padStart(2,'0');
+      return `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())} ${p(n.getHours())}:${p(n.getMinutes())}`; })(),
+    days: days,
+    monthGroups: scope === 'month' ? group(allItems) : [],
+    totals: { amount: days.reduce((s,d)=>s+d.total,0), count: allItems.length, days: days.length },
+  };
+}
+
+/* 화면 미리보기 */
+function renderSummary(){
+  const box = $('sumPreview');
+  if(!box) return;
+  const m = sumModel();
+  if($('sumPill')) $('sumPill').textContent = m.scope === 'day' ? '당일' : m.period;
+  if(!m.days.length){
+    box.innerHTML = `<div style="border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:#94a3b8;font-size:13px">${escapeHtml(m.period)}에 넣은 작업이 없습니다.<br>계산 탭에서 작업을 추가하면 여기에 모입니다.</div>`;
+    return;
+  }
+  box.innerHTML = `<div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;overflow-x:auto">${summaryHtml(m, false)}</div>`;
+}
+
+function summaryHtml(m, forPrint){
+  const h = (s) => escapeHtml(s == null ? '' : String(s));
+  const head = `
+    <div class="sumdoc-head">
+      <div class="org">울산항운노동조합 · 일반연락소</div>
+      <h1>일별 · 품목별 노임 합계</h1>
+      <div class="meta"><span>기간 ${h(m.period)}</span><span>출력 ${h(m.stamp)}</span></div>
+    </div>`;
+
+  let r1 = '';
+  m.days.forEach(d => {
+    d.items.forEach((it, i) => {
+      r1 += `<tr>` +
+        (i === 0 ? `<td class="c" rowspan="${d.items.length}">${h(d.dateLabel)}</td>` : '') +
+        `<td class="c">${h(it.vessel || '–')}</td>` +
+        `<td class="c">${h(it.vendor || '–')}</td>` +
+        `<td class="c">${h(it.place || '–')}</td>` +
+        `<td class="c">${h(it.mode)}</td>` +
+        `<td>${h(it.name)}</td>` +
+        `<td class="num">${h(it.qty || '–')}</td>` +
+        `<td class="num">${h(it.rate || '–')}</td>` +
+        `<td class="sm">${h(it.surch || '–')}</td>` +
+        `<td class="num">${nf(it.amount)}</td></tr>`;
+    });
+  });
+  const t1 = `<div class="sumsec">① 일별 항목별 계산 상세 <span>${nf(m.totals.count)}건</span></div>
+    <table class="sumtbl">
+      <thead><tr>${['날짜','모선명','하역사','작업위치','유형','품목명','물량/수량','단가','적용 할증','금액(원)']
+        .map(x=>`<th>${x}</th>`).join('')}</tr></thead>
+      <tbody>${r1}</tbody></table>`;
+
+  let r2 = '';
+  m.days.forEach(d => {
+    d.groups.forEach((g, i) => {
+      r2 += `<tr>` +
+        (i === 0 ? `<td class="c" rowspan="${d.groups.length}">${h(d.dateLabel)}</td>` : '') +
+        `<td class="c">${h(g.mode)}</td><td>${h(g.name)}</td>` +
+        `<td class="c">${nf(g.count)}건</td>` +
+        `<td class="num">${g.qtyNum ? nf(g.qtyNum) : ''}</td><td class="c">${h(g.unit)}</td>` +
+        `<td class="num">${nf(g.amount)}</td></tr>`;
+    });
+    r2 += `<tr class="sumday"><td colspan="3">${h(d.dateLabel)} 합계 · 배분 ${nf(d.pay)}명 · 1인 ${nf(d.per)}원</td>
+      <td class="c">${nf(d.count)}건</td><td></td><td></td><td class="num">${nf(d.total)}</td></tr>`;
+  });
+  const t2 = `<div class="sumsec">② 일별 품목별 합계 <span>같은 품목은 건수·수량·금액을 합산</span></div>
+    <table class="sumtbl">
+      <thead><tr>${['날짜','유형','품목명','건수','수량','단위','금액(원)']
+        .map(x=>`<th>${x}</th>`).join('')}</tr></thead>
+      <tbody>${r2}</tbody></table>`;
+
+  let t3 = '';
+  if(m.scope === 'month' && m.monthGroups.length){
+    let r3 = '';
+    m.monthGroups.forEach(g => {
+      r3 += `<tr><td class="c">${h(g.mode)}</td><td>${h(g.name)}</td><td class="c">${nf(g.count)}건</td>` +
+        `<td class="num">${g.qtyNum ? nf(g.qtyNum) : ''}</td><td class="c">${h(g.unit)}</td><td class="num">${nf(g.amount)}</td></tr>`;
+    });
+    r3 += `<tr class="sumgrand"><td colspan="2">${h(m.period)} 총계 (${nf(m.totals.count)}건 · ${nf(m.totals.days)}일)</td>
+      <td></td><td></td><td></td><td class="num">${nf(m.totals.amount)}</td></tr>`;
+    t3 = `<div class="sumsec">③ 이 달 품목별 합계</div>
+      <table class="sumtbl">
+        <thead><tr>${['유형','품목명','건수','수량','단위','금액(원)']
+          .map(x=>`<th>${x}</th>`).join('')}</tr></thead>
+        <tbody>${r3}</tbody></table>`;
+  }
+  const foot = `<div class="sumfoot">
+      <span>총계 <b>${nf(m.totals.amount)}원</b></span>
+      <span>작업 <b>${nf(m.totals.count)}건</b></span>
+      ${m.scope === 'day'
+        ? `<span>배분 <b>${nf((m.days[0]||{}).pay||0)}명</b></span><span>1인 배분 <b>${nf((m.days[0]||{}).per||0)}원</b></span>`
+        : `<span>작업일 <b>${nf(m.totals.days)}일</b></span>`}
+    </div>
+    <div class="sumnote">1/N 배분 = 그날 본돈 합계 ÷ 임금 계산 인원. 조합원 실명·개인정보는 넣지 않습니다.</div>`;
+
+  return head + t1 + t2 + t3 + foot;
+}
+
+/* 인쇄/PDF */
+function printSummary(){
+  const m = sumModel();
+  if(!m.days.length){ toast('이 날(달)에는 넣은 작업이 없습니다'); return; }
+  $('printArea').innerHTML = summaryHtml(m, true);
+  window.print();
+}
+
+/* 범위 선택 */
+if($('sumScopeSeg')){
+  $('sumScopeSeg').querySelectorAll('button').forEach(b=>{
+    b.onclick = ()=>{
+      sumScope = b.dataset.scope === 'month' ? 'month' : 'day';
+      $('sumScopeSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x === b));
+      renderSummary();
+    };
+  });
+}
+$('printSum').onclick = printSummary;
+
+/* ══════════ .xlsx — 바깥 라이브러리 없이 OOXML(zip) 직접 생성 ══════════ */
+const SUMX = (function(){
+  let CRC = null;
+  function crcTable(){
+    if(CRC) return CRC;
+    CRC = new Uint32Array(256);
+    for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); CRC[n] = c >>> 0; }
+    return CRC;
+  }
+  function crc32(buf){ const t = crcTable(); let c = 0xFFFFFFFF;
+    for(let i = 0; i < buf.length; i++) c = t[(c ^ buf[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function utf8(str){ return new TextEncoder().encode(str); }
+  function zip(files){
+    const parts = [], central = []; let offset = 0;
+    files.forEach(f=>{
+      const name = utf8(f.name), data = f.data, crc = crc32(data);
+      const lh = new Uint8Array(30 + name.length), dv = new DataView(lh.buffer);
+      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true);
+      dv.setUint16(8, 0, true); dv.setUint16(10, 0, true); dv.setUint16(12, 0x21, true);
+      dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
+      dv.setUint16(26, name.length, true); dv.setUint16(28, 0, true);
+      lh.set(name, 30); parts.push(lh, data);
+      const ch = new Uint8Array(46 + name.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, 0, true); cv.setUint16(14, 0x21, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+      cv.setUint16(28, name.length, true); cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true); cv.setUint32(42, offset, true);
+      ch.set(name, 46); central.push(ch); offset += lh.length + data.length;
+    });
+    const cdSize = central.reduce((a, b)=>a + b.length, 0);
+    const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+    const all = parts.concat(central, [eocd]);
+    const out = new Uint8Array(all.reduce((a, b)=>a + b.length, 0));
+    let pos = 0; all.forEach(p=>{ out.set(p, pos); pos += p.length; });
+    return out;
+  }
+  function xesc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function colName(n){ let s = ''; while(n > 0){ const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+
+  function Styles(){
+    this.fonts = []; this.fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'];
+    this.borders = []; this.xfs = []; this.numFmts = [];
+    this._f = {}; this._fl = {}; this._b = {}; this._x = {}; this._n = {};
+    this.font(10, false, '132538');
+    this.xf(0, 0, 0, 0, '', '');
+  }
+  Styles.prototype.font = function(sz, bold, color){
+    const key = [sz, bold ? 1 : 0, color].join('|');
+    if(this._f[key] != null) return this._f[key];
+    const id = this.fonts.length;
+    this.fonts.push('<font>' + (bold ? '<b/>' : '') + '<sz val="' + sz + '"/><color rgb="FF' + (color || '132538') + '"/><name val="맑은 고딕"/><family val="2"/></font>');
+    this._f[key] = id; return id;
+  };
+  Styles.prototype.fill = function(rgb){
+    if(!rgb) return 0;
+    const key = String(rgb).replace('#', '').toUpperCase();
+    if(this._fl[key] != null) return this._fl[key];
+    const id = this.fills.length;
+    this.fills.push('<fill><patternFill patternType="solid"><fgColor rgb="FF' + key + '"/><bgColor indexed="64"/></patternFill></fill>');
+    this._fl[key] = id; return id;
+  };
+  Styles.prototype.border = function(kind){
+    kind = kind || 'thin';
+    if(this._b[kind] != null) return this._b[kind];
+    const col = kind === 'medium' ? '0B2545' : 'C3CFDD';
+    const side = ['left', 'right', 'top', 'bottom'].map(p=>'<' + p + ' style="' + kind + '"><color rgb="FF' + col + '"/></' + p + '>').join('') + '<diagonal/>';
+    const id = this.borders.length;
+    this.borders.push('<border>' + side + '</border>');
+    this._b[kind] = id; return id;
+  };
+  Styles.prototype.numFmt = function(fmt){
+    if(!fmt) return 0;
+    if(this._n[fmt] != null) return this._n[fmt];
+    const id = 164 + this.numFmts.length;
+    this.numFmts.push('<numFmt numFmtId="' + id + '" formatCode="' + xesc(fmt) + '"/>');
+    this._n[fmt] = id; return id;
+  };
+  Styles.prototype.xf = function(fontId, fillId, borderId, numFmtId, h, v, wrap){
+    const key = [fontId, fillId, borderId, numFmtId, h, v, wrap ? 1 : 0].join('|');
+    if(this._x[key] != null) return this._x[key];
+    let al = '';
+    if(h || v || wrap) al = '<alignment' + (h ? ' horizontal="' + h + '"' : '') + (v ? ' vertical="' + v + '"' : '') + (wrap ? ' wrapText="1"' : '') + '/>';
+    const id = this.xfs.length;
+    this.xfs.push('<xf numFmtId="' + (numFmtId || 0) + '" fontId="' + fontId + '" fillId="' + fillId + '" borderId="' + borderId + '" xfId="0"' +
+      ' applyFont="1" applyFill="1" applyBorder="1"' + (numFmtId ? ' applyNumberFormat="1"' : '') +
+      (al ? ' applyAlignment="1">' + al + '</xf>' : '/>'));
+    this._x[key] = id; return id;
+  };
+  Styles.prototype.xml = function(){
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      (this.numFmts.length ? '<numFmts count="' + this.numFmts.length + '">' + this.numFmts.join('') + '</numFmts>' : '') +
+      '<fonts count="' + this.fonts.length + '">' + this.fonts.join('') + '</fonts>' +
+      '<fills count="' + this.fills.length + '">' + this.fills.join('') + '</fills>' +
+      '<borders count="' + this.borders.length + '">' + this.borders.join('') + '</borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="' + this.xfs.length + '">' + this.xfs.join('') + '</cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  };
+
+  function sheetXml(sh){
+    const rows = sh.rows || [];
+    const maxC = rows.reduce((a, r)=>Math.max(a, (r.cells || []).length), 1);
+    const x = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'];
+    x.push('<dimension ref="A1:' + colName(maxC) + Math.max(1, rows.length) + '"/>');
+    x.push('<sheetViews><sheetView' + (sh.first ? ' tabSelected="1"' : '') + ' workbookViewId="0">' +
+      (sh.freeze ? '<pane ySplit="' + (sh.freeze - 1) + '" topLeftCell="A' + sh.freeze + '" activePane="bottomLeft" state="frozen"/>' : '') +
+      '</sheetView></sheetViews>');
+    x.push('<sheetFormatPr defaultRowHeight="15"/>');
+    if(sh.cols && sh.cols.length){
+      x.push('<cols>' + sh.cols.map((w, i)=>'<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>');
+    }
+    x.push('<sheetData>');
+    rows.forEach((row, ri)=>{
+      const cells = row.cells || [];
+      if(!cells.length) return;
+      x.push('<row r="' + (ri + 1) + '"' + (row.h ? ' ht="' + row.h + '" customHeight="1"' : '') + '>');
+      cells.forEach((c, ci)=>{
+        if(c == null) return;
+        const ref = colName(ci + 1) + (ri + 1);
+        if(c.v === '' || c.v == null) x.push('<c r="' + ref + '" s="' + (c.s || 0) + '"/>');
+        else if(c.t === 'num') x.push('<c r="' + ref + '" s="' + (c.s || 0) + '"><v>' + c.v + '</v></c>');
+        else x.push('<c r="' + ref + '" s="' + (c.s || 0) + '" t="inlineStr"><is><t xml:space="preserve">' + xesc(c.v) + '</t></is></c>');
+      });
+      x.push('</row>');
+    });
+    x.push('</sheetData>');
+    if(sh.merges && sh.merges.length) x.push('<mergeCells count="' + sh.merges.length + '">' + sh.merges.map(m=>'<mergeCell ref="' + m + '"/>').join('') + '</mergeCells>');
+    x.push('<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>');
+    x.push('</worksheet>');
+    return x.join('');
+  }
+
+  function build(buildSheets){
+    const S = new Styles();
+    const sheets = buildSheets(S);
+    const sheetXmls = sheets.map((sh, i)=>({name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: utf8(sheetXml(Object.assign({first: i === 0}, sh))) }));
+    const files = [];
+    files.push({name: '[Content_Types].xml', data: utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      sheets.map((s, i)=>'<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') +
+      '</Types>')});
+    files.push({name: '_rels/.rels', data: utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')});
+    files.push({name: 'xl/workbook.xml', data: utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+      sheets.map((s, i)=>'<sheet name="' + xesc(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>')});
+    files.push({name: 'xl/_rels/workbook.xml.rels', data: utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      sheets.map((s, i)=>'<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') +
+      '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')});
+    files.push({name: 'xl/styles.xml', data: utf8(S.xml())});
+    sheetXmls.forEach(f=>files.push(f));
+    return zip(files);
+  }
+  return {build: build};
+})();
+
+/* 합계 모델 → 엑셀 시트 2장 (서식: 머리행 색·굵게, 천 단위, 합계 행 굵게) */
+function buildSummarySheets(m){
+  return SUMX.build(function(S){
+    const fTitle = S.font(14, true, '0B2545');
+    const fSub = S.font(9.5, false, '475569');
+    const fSec = S.font(11, true, '0B2545');
+    const fHead = S.font(10, true, 'FFFFFF');
+    const fBody = S.font(10, false, '132538');
+    const fBold = S.font(10, true, '132538');
+    const fGrand = S.font(10, true, 'FFFFFF');
+    const fillHead = S.fill('3B6EA5');
+    const fillSec = S.fill('DDE7F3');
+    const fillTot = S.fill('EEF2F8');
+    const fillGrand = S.fill('1E3A5F');
+    const bThin = S.border('thin');
+    const bMed = S.border('medium');
+    const money = S.numFmt('#,##0');
+    const qty = S.numFmt('#,##0.###');
+    const cTitle = S.xf(fTitle, 0, 0, 0, 'left', 'center');
+    const cSub = S.xf(fSub, 0, 0, 0, 'left', 'center');
+    const cSec = S.xf(fSec, fillSec, 0, 0, 'left', 'center');
+    const cHead = S.xf(fHead, fillHead, bThin, 0, 'center', 'center', true);
+    const cTxt = S.xf(fBody, 0, bThin, 0, 'left', 'center');
+    const cMid = S.xf(fBody, 0, bThin, 0, 'center', 'center');
+    const cNum = S.xf(fBody, 0, bThin, money, 'right', 'center');
+    const cQty = S.xf(fBody, 0, bThin, qty, 'right', 'center');
+    const cTotTxt = S.xf(fBold, fillTot, bThin, 0, 'right', 'center');
+    const cTotNum = S.xf(fBold, fillTot, bThin, money, 'right', 'center');
+    const cTotCnt = S.xf(fBold, fillTot, bThin, 0, 'right', 'center');
+    const cGTxt = S.xf(fGrand, fillGrand, bThin, 0, 'left', 'center');
+    const cGNum = S.xf(fGrand, fillGrand, bThin, money, 'right', 'center');
+    const blank = (n) => { const a = []; for(let i = 0; i < n; i++) a.push(null); return a; };
+    const C = (v, s, t) => ({v: v, s: s, t: t});
+
+    /* ── 시트 1: 항목별 상세 ── */
+    const cols1 = ['날짜', '모선명', '하역사', '작업위치', '유형', '품목명', '물량/수량', '단가', '적용 할증', '금액(원)'];
+    const r1 = [];
+    r1.push({cells: [C('일별 항목별 계산 상세', cTitle), ...blank(9)], h: 24});
+    r1.push({cells: [C('울산항운노동조합 일반연락소 · 기간 ' + m.period + ' · 출력 ' + m.stamp, cSub), ...blank(9)]});
+    r1.push({cells: []});
+    r1.push({cells: cols1.map(x=>C(x, cHead)), h: 22});
+    m.days.forEach(d=>{
+      d.items.forEach(it=>{
+        r1.push({cells: [
+          C(d.dateLabel, cMid), C(it.vessel || '', cMid), C(it.vendor || '', cMid), C(it.place || '', cMid),
+          C(it.mode, cMid), C(it.name, cTxt), C(it.qty, cNum), C(it.rate, cTxt), C(it.surch, cTxt), C(it.amount, cNum, 'num'),
+        ]});
+      });
+    });
+    r1.push({cells: [C('합계 (' + nf(m.totals.count) + '건 · ' + nf(m.totals.days) + '일)', cTotTxt), null, null, null, null, null, null, null, null, C(m.totals.amount, cTotNum, 'num')], h: 20});
+    const merges1 = ['A1:J1', 'A2:J2', 'A' + r1.length + ':I' + r1.length];
+
+    /* ── 시트 2: 일별 품목별 합계 ── */
+    const cols2 = ['날짜', '유형', '품목명', '건수', '수량', '단위', '금액(원)'];
+    const r2 = [];
+    r2.push({cells: [C('일별 품목별 노임 합계', cTitle), ...blank(6)], h: 24});
+    r2.push({cells: [C('울산항운노동조합 일반연락소 · 기간 ' + m.period + ' · 출력 ' + m.stamp, cSub), ...blank(6)]});
+    r2.push({cells: []});
+    r2.push({cells: [C('① 일별 품목별 합계', cSec), ...blank(6)]});
+    r2.push({cells: cols2.map(x=>C(x, cHead)), h: 22});
+    m.days.forEach(d=>{
+      d.groups.forEach((g, i)=>{
+        r2.push({cells: [C(i === 0 ? d.dateLabel : '', cMid), C(g.mode, cMid), C(g.name, cTxt),
+          C(g.count, cNum, 'num'), C(g.qtyNum, cQty, 'num'), C(g.unit || '', cMid), C(g.amount, cNum, 'num')]});
+      });
+      r2.push({cells: [C(d.dateLabel + ' 합계 · 배분 ' + nf(d.pay) + '명 · 1인 ' + nf(d.per) + '원', cTotTxt), null, null,
+        C(d.count, cTotCnt, 'num'), null, null, C(d.total, cTotNum, 'num')], h: 19});
+    });
+    const merges2 = ['A1:G1', 'A2:G2', 'A4:G4'];
+    if(m.scope === 'month' && m.monthGroups.length){
+      r2.push({cells: []});
+      r2.push({cells: [C('② 이 달 품목별 합계', cSec), ...blank(6)]});
+      const secRow = r2.length;
+      r2.push({cells: ['유형', '품목명', '건수', '수량', '단위', '금액(원)'].map(x=>C(x, cHead)), h: 22});
+      m.monthGroups.forEach(g=>{
+        r2.push({cells: [C(g.mode, cMid), C(g.name, cTxt), C(g.count, cNum, 'num'), C(g.qtyNum, cQty, 'num'), C(g.unit || '', cMid), C(g.amount, cNum, 'num')]});
+      });
+      r2.push({cells: [C(m.period + ' 총계 (' + nf(m.totals.count) + '건 · ' + nf(m.totals.days) + '일)', cGTxt), null, null, null, null, C(m.totals.amount, cGNum, 'num')], h: 20});
+      merges2.push('A' + secRow + ':G' + secRow);
+      merges2.push('A' + r2.length + ':D' + r2.length);
+    }
+
+    return [
+      {name: '항목별 상세', rows: r1, cols: [12, 16, 10, 11, 16, 20, 15, 17, 24, 13], merges: merges1, freeze: 5},
+      {name: '일별 품목별 합계', rows: r2, cols: [16, 18, 24, 8, 12, 8, 15], merges: merges2, freeze: 6},
+    ];
+  });
+}
+
+function exportSummaryXlsx(){
+  const m = sumModel();
+  if(!m.days.length){ toast('이 날(달)에는 넣은 작업이 없습니다'); return; }
+  const msg = $('sumMsg');
+  if(msg) msg.textContent = '엑셀 파일을 만드는 중입니다…';
+  try{
+    const wb = buildSummarySheets(m);
+    const blob = new Blob([wb], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '일별품목별_노임합계_' + (m.scope === 'day' ? currentDate : m.ym) + '.xlsx';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 60000);
+    if(msg) msg.textContent = '엑셀 파일을 만들었습니다 (시트 2장: 항목별 상세 · 일별 품목별 합계).';
+    toast('엑셀 파일을 저장했습니다');
+  }catch(err){
+    if(msg) msg.textContent = '엑셀 파일을 만들지 못했습니다 — ' + ((err && err.message) || '오류');
+    toast('엑셀 저장에 실패했습니다');
+  }
+}
+$('exportSumXlsx').onclick = exportSummaryXlsx;
 
 /* ══════════ 시작 ══════════ */
 renderPresets();
