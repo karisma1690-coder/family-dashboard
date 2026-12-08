@@ -144,6 +144,36 @@ select:focus,input.txt:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgb
 
 .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:#0f172a;color:#fff;font-size:13.5px;font-weight:600;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ── 잠금 화면 ── */
+body.locked{overflow:hidden}
+.lockwrap{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;overflow:auto;
+  padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+  background:radial-gradient(120% 80% at 50% -10%,rgba(22,83,165,.18),transparent 60%),linear-gradient(160deg,#eef2f7,#e3ebf6)}
+.lockwrap[hidden]{display:none!important}
+.lockcard{width:100%;max-width:430px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 22px 20px;box-shadow:var(--sh);text-align:center}
+.lockmark{font-size:10.5px;letter-spacing:.16em;color:#94a3b8;font-weight:800}
+.lockicon{width:64px;height:64px;margin:16px auto 12px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:linear-gradient(180deg,rgba(22,83,165,.12),rgba(22,83,165,.05));border:1px solid var(--line)}
+.lockcard h1{font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.lockcard h1 span{color:var(--brand2)}
+.locksub{margin:8px 0 18px;font-size:13.5px;color:var(--muted);line-height:1.5}
+.pinbox{display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:14px;background:#f8fafd;padding:4px 10px;transition:.15s}
+.pinbox:focus-within{border-color:var(--brand2);box-shadow:0 0 0 4px rgba(22,83,165,.12)}
+.pinbox input{width:100%;border:0;background:none;outline:none;text-align:center;font-size:24px;letter-spacing:.32em;padding:12px 0 12px .32em;font-variant-numeric:tabular-nums}
+.pinbox input::placeholder{font-size:14px;letter-spacing:0;color:var(--muted)}
+.lockcard .btn{margin-top:12px}
+.lockerr{min-height:18px;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--danger);line-height:1.4}
+.lockerr.ok{color:var(--ok)}
+.locklink{margin-top:6px;font-size:12.5px;font-weight:800;color:var(--brand2);padding:6px 2px;text-decoration:underline;text-underline-offset:2px;background:none;border:0;cursor:pointer}
+.setup{margin-top:10px;text-align:left;border-top:1px dashed var(--line);padding-top:14px}
+.setup[hidden]{display:none}
+.setup label{display:block;font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+.setup input[type=url]{width:100%;border:1.5px solid var(--line);border-radius:10px;background:#f8fafd;padding:11px 12px;font-size:13px;outline:none}
+.setup input[type=url]:focus{border-color:var(--brand2)}
+.setup .hint{font-size:11.5px;color:var(--muted);line-height:1.6;margin:10px 0 0}
+.locknote{font-size:11px;color:#94a3b8;line-height:1.6;margin:14px 0 0}
+.lockcard.shake{animation:lockshake .32s}
+@keyframes lockshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 .foot{text-align:center;color:#9aa8bb;font-size:11px;padding:6px 0 14px}
 details.help{margin-top:10px;font-size:12.5px;color:#54637a}
 details.help summary{cursor:pointer;font-weight:700;color:var(--brand2);font-size:12.5px}
@@ -197,6 +227,22 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
 .sfoot .srow.per b{color:var(--brand2);font-size:18px}
 .sfoot .srow.sum b{font-size:17px}
 
+/* ── 계산 방식 5종 · 모선 · 중기일용 줄 ── */
+.seg.seg5{grid-template-columns:repeat(5,1fr);gap:4px}
+.seg.seg5 button{font-size:11.5px;padding:9px 3px;white-space:nowrap;letter-spacing:-.03em}
+@media(max-width:360px){ .seg.seg5{grid-template-columns:repeat(3,1fr)} }
+.subNote{font-size:11.5px;color:#94a3b8;line-height:1.5;margin:6px 0 0;word-break:keep-all}
+.roBox{background:#f6f9fd;border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:right;font-weight:800;color:#475569;font-variant-numeric:tabular-nums}
+.xrow{display:grid;grid-template-columns:1.5fr .8fr 1.1fr 32px;gap:6px;margin-bottom:6px}
+.xrow input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px;font-size:14px;font-weight:600;background:#fff;min-height:40px}
+.xrow .delx{border:1.5px solid var(--line);background:#fff;color:#94a3b8;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer}
+.vsum{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;background:#f6f9fd;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:6px}
+.vsum:last-child{margin-bottom:0}
+.vsum .vn{font-size:13.5px;font-weight:800;word-break:keep-all}
+.vsum .vd{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5}
+.vsum .va{font-size:15px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vsum.total{background:#eef4fd;border-color:#9dc0f0}
+
 /* ── 인쇄·PDF 출력 뷰 ── */
 #printArea{display:none}
 #printArea .phead{border-bottom:2px solid #0b2545;padding-bottom:8px;margin-bottom:10px}
@@ -222,7 +268,34 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
 @media(min-width:640px){ .big input{font-size:28px} .sumHero .v{font-size:38px} }
 </style>
 </head>
-<body>
+<body class="locked">
+
+<!-- ══════════ 잠금 화면 (서버 검증) ══════════ -->
+<div class="lockwrap" id="lock">
+  <div class="lockcard" id="lockCard">
+    <div class="lockmark">울산항운노동조합 · 일반연락소</div>
+    <div class="lockicon">🔐</div>
+    <h1>하역 노임 <span>정산기</span></h1>
+    <p class="locksub">비밀번호를 입력하면 정산기가 열립니다.</p>
+    <form id="lockForm" autocomplete="on">
+      <div class="pinbox">
+        <input id="pin" type="password" inputmode="numeric" autocomplete="current-password"
+               maxlength="12" placeholder="비밀번호" aria-label="비밀번호" enterkeyhint="go">
+      </div>
+      <button class="btn primary" id="enterBtn" type="submit">입장</button>
+    </form>
+    <div class="lockerr" id="lockErr"></div>
+    <button class="locklink" id="setupToggle" type="button">서버 주소 설정</button>
+    <div class="setup" id="setup" hidden>
+      <label for="urlInput">Apps Script 웹 앱 주소 (…/exec)</label>
+      <input id="urlInput" type="url" inputmode="url" spellcheck="false"
+             placeholder="https://script.google.com/macros/s/AKfy…/exec">
+      <button class="btn ghost sm" id="urlSave" type="button" style="margin-top:8px">주소 저장</button>
+      <p class="hint">인사관리 웹(<b>hr.html</b>)과 같은 Apps Script 주소를 넣어 주세요. 비밀번호는 서버에서만 확인합니다.</p>
+    </div>
+    <p class="locknote">비밀번호는 서버(Apps Script)에서 확인하고, 이 페이지에는 담기지 않습니다.<br>이 브라우저 탭을 닫으면 다시 잠깁니다.</p>
+  </div>
+</div>
 
 <header class="topbar">
   <div class="brand">
@@ -252,10 +325,18 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
   <!-- ══ 계산 ══ -->
   <section id="tab-calc">
     <div class="card">
-      <div class="seg" id="modeSeg">
-        <button type="button" data-mode="bulk" class="on">물량 작업</button>
+      <div class="seg seg5" id="modeSeg">
+        <button type="button" data-mode="bulk" class="on">물량</button>
+        <button type="button" data-mode="pipe">파이프</button>
+        <button type="button" data-mode="vehicle">차량·장비</button>
+        <button type="button" data-mode="grade">직급분</button>
         <button type="button" data-mode="labor">중기·일용</button>
       </div>
+
+      <label class="f" for="vesselInput">모선명 <span style="font-weight:600;color:#94a3b8">같은 모선명은 아래에서 자동 합산</span></label>
+      <input class="txt" id="vesselInput" list="vesselList" placeholder="예) MSC ARIES / 모선명 없으면 비워 두세요" autocomplete="off">
+      <datalist id="vesselList"></datalist>
+      <div class="subNote">물량·파이프·차량·장비·직급분·중기일용 어느 것으로 넣어도 <b>같은 모선명이면 모선별 합계</b>에 함께 모입니다.</div>
 
       <!-- 물량 -->
       <div id="bulkForm">
@@ -302,32 +383,47 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
         </div>
         <div style="font-size:11.5px;color:#94a3b8;margin-top:6px">단가를 직접 고쳐도 됩니다(그 작업에만 적용).</div>
 
-        <label class="f" for="tonsDay">물량 (톤)</label>
+        <label class="f" for="tonsDay">전체 물량 (톤) <span style="font-weight:600;color:#94a3b8">기본금액 = 전체 물량 × 단가</span></label>
         <div class="big">
           <input id="tonsDay" inputmode="decimal" placeholder="0" autocomplete="off">
           <div class="unit">톤</div>
         </div>
 
-        <label class="f">할증 시간대 <span style="font-weight:600;color:#94a3b8">필요한 것만 켜세요</span></label>
+        <label class="f">할증 <span style="font-weight:600;color:#94a3b8">켜면 그 할증에 걸린 톤수를 따로 입력합니다</span></label>
         <div class="chips" id="timeChips">
           <button type="button" data-t="night">야간 +50%</button>
           <button type="button" data-t="deep">심야 +60%</button>
           <button type="button" data-t="hol">휴일 +50%</button>
+          <button type="button" data-t="rain">우천 +50%</button>
+          <button type="button" data-t="heatwave">폭염 +50%</button>
           <button type="button" data-t="heat">혹서 +10%</button>
+          <button type="button" data-t="cold">혹한 +10%</button>
+          <button type="button" data-t="struct">구조 +9%</button>
         </div>
         <div class="extra" id="extraBox">
-          <div class="e" id="e-night"><span>야간 물량(톤)</span><input id="tonsNight" inputmode="decimal" placeholder="0"></div>
-          <div class="e" id="e-deep"><span>심야 물량(톤)</span><input id="tonsDeep" inputmode="decimal" placeholder="0"></div>
-          <div class="e" id="e-hol"><span>휴일 물량(톤)</span><input id="tonsHol" inputmode="decimal" placeholder="0"></div>
-          <div class="e" id="e-heat"><span>혹서 (주간물량÷2×10%)</span><input id="heatInfo" readonly tabindex="-1" style="text-align:right;color:#475569"></div>
+          <div class="e" id="e-night"><span>야간 적용 톤수</span><input id="tonsNight" inputmode="decimal" placeholder="0"></div>
+          <div class="e" id="e-deep"><span>심야 적용 톤수</span><input id="tonsDeep" inputmode="decimal" placeholder="0"></div>
+          <div class="e" id="e-hol"><span>휴일 적용 톤수</span><input id="tonsHol" inputmode="decimal" placeholder="0"></div>
+          <div class="e" id="e-rain"><span>우천 적용 톤수</span><input id="tonsRain" inputmode="decimal" placeholder="0"></div>
+          <div class="e" id="e-heatwave"><span>폭염 적용 톤수</span><input id="tonsHeatwave" inputmode="decimal" placeholder="0"></div>
+          <div class="e" id="e-heat"><span>혹서 적용 톤수</span><input id="tonsHeat" inputmode="decimal" placeholder="0"></div>
+          <div class="e" id="e-cold"><span>혹한 적용 톤수</span><input id="tonsCold" inputmode="decimal" placeholder="0"></div>
+          <div class="e" id="e-struct"><span>구조 적용 톤수 (선내단가)</span><input id="tonsStruct" inputmode="decimal" placeholder="0"></div>
         </div>
+        <div class="subNote">기본금액(전체 물량 × 단가)에 각 할증 톤수 × 해당 단가 × 할증률을 더합니다. 구조 +9%는 선내단가 기준입니다.</div>
 
         <div class="preview" id="bulkPreview"></div>
         <button class="btn primary" id="addBulk">이 작업 추가</button>
       </div>
 
-      <!-- 중기·일용 -->
+      <!-- 중기·일용 (선내일용 포함) -->
       <div id="laborForm" style="display:none">
+        <label class="f">계산 방식 <span style="font-weight:600;color:#94a3b8">선내일용 4항목은 중기(수량 × 단가)</span></label>
+        <div class="seg" id="laborCalcSeg" style="margin-bottom:12px">
+          <button type="button" data-c="daily" class="on">일용 · 일당 × 시간</button>
+          <button type="button" data-c="midi">중기 · 수량 × 단가</button>
+        </div>
+
         <div class="duo">
           <div>
             <label class="f" for="laborVendor">하역사</label>
@@ -339,50 +435,242 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
           </div>
         </div>
 
+        <label class="f">선내일용 항목 <span style="font-weight:600;color:#94a3b8">원클릭 선택 · 직접 입력도 됩니다</span></label>
+        <div class="chips" id="midiItemChips">
+          <button type="button" data-n="본선던내지" data-u="대">본선던내지</button>
+          <button type="button" data-n="가스통탈거" data-u="대">가스통탈거</button>
+          <button type="button" data-n="육상중기" data-u="대">육상중기</button>
+          <button type="button" data-n="기사일용" data-u="명">기사일용</button>
+          <button type="button" data-n="" data-u="대">직접 입력</button>
+        </div>
+
         <label class="f" for="laborName">작업 내용</label>
-        <input class="txt" id="laborName" list="laborPresets" placeholder="예) 소금성축, 펄프상차 지1+1" autocomplete="off">
+        <input class="txt" id="laborName" list="laborPresets" placeholder="예) 본선던내지, 펄프상차 지1+1" autocomplete="off">
         <datalist id="laborPresets">
+          <option value="본선던내지"></option><option value="가스통탈거"></option>
+          <option value="육상중기"></option><option value="기사일용"></option>
           <option value="소금성축"></option><option value="펄프상차"></option><option value="코일상차"></option>
           <option value="파이프출사"></option><option value="석탄복포"></option><option value="복포"></option>
           <option value="라이싱"></option><option value="PTA야적"></option><option value="자재중기"></option>
           <option value="일반일용"></option>
         </datalist>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <div>
-            <label class="f" for="laborPeople">인원 (명)</label>
-            <input class="txt" id="laborPeople" inputmode="numeric" style="text-align:right;font-weight:800;font-size:20px" value="1">
+        <div id="laborMidiBox" style="display:none">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <label class="f" for="midiQty">수량 <span id="midiUnitHint" style="font-weight:600;color:#94a3b8">(대)</span></label>
+              <input class="txt" id="midiQty" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800;font-size:20px">
+            </div>
+            <div>
+              <label class="f" for="midiRate">단가 <span id="midiRateHint" style="font-weight:600;color:#94a3b8">(원/대)</span></label>
+              <input class="txt" id="midiRate" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800;font-size:20px">
+            </div>
           </div>
-          <div>
-            <label class="f" for="laborWage">1일 일당 (원)</label>
-            <input class="txt" id="laborWage" inputmode="decimal" style="text-align:right;font-weight:800;font-size:20px" value="97,630">
+          <label class="f">단위</label>
+          <div class="chips" id="midiUnitChips">
+            <button type="button" data-u="대" class="on">대</button>
+            <button type="button" data-u="명">명</button>
           </div>
+          <label class="f">할증 <span style="font-weight:600;color:#94a3b8">여러 개를 동시에 켤 수 있습니다</span></label>
+          <div class="chips" id="midiSurchChips">
+            <button type="button" data-s="rain">우천 +50%</button>
+          </div>
+          <div class="subNote">우천 +50%는 기본금액(수량 × 단가)의 50%를 더합니다.</div>
         </div>
 
-        <label class="f">시간 (8시간 = 일당 100%)</label>
-        <div class="rateGrid" style="grid-template-columns:repeat(4,1fr)">
-          <div class="cell"><span>주간</span><input id="h-day" inputmode="decimal" value="8"></div>
-          <div class="cell"><span>야간 ×1.5</span><input id="h-night" inputmode="decimal" placeholder="0"></div>
-          <div class="cell"><span>심야 ×1.6</span><input id="h-deep" inputmode="decimal" placeholder="0"></div>
-          <div class="cell"><span>휴일 ×0.5</span><input id="h-hol" inputmode="decimal" placeholder="0"></div>
+        <div id="laborDailyBox">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <label class="f" for="laborPeople">인원 (명)</label>
+              <input class="txt" id="laborPeople" inputmode="numeric" style="text-align:right;font-weight:800;font-size:20px" value="1">
+            </div>
+            <div>
+              <label class="f" for="laborWage">1일 일당 (원)</label>
+              <input class="txt" id="laborWage" inputmode="decimal" style="text-align:right;font-weight:800;font-size:20px" value="97,630">
+            </div>
+          </div>
+
+          <label class="f">시간 (8시간 = 일당 100%)</label>
+          <div class="rateGrid" style="grid-template-columns:repeat(4,1fr)">
+            <div class="cell"><span>주간</span><input id="h-day" inputmode="decimal" value="8"></div>
+            <div class="cell"><span>야간 ×1.5</span><input id="h-night" inputmode="decimal" placeholder="0"></div>
+            <div class="cell"><span>심야 ×1.6</span><input id="h-deep" inputmode="decimal" placeholder="0"></div>
+            <div class="cell"><span>휴일 ×0.5</span><input id="h-hol" inputmode="decimal" placeholder="0"></div>
+          </div>
+          <div style="font-size:11.5px;color:#94a3b8;margin-top:6px">야간·심야·휴일은 초과분만 넣습니다. (일당 ÷ 8 × 시간 × 인원)</div>
         </div>
-        <div style="font-size:11.5px;color:#94a3b8;margin-top:6px">야간·심야·휴일은 초과분만 넣습니다. (일당 ÷ 8 × 시간 × 인원)</div>
 
         <div class="preview" id="laborPreview"></div>
         <button class="btn primary" id="addLabor">이 작업 추가</button>
       </div>
 
+      <!-- 파이프 -->
+      <div id="pipeForm" style="display:none">
+        <div class="duo">
+          <div>
+            <label class="f" for="pipeVendor">하역사</label>
+            <input class="txt" id="pipeVendor" list="vendorPresets" placeholder="예) 통운" autocomplete="off">
+          </div>
+          <div>
+            <label class="f" for="pipePlace">작업위치</label>
+            <input class="txt" id="pipePlace" list="placePresets" placeholder="예) 22P" autocomplete="off">
+          </div>
+        </div>
+
+        <label class="f" for="pipeName">작업 내용</label>
+        <input class="txt" id="pipeName" placeholder="예) 파이프 하역(선내·육상)" autocomplete="off">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><label class="f" for="pipeShipRate">선내 단가 (원/톤)</label><input class="txt" id="pipeShipRate" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800"></div>
+          <div><label class="f">육상 단가 <span id="pipeShoreNote" style="font-weight:600;color:#94a3b8">선내의 90%</span></label><div class="roBox" id="pipeShoreRate">0</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <div><label class="f" for="pipeShipTon">선내 물량 (톤)</label><input class="txt" id="pipeShipTon" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800"></div>
+          <div><label class="f" for="pipeShoreTon">육상 물량 (톤)</label><input class="txt" id="pipeShoreTon" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800"></div>
+        </div>
+
+        <label class="f">선내 중량할증 <span style="font-weight:600;color:#94a3b8">선내에만 · 육상은 0%</span></label>
+        <div class="chips" id="pipeWeightChips">
+          <button type="button" data-w="0" class="on">없음</button>
+          <button type="button" data-w="20">20%</button>
+          <button type="button" data-w="30">30%</button>
+          <button type="button" data-w="50">50%</button>
+          <button type="button" data-w="70">70%</button>
+          <button type="button" data-w="100">100%</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;align-items:end">
+          <div><label class="f" for="pipeLoadPct" style="margin-top:0">선적할증 (%) <span style="font-weight:600;color:#94a3b8">임금협약</span></label><input class="txt" id="pipeLoadPct" inputmode="decimal" value="8" style="text-align:right;font-weight:800"></div>
+          <div><button class="btn ghost sm" id="pipeSaveLoad" type="button" style="margin-top:0">이 비율을 기본값으로 저장</button></div>
+        </div>
+
+        <label class="f">기상·주말 할증 <span style="font-weight:600;color:#94a3b8">선내·육상 모두 적용</span></label>
+        <div class="chips" id="pipeWxChips">
+          <button type="button" data-wx="rain">우천 +50%</button>
+          <button type="button" data-wx="heatwave">폭염 +50%</button>
+          <button type="button" data-wx="searing">혹서 +10%</button>
+          <button type="button" data-wx="cold">혹한 +10%</button>
+          <button type="button" data-wx="holiday">주말·휴일 +50%</button>
+        </div>
+
+        <label class="f">모선 중기일용 <span style="font-weight:600;color:#94a3b8">이 모선에 함께 발생한 장비·수량·단가</span></label>
+        <div class="chips" id="pipeMidiChips">
+          <button type="button" data-mn="본선던내지">＋ 본선던내지</button>
+          <button type="button" data-mn="가스통탈거">＋ 가스통탈거</button>
+          <button type="button" data-mn="육상중기">＋ 육상중기</button>
+          <button type="button" data-mn="기사일용">＋ 기사일용</button>
+        </div>
+        <div id="pipeMidiRows" style="margin-top:8px"></div>
+        <datalist id="midiPresets">
+          <option value="본선던내지"></option><option value="가스통탈거"></option>
+          <option value="육상중기"></option><option value="기사일용"></option>
+        </datalist>
+        <button class="btn ghost sm" id="pipeAddMidi" type="button">＋ 중기일용 줄 추가</button>
+
+        <div class="preview" id="pipePreview"></div>
+        <button class="btn primary" id="addPipe">이 작업 추가</button>
+      </div>
+
+      <!-- 차량 · 장비 -->
+      <div id="vehicleForm" style="display:none">
+        <label class="f">구분 <span style="font-weight:600;color:#94a3b8">차량과 장비를 나눠서 저장합니다</span></label>
+        <div class="seg" id="vehKindSeg" style="margin-bottom:12px">
+          <button type="button" data-vh="vehicle" class="on">차량 · 트럭·오토바이</button>
+          <button type="button" data-vh="equip">장비 · 중장비·주정</button>
+        </div>
+
+        <div class="duo">
+          <div>
+            <label class="f" for="vehVendor">하역사</label>
+            <input class="txt" id="vehVendor" list="vendorPresets" placeholder="예) 동방" autocomplete="off">
+          </div>
+          <div>
+            <label class="f" for="vehPlace">작업위치</label>
+            <input class="txt" id="vehPlace" list="placePresets" placeholder="예) 야적장" autocomplete="off">
+          </div>
+        </div>
+
+        <label class="f" for="vehName">작업 내용</label>
+        <input class="txt" id="vehName" placeholder="예) 25톤 트럭 상차 / 3.5톤 지게차" autocomplete="off">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><label class="f" for="vehQty">RT (대수)</label><input class="txt" id="vehQty" inputmode="decimal" value="1" style="text-align:right;font-weight:800;font-size:20px"></div>
+          <div><label class="f" for="vehRate">단가 (원/RT)</label><input class="txt" id="vehRate" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800;font-size:20px"></div>
+        </div>
+        <div class="subNote">계산은 <b>RT(대수) × 단가</b>이고, 할증은 그 기본금액에 각각 더합니다.</div>
+
+        <label class="f">할증 <span style="font-weight:600;color:#94a3b8">여러 개를 동시에 켤 수 있습니다</span></label>
+        <div class="chips" id="vehSurchChips">
+          <button type="button" data-vk="night">야간 +50%</button>
+          <button type="button" data-vk="deep">심야 +60%</button>
+          <button type="button" data-vk="heatwave">폭염 +50%</button>
+          <button type="button" data-vk="rain">우천 +50%</button>
+          <button type="button" data-vk="holiday">휴일(공휴) +50%</button>
+        </div>
+
+        <div class="preview" id="vehPreview"></div>
+        <button class="btn primary" id="addVehicle">이 작업 추가</button>
+      </div>
+
+      <!-- 직급분 -->
+      <div id="gradeForm" style="display:none">
+        <label class="f">직급분 구분</label>
+        <div class="chips" id="gradeKindChips">
+          <button type="button" data-g="bulk" class="on">물량</button>
+          <button type="button" data-g="mid">중기</button>
+          <button type="button" data-g="rice">라이싱</button>
+        </div>
+
+        <div id="gradeRiceBox" style="display:none">
+          <label class="f" for="gradeVendor">라이싱 업체 <span style="font-weight:600;color:#94a3b8">기본 4곳 + 직접 저장</span></label>
+          <select id="gradeVendor"></select>
+          <datalist id="riceVendorList"></datalist>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:6px">
+            <input class="txt" id="gradeNewVendor" placeholder="새 업체 이름" autocomplete="off">
+            <button class="btn ghost sm" id="gradeSaveVendor" type="button" style="margin-top:0;width:auto;padding:0 14px">＋ 저장</button>
+          </div>
+        </div>
+
+        <div class="duo" style="margin-top:10px">
+          <div>
+            <label class="f" for="gradeStevedore">하역사</label>
+            <input class="txt" id="gradeStevedore" list="vendorPresets" placeholder="예) 통운" autocomplete="off">
+          </div>
+          <div>
+            <label class="f" for="gradePlace">작업위치</label>
+            <input class="txt" id="gradePlace" list="placePresets" placeholder="예) 3부두" autocomplete="off">
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><label class="f" for="gradeQty">수량 <span id="gradeQtyUnit" style="font-weight:600;color:#94a3b8">(톤)</span></label><input class="txt" id="gradeQty" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800;font-size:20px"></div>
+          <div><label class="f" for="gradeRate">단가 (원)</label><input class="txt" id="gradeRate" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800;font-size:20px"></div>
+        </div>
+
+        <div class="preview" id="gradePreview"></div>
+        <button class="btn primary" id="addGrade">이 작업 추가</button>
+      </div>
+
       <details class="help">
         <summary>계산 방식 보기</summary>
         <div class="body">
-          <b>물량(본선 양하·선적)</b> = 톤 × <b>선내+육상</b> 합산단가. 야간 물량은 합산단가의 +50%, 심야 +60%, 휴일 +50%를 더하고, 혹서는 (주간물량÷2)×10%를 더합니다.<br>
+          <b>물량(본선 양하·선적)</b> = <b>전체 물량 × 합산단가(선내+육상)</b> + 각 할증 톤수 × 단가 × 할증률(야간 +50% · 심야 +60% · 휴일 +50% · 우천 +50% · 폭염 +50% · 혹서 +10% · 혹한 +10% · 구조 +9%). 칩을 켜면 그 할증의 적용 톤수가 전체 물량으로 채워지고, 작업에 맞게 따로 고쳐 넣으면 됩니다. 구조 +9%는 선내단가 기준입니다.<br>
           <b>입고·상차·직하차·직상차</b> = 톤 × 해당 단가(하차입고 / 상차(출고) / 직하차 / 직상차).<br>
-          <b>중기·일용</b> = 인원 × (일당÷8) × (주간시간 + 야간×1.5 + 심야×1.6 + 휴일×0.5).<br>
+          <b>파이프</b> = 선내 톤 × 선내단가 + 선내 중량할증 + 선적할증 + 육상 톤 × (선내단가의 90%) + 기상·주말 할증(선내·육상 합계 기준) + 모선 중기일용(수량 × 단가).<br>
+          <b>차량·장비</b> = RT × 단가 + 할증 5종(야간·심야·폭염·우천·휴일)을 기본금액에 각각 더합니다.<br>
+          <b>직급분</b> = 수량 × 단가 (물량·중기·라이싱 구분, 라이싱은 업체까지 기록).<br>
+          <b>중기·일용</b> = 일용은 인원 × (일당÷8) × (주간시간 + 야간×1.5 + 심야×1.6 + 휴일×0.5), 중기·선내일용은 수량 × 단가(우천 +50% 선택).<br>
+          <b>모선 합산</b> = 모선명을 적으면 위 계산 방식과 상관없이 같은 모선명의 임금이 모선별 합계 카드에 모입니다.<br>
           <b>1/N 배분</b> = 당일 본돈 합계 ÷ 임금 계산 인원 (원 단위 절사). 임금 계산 인원 = 현장 출근 + 해외휴가(유급)이며, 산재·공상·질병·일반 열외는 빠집니다.<br>
           <b>하역사·작업위치</b> = 선택 입력. 넣으면 당일 작업 목록·텍스트 요약·인쇄(CSV·JSON)에 그대로 저장됩니다.<br>
-          <b>작업 수정</b> = 당일 작업 목록의 ✎ 버튼을 누르면 그 작업의 하역사·작업위치·품목명과 물량(톤)·단가·할증(야간·심야·휴일·혹서), 또는 인원·일당·시간(주·야·심야·휴일)을 모두 바꾸고 금액을 바로 다시 계산합니다. 저장하면 합계·1인당 배분·텍스트 요약·인쇄·저장에 그대로 반영됩니다.
+          <b>작업 수정</b> = 당일 작업 목록의 ✎ 버튼을 누르면 그 작업의 금액 계산 입력값(물량·단가·할증 톤수, 파이프 단가·톤수·할증, RT·단가·할증, 수량·단가 등)을 모두 바꾸고 금액을 바로 다시 계산합니다.
         </div>
       </details>
+    </div>
+
+    <div class="card" id="vesselCardCalc">
+      <h2>🚢 모선별 임금 합계 <span class="hint" id="vesselPillCalc">0척</span></h2>
+      <div id="vesselSumsCalc"></div>
     </div>
   </section>
 
@@ -409,6 +697,11 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
       </div>
       <button class="btn ghost sm" id="loadSheet" style="margin-top:8px">🔄 출근 시트 불러오기 (반장 웹)</button>
       <div id="attHint" style="font-size:12px;color:#0f7a4d;margin-top:7px;font-weight:700"></div>
+    </div>
+
+    <div class="card" id="vesselCard">
+      <h2>🚢 모선별 임금 합계 <span class="hint" id="vesselPill">0척</span></h2>
+      <div id="vesselSums"></div>
     </div>
 
     <div class="card">
@@ -568,6 +861,29 @@ const LS_WORKERS = 'pw_workers_v1';
 const LS_DATE = 'pw_date_v1';
 const LS_WAGE = 'pw_wage_v1';
 const LS_ATT   = 'pw_attendance_v1';     // 출근 인원 체크(attendance.html)와 공유
+const LS_PIPE  = 'pw_pipe_v1';           // 파이프 설정(선적할증·육상 비율)
+const LS_RICE  = 'pw_rice_v1';           // 라이싱 업체 목록
+const LS_VESSELS = 'pw_vessels_v1';      // 최근 모선명
+
+/* ── 계산 방식별 고정값 (미니앱 '일반연락소 임금·명세서'와 같은 산식) ── */
+const PIPE_WX = [['rain','우천',50],['heatwave','폭염',50],['searing','혹서',10],['cold','혹한',10]];
+const VEH_SURCH = [['night','야간',50],['deep','심야',60],['heatwave','폭염',50],['rain','우천',50],['holiday','휴일',50]];
+const VEH_LABEL = {night:'야간', deep:'심야', heatwave:'폭염', rain:'우천', holiday:'휴일'};
+const MIDI_ITEMS = [['본선던내지','대'],['가스통탈거','대'],['육상중기','대'],['기사일용','명']];
+const GRADE_TXT = {bulk:'물량', mid:'중기', rice:'라이싱'};
+const GRADE_UNIT = {bulk:'톤', mid:'대', rice:'건'};
+const MODE_TXT = {bulk:'물량', pipe:'파이프', vehicle:'차량', equip:'장비', midi:'선내일용', labor:'중기·일용', grade:'직급분'};
+/* 물량 할증 8종 — 칩을 켜면 각자의 적용 톤수를 따로 입력한다 */
+const BULK_SURCH = [
+  {k:'night',    label:'야간', pct:50},
+  {k:'deep',     label:'심야', pct:60},
+  {k:'hol',      label:'휴일', pct:50},
+  {k:'rain',     label:'우천', pct:50},
+  {k:'heatwave', label:'폭염', pct:50},
+  {k:'heat',     label:'혹서', pct:10},
+  {k:'cold',     label:'혹한', pct:10},
+  {k:'struct',   label:'구조', pct:9, shipOnly:true}
+];
 
 /* ── 저장소 ── */
 function loadJSON(k, fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
@@ -657,7 +973,17 @@ function toast(msg){
 /* ── 상태 ── */
 let mode = 'bulk';
 let kind = 'both';
-let timeToggles = {night:false, deep:false, hol:false, heat:false};
+let timeToggles = {night:false, deep:false, hol:false, rain:false, heatwave:false, heat:false, cold:false, struct:false};
+let laborCalc = 'daily';     // daily = 일당×시간 · midi = 수량×단가(선내일용)
+let midiUnit = '대';
+let midiRain = false;        // 중기·선내일용 우천 +50%
+let pipeState = {weight:0, wx:{}, holiday:false};
+let pipeSettings = Object.assign({loadingPct:8, shoreRatio:90}, loadJSON(LS_PIPE, {}) || {});
+let vehState = {kind:'vehicle', surch:{}};
+let gradeKind = 'bulk';
+let riceVendors = loadJSON(LS_RICE, null);
+if(!Array.isArray(riceVendors) || !riceVendors.length) riceVendors = ['삼양','아람','삼양산업','태광'];
+let recentVessels = loadJSON(LS_VESSELS, []); if(!Array.isArray(recentVessels)) recentVessels = [];
 let currentDate = loadJSON(LS_DATE, todayStr());
 let editingItemIdx = -1;
 let lastBulk = null;
@@ -679,9 +1005,15 @@ document.querySelectorAll('#modeSeg button').forEach(b=>{
   b.onclick = ()=>{
     mode = b.dataset.mode;
     document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on', x===b));
-    $('bulkForm').style.display = (mode==='bulk') ? '' : 'none';
-    $('laborForm').style.display = (mode==='labor') ? '' : 'none';
-    mode==='bulk' ? updateBulkPreview() : updateLaborPreview();
+    ['bulk','labor','pipe','vehicle','grade'].forEach(m=>{
+      const f = $(m+'Form');
+      if(f) f.style.display = (mode===m) ? '' : 'none';
+    });
+    if(mode==='bulk') updateBulkPreview();
+    if(mode==='labor') updateLaborPreview();
+    if(mode==='pipe') { if(!$('pipeLoadPct').value) $('pipeLoadPct').value = pipeSettings.loadingPct || 8; updatePipePreview(); }
+    if(mode==='vehicle'){ if(!$('vehQty').value) $('vehQty').value = '1'; updateVehPreview(); }
+    if(mode==='grade'){ renderGradeVendors(); updateGradePreview(); }
   };
 });
 
@@ -801,39 +1133,58 @@ document.querySelectorAll('#kindChips button').forEach(b=>{
     syncRateCells(); updateBulkPreview();
   };
 });
+/* 물량 할증 칩 — 켜면 그 할증의 적용 톤수를 전체 물량으로 먼저 채워 준다 */
+const BULK_KEYS = BULK_SURCH.map(d=>d.k);
+function bulkTonEl(k){ return $('tons' + k.charAt(0).toUpperCase() + k.slice(1)); }
+function syncBulkExtra(){
+  const any = BULK_KEYS.some(k=>timeToggles[k]);
+  $('extraBox').classList.toggle('show', any);
+  BULK_KEYS.forEach(k=>{ const el = $('e-'+k); if(el) el.style.display = timeToggles[k] ? '' : 'none'; });
+}
 document.querySelectorAll('#timeChips button').forEach(b=>{
   b.onclick = ()=>{
     const t = b.dataset.t;
     timeToggles[t] = !timeToggles[t];
     b.classList.toggle('on', timeToggles[t]);
-    $('extraBox').classList.toggle('show', Object.values(timeToggles).some(Boolean));
-    ['night','deep','hol','heat'].forEach(k=>{ $('e-'+k).style.display = timeToggles[k] ? '' : 'none'; });
+    if(timeToggles[t]){
+      const inp = bulkTonEl(t);
+      if(inp && !String(inp.value).trim()){
+        const tot = parseNum($('tonsDay').value);
+        if(tot) inp.value = String(tot);
+      }
+    }
+    syncBulkExtra();
     updateBulkPreview();
   };
 });
 
-['r-ship','r-shore','r-ud','r-uu','r-in','r-load','r-pick','r-pack','tonsDay','tonsNight','tonsDeep','tonsHol'].forEach(id=>{
-  $(id).addEventListener('input', ()=>updateBulkPreview());
-  $(id).addEventListener('blur', ()=>fmtInp($(id)));
+['r-ship','r-shore','r-ud','r-uu','r-in','r-load','r-pick','r-pack','tonsDay','tonsNight','tonsDeep','tonsHol','tonsRain','tonsHeatwave','tonsHeat','tonsCold','tonsStruct'].forEach(id=>{
+  const el = $(id);
+  if(!el) return;
+  el.addEventListener('input', ()=>updateBulkPreview());
+  el.addEventListener('blur', ()=>fmtInp(el));
 });
 
 /* ══════════ 물량 계산 ══════════ */
+/* 기본금액 = 전체 물량 × 단가 + 각 할증의 적용 톤수 × 단가 × 할증률 */
 function calcBulk(){
   const rate = baseRate();
-  const day = parseNum($('tonsDay').value);
-  const night = timeToggles.night ? parseNum($('tonsNight').value) : 0;
-  const deep = timeToggles.deep ? parseNum($('tonsDeep').value) : 0;
-  const hol = timeToggles.hol ? parseNum($('tonsHol').value) : 0;
-  const totalTons = day + night + deep + hol;
-  const heatTons = timeToggles.heat ? day/2 : 0;
-
-  const dayAmt = day*rate;
-  const nightAmt = night*rate*1.5;
-  const deepAmt = deep*rate*1.6;
-  const holAmt = hol*rate*1.5;
-  const heatAmt = heatTons*rate*0.1;
-  const amount = dayAmt+nightAmt+deepAmt+holAmt+heatAmt;
-  return {rate, day, night, deep, hol, totalTons, heatTons, dayAmt, nightAmt, deepAmt, holAmt, heatAmt, amount};
+  const shipRate = parseNum($('r-ship').value);
+  const total = parseNum($('tonsDay').value);
+  const baseAmt = total * rate;
+  const lines = [];
+  const tons = {};
+  BULK_SURCH.forEach(d=>{
+    const el = bulkTonEl(d.k);
+    const t = (timeToggles[d.k] && el) ? parseNum(el.value) : 0;
+    tons[d.k] = t;
+    if(!t) return;
+    const unit = d.shipOnly ? (shipRate || rate) : rate;
+    const amt = t * unit * d.pct / 100;
+    lines.push({k:d.k, label:d.label, pct:d.pct, tons:t, unit, amt});
+  });
+  const surAmt = lines.reduce((s,l)=>s+l.amt, 0);
+  return {rate, shipRate, total, baseAmt, lines, tons, surAmt, amount: baseAmt + surAmt};
 }
 
 function updateBulkPreview(){
@@ -846,14 +1197,13 @@ function updateBulkPreview(){
     const comp = [sh ? '선내 '+nf(sh) : '', sd ? '선측 '+nf(sd) : (!sd && ud ? '직하차 '+nf(ud) : '')].filter(Boolean).join(' + ');
     if(comp) rows.push(`<div class="row"><span>단가 구성</span><b>${comp} = ${nf(r)}</b></div>`);
   }
-  if(c.day) rows.push(`<div class="row"><span>주간 ${nf(c.day)}톤 × 1.0</span><b>${nf(c.dayAmt)}원</b></div>`);
-  if(c.night) rows.push(`<div class="row"><span>야간 ${nf(c.night)}톤 × 1.5</span><b>${nf(c.nightAmt)}원</b></div>`);
-  if(c.deep) rows.push(`<div class="row"><span>심야 ${nf(c.deep)}톤 × 1.6</span><b>${nf(c.deepAmt)}원</b></div>`);
-  if(c.hol) rows.push(`<div class="row"><span>휴일 ${nf(c.hol)}톤 × 1.5</span><b>${nf(c.holAmt)}원</b></div>`);
-  if(c.heatAmt) rows.push(`<div class="row"><span>혹서 ${nf(c.heatTons)}톤 × 0.1</span><b>${nf(c.heatAmt)}원</b></div>`);
-  $('heatInfo').value = timeToggles.heat ? nf(c.heatAmt)+'원' : '';
+  if(c.total) rows.push(`<div class="row"><span>전체 ${nf(c.total)}톤 × 1.0</span><b>${nf(c.baseAmt)}원</b></div>`);
+  c.lines.forEach(l=>{
+    const note = l.k==='struct' ? ' (선내단가 '+nf(l.unit)+'원)' : '';
+    rows.push(`<div class="row"><span>${l.label} ${nf(l.tons)}톤 × ${l.pct}%${note}</span><b>${nf(l.amt)}원</b></div>`);
+  });
   $('bulkPreview').innerHTML = rows.join('') +
-    `<div class="total"><span>합계 ${c.totalTons ? '· '+nf(c.totalTons)+'톤' : ''}</span><b>${nf(c.amount)}원</b></div>`;
+    `<div class="total"><span>합계 ${c.total ? '· '+nf(c.total)+'톤' : ''}${c.surAmt ? ' · 할증 '+nf(c.surAmt)+'원' : ''}</span><b>${nf(c.amount)}원</b></div>`;
   lastBulk = c;
 }
 
@@ -861,36 +1211,36 @@ $('addBulk').onclick = ()=>{
   const c = calcBulk();
   const typedName = ($('itemSel').value || '').trim();
   if(!c.amount || c.amount<=0){ toast('물량과 단가를 입력해 주세요'); return; }
-  const timeTxt = [];
-  if(c.day) timeTxt.push('주간 '+nf(c.day)+'톤');
-  if(c.night) timeTxt.push('야간 '+nf(c.night)+'톤');
-  if(c.deep) timeTxt.push('심야 '+nf(c.deep)+'톤');
-  if(c.hol) timeTxt.push('휴일 '+nf(c.hol)+'톤');
-  if(c.heatAmt) timeTxt.push('혹서');
   const vendor = $('bulkVendor').value.trim();
   const place = $('bulkPlace').value.trim();
+  const vessel = ($('vesselInput').value || '').trim();
+  const bits = ['전체 '+nf(c.total)+'톤'];
+  c.lines.forEach(l=> bits.push(l.label+' '+nf(l.tons)+'톤(+'+l.pct+'%)'));
   entries.push({
     id: 'e'+Date.now()+Math.random().toString(36).slice(2,6),
     date: currentDate,
     kind: 'bulk',
     name: typedName || '품목',
+    vessel: vessel,
     vendor: vendor,
     place: place,
-    desc: kindLabel()+' · '+timeTxt.join(' · '),
+    desc: kindLabel()+' · '+bits.join(' · '),
     amount: Math.round(c.amount),
-    detail: {rate:c.rate, day:c.day, night:c.night, deep:c.deep, hol:c.hol, heat:c.heatAmt, jobKind:kind}
+    detail: {rate:c.rate, shipRate:c.shipRate, total:c.total, tons:c.tons, jobKind:kind}
   });
   saveEntries();
   rememberPreset('vendor', vendor);
   rememberPreset('place', place);
+  rememberVessel(vessel);
   toast(nf(c.amount)+'원 추가했습니다');
-  $('tonsDay').value=''; $('tonsNight').value=''; $('tonsDeep').value=''; $('tonsHol').value='';
-  ['night','deep','hol','heat'].forEach(t=>{
-    timeToggles[t]=false;
-    document.querySelector(`#timeChips button[data-t="${t}"]`).classList.remove('on');
+  $('tonsDay').value='';
+  BULK_KEYS.forEach(k=>{
+    timeToggles[k]=false;
+    const bt = document.querySelector(`#timeChips button[data-t="${k}"]`);
+    if(bt) bt.classList.remove('on');
+    const inp = bulkTonEl(k); if(inp) inp.value='';
   });
-  $('extraBox').classList.remove('show');
-  ['night','deep','hol','heat'].forEach(k=>$('e-'+k).style.display='none');
+  syncBulkExtra();
   updateBulkPreview();
   renderSum();
 };
@@ -907,7 +1257,57 @@ function calcLabor(){
   const amount = people * (wage/8) * hours;
   return {people, wage, hd, hn, hp, hh, hours, amount};
 }
+/* 선내일용 · 중기 = 수량 × 단가 (우천 +50%) */
+function calcMidi(){
+  const qty = Math.max(0, parseNum($('midiQty').value));
+  const rate = parseNum($('midiRate').value);
+  const base = qty * rate;
+  return {qty, rate, unit:midiUnit, base, rain:midiRain, amount: base * (midiRain ? 1.5 : 1)};
+}
+function setLaborCalc(c){
+  laborCalc = (c === 'midi') ? 'midi' : 'daily';
+  document.querySelectorAll('#laborCalcSeg button').forEach(b=>b.classList.toggle('on', b.dataset.c === laborCalc));
+  $('laborMidiBox').style.display = (laborCalc==='midi') ? '' : 'none';
+  $('laborDailyBox').style.display = (laborCalc==='daily') ? '' : 'none';
+  updateLaborPreview();
+}
+document.querySelectorAll('#laborCalcSeg button').forEach(b=>{ b.onclick = ()=>setLaborCalc(b.dataset.c); });
+function setMidiUnit(u){
+  midiUnit = (u === '명') ? '명' : '대';
+  document.querySelectorAll('#midiUnitChips button').forEach(b=>b.classList.toggle('on', b.dataset.u === midiUnit));
+  $('midiUnitHint').textContent = '('+midiUnit+')';
+  $('midiRateHint').textContent = '(원/'+midiUnit+')';
+  updateLaborPreview();
+}
+document.querySelectorAll('#midiUnitChips button').forEach(b=>{ b.onclick = ()=>setMidiUnit(b.dataset.u); });
+document.querySelectorAll('#midiItemChips button').forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll('#midiItemChips button').forEach(x=>x.classList.toggle('on', x===b));
+    const nm = b.dataset.n || '';
+    $('laborName').value = nm;
+    setLaborCalc('midi');
+    setMidiUnit(b.dataset.u || '대');
+    if(nm) $('midiQty').focus(); else $('laborName').focus();
+    updateLaborPreview();
+  };
+});
+document.querySelectorAll('#midiSurchChips button').forEach(b=>{
+  b.onclick = ()=>{
+    midiRain = !midiRain;
+    b.classList.toggle('on', midiRain);
+    updateLaborPreview();
+  };
+});
 function updateLaborPreview(){
+  if(laborCalc === 'midi'){
+    const c = calcMidi();
+    const rows = [`<div class="row"><span>항목</span><b>${escapeHtml($('laborName').value.trim() || '선내일용')}</b></div>`];
+    if(c.qty && c.rate) rows.push(`<div class="row"><span>수량 × 단가</span><b>${nf(c.qty)}${c.unit} × ${nf(c.rate)}원</b></div>`);
+    if(c.rain) rows.push(`<div class="row"><span>우천 +50%</span><b>+${nf(c.base*0.5)}원</b></div>`);
+    $('laborPreview').innerHTML = rows.join('') +
+      `<div class="total"><span>합계 (중기 · 수량 × 단가)</span><b>${nf(c.amount)}원</b></div>`;
+    return;
+  }
   const c = calcLabor();
   const rows = [
     `<div class="row"><span>인원 × 일당</span><b>${nf(c.people)}명 × ${nf(c.wage)}원</b></div>`,
@@ -923,13 +1323,45 @@ function updateLaborPreview(){
   $(id).addEventListener('input', ()=>updateLaborPreview());
   $(id).addEventListener('blur', ()=>{ if(id==='laborWage'||id==='laborPeople') fmtInp($(id)); });
 });
+['midiQty','midiRate'].forEach(id=>{
+  $(id).addEventListener('input', ()=>updateLaborPreview());
+  $(id).addEventListener('blur', ()=>fmtInp($(id)));
+});
+$('laborName').addEventListener('input', ()=>updateLaborPreview());
 
 $('addLabor').onclick = ()=>{
+  const vendor = $('laborVendor').value.trim();
+  const place = $('laborPlace').value.trim();
+  const vessel = ($('vesselInput').value || '').trim();
+  if(laborCalc === 'midi'){
+    const c = calcMidi();
+    const nm = $('laborName').value.trim() || '선내일용';
+    if(!c.amount || c.amount<=0){ toast('수량과 단가를 입력해 주세요'); return; }
+    entries.push({
+      id: 'e'+Date.now()+Math.random().toString(36).slice(2,6),
+      date: currentDate,
+      kind: 'midi',
+      name: nm,
+      vendor: vendor,
+      place: place,
+      vessel: vessel,
+      desc: `선내일용 · ${nf(c.qty)}${c.unit} × ${nf(c.rate)}원`+(c.rain ? ' · 우천 +50%' : ''),
+      amount: Math.round(c.amount),
+      detail: {qty:c.qty, rate:c.rate, unit:c.unit, rain:c.rain}
+    });
+    saveEntries();
+    rememberPreset('vendor', vendor); rememberPreset('place', place); rememberVessel(vessel);
+    toast(nf(c.amount)+'원 추가했습니다');
+    $('laborName').value=''; $('midiQty').value=''; $('midiRate').value='';
+    midiRain = false;
+    document.querySelectorAll('#midiItemChips button').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('#midiSurchChips button').forEach(x=>x.classList.remove('on'));
+    updateLaborPreview(); renderSum();
+    return;
+  }
   const c = calcLabor();
   const nm = $('laborName').value.trim() || '중기·일용';
   if(!c.amount || c.amount<=0){ toast('인원·일당을 입력해 주세요'); return; }
-  const vendor = $('laborVendor').value.trim();
-  const place = $('laborPlace').value.trim();
   entries.push({
     id: 'e'+Date.now()+Math.random().toString(36).slice(2,6),
     date: currentDate,
@@ -937,6 +1369,7 @@ $('addLabor').onclick = ()=>{
     name: nm,
     vendor: vendor,
     place: place,
+    vessel: vessel,
     desc: `중기·일용 · ${nf(c.people)}명 · ${c.hours.toFixed(1)}시간 · 일당 ${nf(c.wage)}원`,
     amount: Math.round(c.amount),
     detail: {people:c.people, wage:c.wage, hours:c.hours, hd:c.hd, hn:c.hn, hp:c.hp, hh:c.hh}
@@ -944,6 +1377,7 @@ $('addLabor').onclick = ()=>{
   saveEntries();
   rememberPreset('vendor', vendor);
   rememberPreset('place', place);
+  rememberVessel(vessel);
   toast(nf(c.amount)+'원 추가했습니다');
   $('laborName').value=''; $('laborPeople').value='1'; $('laborWage').value=fmtWage(defaultWage);
   $('h-day').value='8'; $('h-night').value=''; $('h-deep').value=''; $('h-hol').value='';
@@ -951,14 +1385,396 @@ $('addLabor').onclick = ()=>{
 };
 function fmtWage(n){ return Number(n).toLocaleString('ko-KR'); }
 
+/* ══════════ 파이프 ══════════ */
+function pipeShoreRatio(){ return Number(pipeSettings.shoreRatio) || 90; }
+function readPipeMidiRows(root){
+  const box = root || $('pipeMidiRows');
+  const rows = [];
+  if(!box) return rows;
+  box.querySelectorAll('.xrow').forEach(row=>{
+    const g = f => { const el = row.querySelector(`[data-mf="${f}"]`); return el ? el.value : ''; };
+    const nm = String(g('name')).trim();
+    const cnt = parseNum(g('cnt'));
+    const rate = parseNum(g('rate'));
+    if(nm || cnt || rate) rows.push({name: nm || '중기일용', cnt: cnt, rate: rate});
+  });
+  return rows;
+}
+function pipeMidiRowHtml(name, cnt, rate){
+  return `<div class="xrow">
+    <input data-mf="name" list="midiPresets" placeholder="항목명" autocomplete="off" value="${escapeHtml(name||'')}">
+    <input data-mf="cnt" inputmode="decimal" placeholder="수량" value="${cnt ? fmtNumField(cnt) : ''}">
+    <input data-mf="rate" inputmode="decimal" placeholder="단가" value="${rate ? fmtNumField(rate) : ''}">
+    <button type="button" class="delx" data-mdel title="이 줄 지우기">✕</button>
+  </div>`;
+}
+function bindPipeMidiRow(root, onChange){
+  const cb = (typeof onChange === 'function') ? onChange : ()=>updatePipePreview();
+  root.querySelectorAll('input').forEach(inp=>inp.addEventListener('input', cb));
+  root.querySelectorAll('[data-mdel]').forEach(b=>{
+    b.onclick = ()=>{ const row = b.closest('.xrow'); if(row) row.remove(); cb(); };
+  });
+}
+function addPipeMidiRow(name, cnt, rate){
+  const box = $('pipeMidiRows');
+  if(!box) return;
+  const wrap = document.createElement('div');
+  wrap.innerHTML = pipeMidiRowHtml(name, cnt, rate);
+  const row = wrap.firstElementChild;
+  box.appendChild(row);
+  bindPipeMidiRow(row);
+  updatePipePreview();
+  if(name){ const c = row.querySelector('[data-mf="cnt"]'); if(c) c.focus(); }
+}
+function addPipeMidiPreset(name){
+  const box = $('pipeMidiRows');
+  const empty = box ? Array.from(box.querySelectorAll('.xrow')).find(r=>{
+    const n = r.querySelector('[data-mf="name"]');
+    return n && !n.value.trim();
+  }) : null;
+  if(empty){
+    const n = empty.querySelector('[data-mf="name"]'); n.value = name;
+    const c = empty.querySelector('[data-mf="cnt"]'); if(c) c.focus();
+    updatePipePreview();
+    return;
+  }
+  addPipeMidiRow(name);
+}
+function calcPipe(){
+  const shipRate = parseNum($('pipeShipRate').value);
+  const ratio = pipeShoreRatio();
+  const shoreRate = shipRate * ratio / 100;
+  const shipTon = parseNum($('pipeShipTon').value);
+  const shoreTon = parseNum($('pipeShoreTon').value);
+  const weightPct = Number(pipeState.weight) || 0;
+  const loadPct = parseNum($('pipeLoadPct').value);
+  const shipBase = shipTon * shipRate;
+  const weightAmt = shipBase * weightPct / 100;
+  const loadAmt = shipBase * loadPct / 100;
+  const shoreAmt = shoreTon * shoreRate;
+  const pair = shipBase + shoreAmt;
+  let wxAmt = 0;
+  const wxLines = [];
+  PIPE_WX.forEach(([k, label, pct])=>{
+    if(pipeState.wx[k]){
+      const a = pair * pct / 100;
+      wxAmt += a;
+      wxLines.push({k, label, pct, amt:a});
+    }
+  });
+  const holAmt = pipeState.holiday ? pair * 0.5 : 0;
+  const midi = readPipeMidiRows();
+  const midiAmt = midi.reduce((s, r)=> s + r.cnt * r.rate, 0);
+  return {shipRate, shoreRate, ratio, shipTon, shoreTon, weightPct, loadPct,
+          shipBase, weightAmt, loadAmt, shoreAmt, pair, wxAmt, wxLines, holAmt, midi, midiAmt,
+          amount: shipBase + weightAmt + loadAmt + shoreAmt + wxAmt + holAmt + midiAmt};
+}
+function updatePipePreview(){
+  const c = calcPipe();
+  $('pipeShoreRate').textContent = c.shoreRate ? nf(Math.round(c.shoreRate*100)/100)+'원/톤' : '0';
+  $('pipeShoreNote').textContent = '선내의 '+(c.ratio||90)+'%';
+  const rows = [];
+  if(c.shipTon) rows.push(`<div class="row"><span>선내 ${nf(c.shipTon)}톤 × ${nf(c.shipRate)}원</span><b>${nf(c.shipBase)}원</b></div>`);
+  if(c.weightAmt) rows.push(`<div class="row"><span>중량할증 ${c.weightPct}% (선내만)</span><b>${nf(c.weightAmt)}원</b></div>`);
+  if(c.loadAmt) rows.push(`<div class="row"><span>선적할증 ${c.loadPct}%</span><b>${nf(c.loadAmt)}원</b></div>`);
+  if(c.shoreTon) rows.push(`<div class="row"><span>육상 ${nf(c.shoreTon)}톤 × ${nf(c.shoreRate)}원 (선내의 ${c.ratio}%)</span><b>${nf(c.shoreAmt)}원</b></div>`);
+  c.wxLines.forEach(l=> rows.push(`<div class="row"><span>${l.label} +${l.pct}% (선내·육상)</span><b>${nf(l.amt)}원</b></div>`));
+  if(c.holAmt) rows.push(`<div class="row"><span>주말·휴일 +50% (선내·육상)</span><b>${nf(c.holAmt)}원</b></div>`);
+  c.midi.forEach(m=> rows.push(`<div class="row"><span>중기일용 · ${escapeHtml(m.name)} ${nf(m.cnt)} × ${nf(m.rate)}원</span><b>${nf(m.cnt*m.rate)}원</b></div>`));
+  $('pipePreview').innerHTML = rows.join('') + `<div class="total"><span>합계</span><b>${nf(c.amount)}원</b></div>`;
+}
+['pipeShipRate','pipeShipTon','pipeShoreTon','pipeLoadPct'].forEach(id=>{
+  $(id).addEventListener('input', ()=>updatePipePreview());
+  $(id).addEventListener('blur', ()=>fmtInp($(id)));
+});
+document.querySelectorAll('#pipeWeightChips button').forEach(b=>{
+  b.onclick = ()=>{
+    pipeState.weight = Number(b.dataset.w) || 0;
+    document.querySelectorAll('#pipeWeightChips button').forEach(x=>x.classList.toggle('on', Number(x.dataset.w) === pipeState.weight));
+    updatePipePreview();
+  };
+});
+document.querySelectorAll('#pipeWxChips button').forEach(b=>{
+  b.onclick = ()=>{
+    const k = b.dataset.wx;
+    if(k === 'holiday') pipeState.holiday = !pipeState.holiday;
+    else pipeState.wx[k] = !pipeState.wx[k];
+    b.classList.toggle('on', (k === 'holiday') ? pipeState.holiday : !!pipeState.wx[k]);
+    updatePipePreview();
+  };
+});
+document.querySelectorAll('#pipeMidiChips button').forEach(b=>{ b.onclick = ()=>addPipeMidiPreset(b.dataset.mn); });
+$('pipeAddMidi').onclick = ()=>addPipeMidiRow();
+$('pipeSaveLoad').onclick = ()=>{
+  pipeSettings.loadingPct = parseNum($('pipeLoadPct').value) || 8;
+  saveJSON(LS_PIPE, pipeSettings);
+  toast('선적할증 '+(pipeSettings.loadingPct)+'%를 기본값으로 저장했습니다');
+};
+$('addPipe').onclick = ()=>{
+  const c = calcPipe();
+  if(!c.amount || c.amount<=0){ toast('선내·육상 단가와 물량을 입력해 주세요'); return; }
+  const vendor = $('pipeVendor').value.trim();
+  const place = $('pipePlace').value.trim();
+  const vessel = ($('vesselInput').value || '').trim();
+  const nm = $('pipeName').value.trim() || '파이프 작업';
+  const bits = [];
+  if(c.shipTon) bits.push('선내 '+nf(c.shipTon)+'톤');
+  if(c.shoreTon) bits.push('육상 '+nf(c.shoreTon)+'톤');
+  if(c.weightPct) bits.push('중량 +'+c.weightPct+'%');
+  if(c.loadPct) bits.push('선적 +'+c.loadPct+'%');
+  c.wxLines.forEach(l=> bits.push(l.label+' +'+l.pct+'%'));
+  if(c.holAmt) bits.push('주말·휴일 +50%');
+  c.midi.forEach(m=> bits.push('중기 '+m.name+' '+nf(m.cnt)+'×'+nf(m.rate)));
+  entries.push({
+    id: 'e'+Date.now()+Math.random().toString(36).slice(2,6),
+    date: currentDate,
+    kind: 'pipe',
+    name: nm,
+    vendor: vendor, place: place, vessel: vessel,
+    desc: '파이프 · '+bits.join(' · '),
+    amount: Math.round(c.amount),
+    detail: {
+      shipRate: c.shipRate, shoreRatio: c.ratio, shipTon: c.shipTon, shoreTon: c.shoreTon,
+      weightPct: c.weightPct, loadingPct: c.loadPct,
+      weather: {rain: pipeState.wx.rain?50:0, heatwave: pipeState.wx.heatwave?50:0, searing: pipeState.wx.searing?10:0, cold: pipeState.wx.cold?10:0},
+      holidayPct: pipeState.holiday?50:0,
+      midi: c.midi
+    }
+  });
+  saveEntries();
+  rememberPreset('vendor', vendor); rememberPreset('place', place); rememberVessel(vessel);
+  toast(nf(c.amount)+'원 추가했습니다');
+  $('pipeShipTon').value=''; $('pipeShoreTon').value='';
+  $('pipeMidiRows').innerHTML='';
+  pipeState = {weight:0, wx:{}, holiday:false};
+  document.querySelectorAll('#pipeWeightChips button').forEach(b=>b.classList.toggle('on', Number(b.dataset.w)===0));
+  document.querySelectorAll('#pipeWxChips button').forEach(b=>b.classList.remove('on'));
+  $('pipeLoadPct').value = pipeSettings.loadingPct || 8;
+  updatePipePreview(); renderSum();
+};
+
+/* ══════════ 차량 · 장비 ══════════ */
+function calcVeh(){
+  const qty = parseNum($('vehQty').value);
+  const rate = parseNum($('vehRate').value);
+  const base = qty * rate;
+  let amount = base;
+  let pctSum = 0;
+  const lines = [];
+  VEH_SURCH.forEach(([k, label, pct])=>{
+    if(vehState.surch[k]){
+      const a = base * pct / 100;
+      amount += a; pctSum += pct;
+      lines.push({k, label, pct, amt:a});
+    }
+  });
+  return {qty, rate, base, amount, lines, pctSum};
+}
+function setVehKind(k){
+  vehState.kind = (k === 'equip') ? 'equip' : 'vehicle';
+  document.querySelectorAll('#vehKindSeg button').forEach(b=>b.classList.toggle('on', b.dataset.vh === vehState.kind));
+  $('vehName').placeholder = (vehState.kind==='equip') ? '예) 3.5톤 지게차 / 주정' : '예) 25톤 트럭 상차';
+  updateVehPreview();
+}
+document.querySelectorAll('#vehKindSeg button').forEach(b=>{ b.onclick = ()=>setVehKind(b.dataset.vh); });
+document.querySelectorAll('#vehSurchChips button').forEach(b=>{
+  b.onclick = ()=>{
+    const k = b.dataset.vk;
+    vehState.surch[k] = !vehState.surch[k];
+    b.classList.toggle('on', !!vehState.surch[k]);
+    updateVehPreview();
+  };
+});
+function updateVehPreview(){
+  const c = calcVeh();
+  const rows = [];
+  if(c.qty && c.rate) rows.push(`<div class="row"><span>${nf(c.qty)} RT × ${nf(c.rate)}원</span><b>${nf(c.base)}원</b></div>`);
+  c.lines.forEach(l=> rows.push(`<div class="row"><span>${l.label} +${l.pct}% (기본금액의 ${l.pct}%)</span><b>${nf(l.amt)}원</b></div>`));
+  $('vehPreview').innerHTML = rows.join('') +
+    `<div class="total"><span>합계${c.pctSum ? ' · 할증 +'+c.pctSum+'%' : ''}</span><b>${nf(c.amount)}원</b></div>`;
+}
+['vehQty','vehRate'].forEach(id=>{
+  $(id).addEventListener('input', ()=>updateVehPreview());
+  $(id).addEventListener('blur', ()=>fmtInp($(id)));
+});
+$('addVehicle').onclick = ()=>{
+  const c = calcVeh();
+  if(!c.amount || c.amount<=0){ toast('RT(대수)와 단가를 입력해 주세요'); return; }
+  const isEquip = (vehState.kind === 'equip');
+  const vendor = $('vehVendor').value.trim();
+  const place = $('vehPlace').value.trim();
+  const vessel = ($('vesselInput').value || '').trim();
+  const surch = {};
+  VEH_SURCH.forEach(([k,,pct])=>{ if(vehState.surch[k]) surch[k] = pct; });
+  const bits = [nf(c.qty)+' RT × '+nf(c.rate)+'원'];
+  c.lines.forEach(l=> bits.push(l.label+' +'+l.pct+'%'));
+  entries.push({
+    id: 'e'+Date.now()+Math.random().toString(36).slice(2,6),
+    date: currentDate,
+    kind: isEquip ? 'equip' : 'vehicle',
+    name: $('vehName').value.trim() || (isEquip ? '장비' : '차량'),
+    vendor: vendor, place: place, vessel: vessel,
+    desc: (isEquip?'장비':'차량')+' · '+bits.join(' · '),
+    amount: Math.round(c.amount),
+    detail: {qty:c.qty, rate:c.rate, surch:surch, vehicleKind: isEquip?'장비':'차량'}
+  });
+  saveEntries();
+  rememberPreset('vendor', vendor); rememberPreset('place', place); rememberVessel(vessel);
+  toast(nf(c.amount)+'원 추가했습니다');
+  $('vehQty').value='1'; $('vehRate').value=''; $('vehName').value='';
+  vehState.surch = {};
+  document.querySelectorAll('#vehSurchChips button').forEach(b=>b.classList.remove('on'));
+  updateVehPreview(); renderSum();
+};
+
+/* ══════════ 직급분 ══════════ */
+function calcGrade(){
+  const qty = parseNum($('gradeQty').value);
+  const rate = parseNum($('gradeRate').value);
+  const vendor = (gradeKind === 'rice') ? $('gradeVendor').value : '';
+  return {kind:gradeKind, vendor, qty, rate, unit:GRADE_UNIT[gradeKind]||'', amount: qty*rate};
+}
+function renderGradeVendors(sel){
+  const el = $('gradeVendor');
+  if(!el) return;
+  const prev = (sel != null) ? sel : el.value;
+  el.innerHTML = riceVendors.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+  if(prev && riceVendors.indexOf(prev) >= 0) el.value = prev;
+  const dl = $('riceVendorList');
+  if(dl) dl.innerHTML = riceVendors.map(v=>`<option value="${escapeHtml(v)}"></option>`).join('');
+}
+function setGradeKind(k){
+  gradeKind = ['bulk','mid','rice'].indexOf(k) >= 0 ? k : 'bulk';
+  document.querySelectorAll('#gradeKindChips button').forEach(b=>b.classList.toggle('on', b.dataset.g === gradeKind));
+  $('gradeRiceBox').style.display = (gradeKind==='rice') ? '' : 'none';
+  $('gradeQtyUnit').textContent = '('+(GRADE_UNIT[gradeKind]||'')+')';
+  updateGradePreview();
+}
+document.querySelectorAll('#gradeKindChips button').forEach(b=>{ b.onclick = ()=>setGradeKind(b.dataset.g); });
+$('gradeSaveVendor').onclick = ()=>{
+  const nm = ($('gradeNewVendor').value || '').trim();
+  if(!nm){ toast('업체 이름을 먼저 적어 주세요'); return; }
+  riceVendors = riceVendors.filter(v=>v!==nm);
+  riceVendors.push(nm);
+  saveJSON(LS_RICE, riceVendors);
+  renderGradeVendors(nm);
+  $('gradeNewVendor').value='';
+  toast(`'${nm}' 업체를 저장했습니다`);
+};
+function updateGradePreview(){
+  const c = calcGrade();
+  const rows = [`<div class="row"><span>직급분 구분</span><b>${GRADE_TXT[c.kind]||''}${c.vendor ? ' ('+escapeHtml(c.vendor)+')' : ''}</b></div>`];
+  if(c.qty && c.rate) rows.push(`<div class="row"><span>${nf(c.qty)}${c.unit} × ${nf(c.rate)}원</span><b>${nf(c.amount)}원</b></div>`);
+  $('gradePreview').innerHTML = rows.join('') + `<div class="total"><span>합계</span><b>${nf(c.amount)}원</b></div>`;
+}
+['gradeQty','gradeRate'].forEach(id=>{
+  $(id).addEventListener('input', ()=>updateGradePreview());
+  $(id).addEventListener('blur', ()=>fmtInp($(id)));
+});
+$('gradeVendor').addEventListener('change', ()=>updateGradePreview());
+$('addGrade').onclick = ()=>{
+  const c = calcGrade();
+  if(!c.amount || c.amount<=0){ toast('수량과 단가를 입력해 주세요'); return; }
+  if(c.kind==='rice' && !c.vendor){ toast('라이싱 업체를 골라 주세요'); return; }
+  const vendor = $('gradeStevedore').value.trim();
+  const place = $('gradePlace').value.trim();
+  const vessel = ($('vesselInput').value || '').trim();
+  const nm = '직급분 · '+(GRADE_TXT[c.kind]||'')+(c.vendor ? '('+c.vendor+')' : '');
+  entries.push({
+    id: 'e'+Date.now()+Math.random().toString(36).slice(2,6),
+    date: currentDate,
+    kind: 'grade',
+    name: nm,
+    vendor: vendor, place: place, vessel: vessel,
+    desc: nm+' · '+nf(c.qty)+c.unit+' × '+nf(c.rate)+'원',
+    amount: Math.round(c.amount),
+    detail: {gradeKind:c.kind, vendor:c.vendor, qty:c.qty, rate:c.rate}
+  });
+  saveEntries();
+  rememberPreset('vendor', vendor); rememberPreset('place', place); rememberVessel(vessel);
+  toast(nf(c.amount)+'원 추가했습니다');
+  $('gradeQty').value=''; $('gradeRate').value='';
+  updateGradePreview(); renderSum();
+};
+
+/* ══════════ 모선 ══════════ */
+function rememberVessel(v){
+  v = (v==null ? '' : String(v)).trim();
+  if(!v) return;
+  recentVessels = [v].concat(recentVessels.filter(x=>x!==v)).slice(0,20);
+  saveJSON(LS_VESSELS, recentVessels);
+  renderVesselList();
+}
+function renderVesselList(){
+  const el = $('vesselList');
+  if(el) el.innerHTML = recentVessels.map(v=>`<option value="${escapeHtml(v)}"></option>`).join('');
+}
+function renderVesselSums(){
+  const list = dayEntries();
+  const map = new Map();
+  list.forEach(e=>{
+    const v = String(e.vessel || '').trim();
+    if(!map.has(v)) map.set(v, {vessel:v, count:0, amount:0, modes:{}});
+    const r = map.get(v);
+    r.count++;
+    r.amount += (e.amount || 0);
+    r.modes[e.kind] = (r.modes[e.kind] || 0) + (e.amount || 0);
+  });
+  const all = Array.from(map.values());
+  const named = all.filter(r=>r.vessel);
+  const rows = named.concat(all.filter(r=>!r.vessel));
+  const total = all.reduce((s,r)=>s+r.amount,0);
+  const html = rows.length
+    ? rows.map(r=>{
+        const parts = Object.keys(r.modes).map(k=>`${MODE_TXT[k]||k} ${nf(r.modes[k])}원`);
+        return `<div class="vsum">
+          <div style="min-width:0">
+            <div class="vn">${r.vessel ? '🚢 '+escapeHtml(r.vessel) : '모선 미지정'}</div>
+            <div class="vd">${r.count}건 · ${escapeHtml(parts.join(' · '))}</div>
+          </div>
+          <div class="va">${nf(r.amount)}원</div>
+        </div>`;
+      }).join('') + `<div class="vsum total"><div><div class="vn">당일 합계</div><div class="vd">1/N 배분 전 본돈</div></div><div class="va">${nf(total)}원</div></div>`
+    : '<div class="empty">모선명을 적고 작업을 추가하면 모선별 합계가 여기에 모입니다.</div>';
+  ['vesselSums','vesselSumsCalc'].forEach(id=>{ const el = $(id); if(el) el.innerHTML = html; });
+  ['vesselPill','vesselPillCalc'].forEach(id=>{ const el = $(id); if(el) el.textContent = named.length+'척'; });
+}
+
 /* ══════════ 작업 표시 도우미 ══════════ */
 const KIND_TXT = {both:'본선 양하·선적', ship:'선내', shore:'선측(육상)', ud:'직하차', uu:'직상차',
                   in:'하차입고', load:'상차(출고)', pick:'적출', pack:'포장'};
 const JOB_KINDS = ['both','ship','shore','ud','uu','in','load','pick','pack'];
 
+/* 물량 상세값 — 새 저장형(total·tons)과 예전 저장형(day·night·heat)을 같이 읽는다 */
+function bulkInfo(d){
+  d = d || {};
+  if(d.total != null || d.tons){
+    const t = Object.assign({night:0, deep:0, hol:0, rain:0, heatwave:0, heat:0, cold:0, struct:0}, d.tons || {});
+    return {total:+d.total||0, rate:+d.rate||0, shipRate:+d.shipRate||0, tons:t, legacy:false};
+  }
+  const day = +d.day||0, night = +d.night||0, deep = +d.deep||0, hol = +d.hol||0;
+  const tons = {night:night, deep:deep, hol:hol, rain:0, heatwave:0, heat:(d.heat ? day/2 : 0), cold:0, struct:0};
+  return {total: day+night+deep+hol, rate:+d.rate||0, shipRate:+d.shipRate||0, tons:tons, legacy:true};
+}
+function bulkSurchargeParts(d){
+  const b = bulkInfo(d);
+  const p = [];
+  BULK_SURCH.forEach(s=>{
+    const t = +b.tons[s.k] || 0;
+    if(t) p.push(s.label+' '+nf(t)+'톤(+'+s.pct+'%)');
+  });
+  return p;
+}
+
 function entryJobText(e){
-  if(e.kind==='labor') return '중기·일용';
-  return KIND_TXT[e.detail && e.detail.jobKind] || '본선 양하·선적';
+  const k = e.kind;
+  if(k==='labor') return '중기·일용';
+  if(k==='midi')  return '선내일용';
+  if(k==='pipe')  return '파이프';
+  if(k==='vehicle') return '차량';
+  if(k==='equip') return '장비';
+  if(k==='grade') return '직급분 · '+(GRADE_TXT[(e.detail||{}).gradeKind] || '');
+  return KIND_TXT[(e.detail||{}).jobKind] || '본선 양하·선적';
 }
 function entryQtyText(e){
   const d = e.detail || {};
@@ -966,8 +1782,17 @@ function entryQtyText(e){
     if(d.people!=null && d.hours!=null) return nf(d.people)+'명 × '+(Math.round(d.hours*10)/10)+'h';
     return '';
   }
-  const t = (d.day||0)+(d.night||0)+(d.deep||0)+(d.hol||0);
-  return t ? nf(t)+'톤' : '';
+  if(e.kind==='midi')  return (d.qty!=null) ? nf(d.qty)+(d.unit||'대')+' × '+nf(d.rate)+'원' : '';
+  if(e.kind==='pipe'){
+    const p = [];
+    if(+d.shipTon) p.push('선내 '+nf(d.shipTon)+'톤');
+    if(+d.shoreTon) p.push('육상 '+nf(d.shoreTon)+'톤');
+    return p.join(' · ');
+  }
+  if(e.kind==='vehicle' || e.kind==='equip') return (d.qty!=null) ? nf(d.qty)+' RT × '+nf(d.rate)+'원' : '';
+  if(e.kind==='grade') return (d.qty!=null) ? nf(d.qty)+(GRADE_UNIT[d.gradeKind]||'')+' × '+nf(d.rate)+'원' : '';
+  const b = bulkInfo(d);
+  return b.total ? nf(b.total)+'톤' : '';
 }
 function entrySurchargeText(e){
   const d = e.detail || {};
@@ -978,12 +1803,23 @@ function entrySurchargeText(e){
     if(d.hh) p.push('휴일 '+d.hh+'h');
     return p.join(' · ');
   }
-  const p = [];
-  if(d.night) p.push('야 '+nf(d.night)+'톤(×1.5)');
-  if(d.deep) p.push('심야 '+nf(d.deep)+'톤(×1.6)');
-  if(d.hol) p.push('휴일 '+nf(d.hol)+'톤(×1.5)');
-  if(d.heat) p.push('혹서 +'+nf(d.heat)+'원');
-  return p.join(' · ');
+  if(e.kind==='midi') return d.rain ? '우천 +50%' : '';
+  if(e.kind==='pipe'){
+    const p = [];
+    if(+d.weightPct) p.push('중량 +'+d.weightPct+'%(선내)');
+    if(+d.loadingPct) p.push('선적 +'+d.loadingPct+'%');
+    const wx = d.weather || {};
+    PIPE_WX.forEach(([k,label])=>{ if(+wx[k]) p.push(label+' +'+wx[k]+'%'); });
+    if(+d.holidayPct) p.push('주말·휴일 +'+d.holidayPct+'%');
+    (d.midi||[]).forEach(r=>p.push('중기 '+r.name+' '+nf(r.cnt)+'×'+nf(r.rate)));
+    return p.join(' · ');
+  }
+  if(e.kind==='vehicle' || e.kind==='equip'){
+    const sc = d.surch || {};
+    return VEH_SURCH.filter(([k])=>+sc[k]).map(([k,label])=>label+' +'+sc[k]+'%').join(' · ');
+  }
+  if(e.kind==='grade') return d.vendor ? '업체 '+d.vendor : '';
+  return bulkSurchargeParts(d).join(' · ');
 }
 function entryScheduleText(e){
   const d = e.detail || {};
@@ -995,18 +1831,28 @@ function entryScheduleText(e){
     if(d.hh) p.push('휴일 '+d.hh+'h(×0.5)');
     return p.join(' · ');
   }
-  const p = [];
-  if(d.day) p.push('주간 '+nf(d.day)+'톤');
-  if(d.night) p.push('야간 '+nf(d.night)+'톤(×1.5)');
-  if(d.deep) p.push('심야 '+nf(d.deep)+'톤(×1.6)');
-  if(d.hol) p.push('휴일 '+nf(d.hol)+'톤(×1.5)');
-  if(d.heat) p.push('혹서 +'+nf(d.heat)+'원');
-  return p.join(' · ');
+  if(e.kind==='bulk'){
+    const b = bulkInfo(d);
+    const p = [];
+    if(b.total) p.push('전체 '+nf(b.total)+'톤');
+    bulkSurchargeParts(d).forEach(x=>p.push(x));
+    return p.join(' · ');
+  }
+  const q = entryQtyText(e);
+  const s = entrySurchargeText(e);
+  return [q, s].filter(Boolean).join(' · ');
 }
 function entryRateText(e){
   const d = e.detail || {};
   if(e.kind==='bulk' && d.rate!=null) return nf(d.rate)+'원/톤';
   if(e.kind==='labor' && d.wage!=null) return '일당 '+nf(d.wage)+'원';
+  if(e.kind==='midi' && d.rate!=null) return nf(d.rate)+'원/'+(d.unit||'대');
+  if(e.kind==='pipe' && d.shipRate!=null){
+    const ratio = +d.shoreRatio || 90;
+    return '선내 '+nf(d.shipRate)+'원/톤 · 육상 '+nf(Math.round(d.shipRate*ratio)/100)+'원/톤';
+  }
+  if((e.kind==='vehicle' || e.kind==='equip') && d.rate!=null) return nf(d.rate)+'원/RT';
+  if(e.kind==='grade' && d.rate!=null) return '단가 '+nf(d.rate)+'원';
   return '';
 }
 function dateKo(s){
@@ -1056,6 +1902,7 @@ function renderSum(){
     `<div class="srow per"><span>1인당 배분 (절사)</span><b>${nf(per)}원</b></div>`;
 
   renderPrint();
+  renderVesselSums();
   updateAttHint();
   updateAttLink();
 }
@@ -1064,6 +1911,7 @@ function entryRowHtml(e){
   if(editingId === e.id) return editRowHtml(e);
   const tags = [`<span class="tag">📍 ${escapeHtml(e.place || '위치 미지정')}</span>`];
   if(e.vendor) tags.push(`<span class="tag v">${escapeHtml(e.vendor)}</span>`);
+  if(e.vessel) tags.push(`<span class="tag v">🚢 ${escapeHtml(e.vessel)}</span>`);
   tags.push(`<span class="tag k">${escapeHtml(entryJobText(e))}</span>`);
 
   const meta = [];
@@ -1098,6 +1946,10 @@ function fmtNumField(v){
 function hasDetailFields(e){
   const d = e.detail || {};
   if(e.kind === 'labor') return d.people!=null && d.wage!=null;
+  if(e.kind === 'midi')  return d.qty!=null && d.rate!=null;
+  if(e.kind === 'pipe')  return d.shipRate!=null;
+  if(e.kind === 'vehicle' || e.kind === 'equip') return d.qty!=null && d.rate!=null;
+  if(e.kind === 'grade') return d.qty!=null && d.rate!=null;
   return d.rate!=null;
 }
 function priceRateFor(p, k){
@@ -1121,13 +1973,10 @@ function jobKindFromText(t){
   return hit || null;
 }
 function bulkDescText(d){
-  d = d || {};
+  const b = bulkInfo(d);
   const t = [];
-  if(d.day) t.push('주간 '+nf(d.day)+'톤');
-  if(d.night) t.push('야간 '+nf(d.night)+'톤');
-  if(d.deep) t.push('심야 '+nf(d.deep)+'톤');
-  if(d.hol) t.push('휴일 '+nf(d.hol)+'톤');
-  if(d.heat) t.push('혹서');
+  if(b.total) t.push('전체 '+nf(b.total)+'톤');
+  bulkSurchargeParts(d).forEach(x=>t.push(x));
   return (KIND_TXT[d.jobKind] || '본선 양하·선적') + (t.length ? ' · '+t.join(' · ') : '');
 }
 function laborDescText(c){
@@ -1142,17 +1991,23 @@ function panelText(box, f){
   return el ? String(el.value || '') : '';
 }
 function calcEditBulk(box){
-  const rate  = panelNum(box,'rate');
-  const day   = panelNum(box,'day');
-  const night = panelNum(box,'night');
-  const deep  = panelNum(box,'deep');
-  const hol   = panelNum(box,'hol');
-  const heatOn = !!box.querySelector('[data-f="heatOn"]:checked');
-  const dayAmt = day*rate, nightAmt = night*rate*1.5, deepAmt = deep*rate*1.6, holAmt = hol*rate*1.5;
-  const heatAmt = heatOn ? (day/2)*rate*0.1 : 0;
-  const amount = dayAmt + nightAmt + deepAmt + holAmt + heatAmt;
-  return {rate, day, night, deep, hol, heatOn, dayAmt, nightAmt, deepAmt, holAmt, heatAmt, amount,
-          totalTons: day+night+deep+hol};
+  const rate = panelNum(box,'rate');
+  const shipRate = panelNum(box,'shipRate');
+  const total = panelNum(box,'total');
+  const tons = {};
+  const lines = [];
+  let surAmt = 0;
+  BULK_SURCH.forEach(s=>{
+    const t = panelNum(box, s.k);
+    tons[s.k] = t;
+    if(!t) return;
+    const unit = s.shipOnly ? (shipRate || rate) : rate;
+    const amt = t * unit * s.pct / 100;
+    lines.push({k:s.k, label:s.label, pct:s.pct, tons:t, unit, amt});
+    surAmt += amt;
+  });
+  const baseAmt = total * rate;
+  return {rate, shipRate, total, tons, lines, baseAmt, surAmt, amount: baseAmt + surAmt};
 }
 function calcEditLabor(box){
   const people = panelNum(box,'people');
@@ -1165,11 +2020,70 @@ function calcEditLabor(box){
   const amount = people * (wage/8) * hours;
   return {people, wage, hd, hn, hp, hh, hours, amount};
 }
+function panelChk(box, f){
+  const el = box.querySelector(`[data-f="${f}"]`);
+  return !!(el && el.checked);
+}
+function calcEditMidi(box){
+  const qty = panelNum(box,'qty');
+  const rate = panelNum(box,'rate');
+  const unit = panelText(box,'unit') || '대';
+  const rain = panelChk(box,'rain');
+  const base = qty * rate;
+  return {qty, rate, unit, rain, base, amount: base * (rain ? 1.5 : 1)};
+}
+function calcEditPipe(box){
+  const shipRate = panelNum(box,'shipRate');
+  const ratio = pipeShoreRatio();
+  const shoreRate = shipRate * ratio / 100;
+  const shipTon = panelNum(box,'shipTon');
+  const shoreTon = panelNum(box,'shoreTon');
+  const weightPct = panelNum(box,'weightPct');
+  const loadingPct = panelNum(box,'loadingPct');
+  const shipBase = shipTon * shipRate;
+  const weightAmt = shipBase * weightPct / 100;
+  const loadAmt = shipBase * loadingPct / 100;
+  const shoreAmt = shoreTon * shoreRate;
+  const pair = shipBase + shoreAmt;
+  const wx = {}; let wxAmt = 0; const wxLines = [];
+  PIPE_WX.forEach(([k,label,pct])=>{
+    const on = panelChk(box,'wx_'+k);
+    wx[k] = on ? pct : 0;
+    if(on){ const a = pair*pct/100; wxAmt += a; wxLines.push({label, pct, amt:a}); }
+  });
+  const holidayPct = panelChk(box,'holiday') ? 50 : 0;
+  const holAmt = pair * holidayPct / 100;
+  const midiBox = box.querySelector('[data-midirows]');
+  const midi = readPipeMidiRows(midiBox);
+  const midiAmt = midi.reduce((s,r)=>s+r.cnt*r.rate, 0);
+  return {shipRate, shoreRate, ratio, shipTon, shoreTon, weightPct, loadingPct, shipBase, weightAmt,
+          loadAmt, shoreAmt, pair, wx, wxAmt, wxLines, holidayPct, holAmt, midi, midiAmt,
+          amount: shipBase + weightAmt + loadAmt + shoreAmt + wxAmt + holAmt + midiAmt};
+}
+function calcEditVeh(box){
+  const qty = panelNum(box,'qty');
+  const rate = panelNum(box,'rate');
+  const base = qty * rate;
+  let amount = base, pctSum = 0;
+  const surch = {}; const lines = [];
+  VEH_SURCH.forEach(([k,label,pct])=>{
+    if(panelChk(box,'vk_'+k)){ surch[k] = pct; const a = base*pct/100; amount += a; pctSum += pct; lines.push({label,pct,amt:a}); }
+  });
+  return {qty, rate, base, amount, surch, lines, pctSum};
+}
+function calcEditGrade(box){
+  const gk = panelText(box,'gradeKind') || 'bulk';
+  const qty = panelNum(box,'qty');
+  const rate = panelNum(box,'rate');
+  const vendor = (gk === 'rice') ? panelText(box,'vendor') : '';
+  return {gradeKind:gk, vendor, qty, rate, unit:GRADE_UNIT[gk]||'', amount: qty*rate};
+}
 function updateEditCalc(box, e){
   const out = box.querySelector('[data-calcout]');
   if(!out || !e) return;
+  const kind = box.dataset.kind || (e.kind || 'bulk');
   const rows = [];
-  if(box.querySelector('[data-f="people"]')){
+  if(kind === 'labor'){
     const c = calcEditLabor(box);
     rows.push(`<div class="r"><span>인원 × 일당</span><b>${nf(c.people)}명 × ${nf(c.wage)}원</b></div>`);
     if(c.hn) rows.push(`<div class="r"><span>야간 ${c.hn}h × 1.5</span><b>${(c.hn*1.5).toFixed(1)}h</b></div>`);
@@ -1177,30 +2091,67 @@ function updateEditCalc(box, e){
     if(c.hh) rows.push(`<div class="r"><span>휴일 ${c.hh}h × 0.5</span><b>${(c.hh*0.5).toFixed(1)}h</b></div>`);
     rows.push(`<div class="r"><span>적용 시간</span><b>${c.hours.toFixed(1)}시간</b></div>`);
     out.innerHTML = rows.join('') + `<div class="t"><span>수정 금액</span><b>${nf(c.amount)}원</b></div>`;
-  }else if(box.querySelector('[data-f="rate"]')){
+    return;
+  }
+  if(kind === 'bulk'){
     const c = calcEditBulk(box);
     rows.push(`<div class="r"><span>기본단가</span><b>${nf(c.rate)}원/톤</b></div>`);
-    if(c.day)   rows.push(`<div class="r"><span>주간 ${nf(c.day)}톤 × 1.0</span><b>${nf(c.dayAmt)}원</b></div>`);
-    if(c.night) rows.push(`<div class="r"><span>야간 ${nf(c.night)}톤 × 1.5</span><b>${nf(c.nightAmt)}원</b></div>`);
-    if(c.deep)  rows.push(`<div class="r"><span>심야 ${nf(c.deep)}톤 × 1.6</span><b>${nf(c.deepAmt)}원</b></div>`);
-    if(c.hol)   rows.push(`<div class="r"><span>휴일 ${nf(c.hol)}톤 × 1.5</span><b>${nf(c.holAmt)}원</b></div>`);
-    if(c.heatAmt) rows.push(`<div class="r"><span>혹서 ${nf(c.day/2)}톤 × 0.1</span><b>${nf(c.heatAmt)}원</b></div>`);
-    out.innerHTML = rows.join('') + `<div class="t"><span>수정 금액 · ${nf(c.totalTons)}톤</span><b>${nf(c.amount)}원</b></div>`;
+    if(c.total) rows.push(`<div class="r"><span>전체 ${nf(c.total)}톤 × 1.0</span><b>${nf(c.baseAmt)}원</b></div>`);
+    c.lines.forEach(l=> rows.push(`<div class="r"><span>${l.label} ${nf(l.tons)}톤 × ${l.pct}%</span><b>${nf(l.amt)}원</b></div>`));
+    out.innerHTML = rows.join('') + `<div class="t"><span>수정 금액 · ${nf(c.total)}톤</span><b>${nf(c.amount)}원</b></div>`;
+    return;
   }
+  if(kind === 'midi'){
+    const c = calcEditMidi(box);
+    rows.push(`<div class="r"><span>수량 × 단가</span><b>${nf(c.qty)}${c.unit} × ${nf(c.rate)}원</b></div>`);
+    if(c.rain) rows.push(`<div class="r"><span>우천 +50%</span><b>+${nf(c.base*0.5)}원</b></div>`);
+    out.innerHTML = rows.join('') + `<div class="t"><span>수정 금액 · 선내일용</span><b>${nf(c.amount)}원</b></div>`;
+    return;
+  }
+  if(kind === 'pipe'){
+    const c = calcEditPipe(box);
+    if(c.shipTon) rows.push(`<div class="r"><span>선내 ${nf(c.shipTon)}톤 × ${nf(c.shipRate)}원</span><b>${nf(c.shipBase)}원</b></div>`);
+    if(c.weightAmt) rows.push(`<div class="r"><span>중량할증 ${nf(c.weightPct)}%</span><b>${nf(c.weightAmt)}원</b></div>`);
+    if(c.loadAmt) rows.push(`<div class="r"><span>선적할증 ${nf(c.loadingPct)}%</span><b>${nf(c.loadAmt)}원</b></div>`);
+    if(c.shoreTon) rows.push(`<div class="r"><span>육상 ${nf(c.shoreTon)}톤 × ${nf(c.shoreRate)}원</span><b>${nf(c.shoreAmt)}원</b></div>`);
+    c.wxLines.forEach(l=> rows.push(`<div class="r"><span>${l.label} +${l.pct}%</span><b>${nf(l.amt)}원</b></div>`));
+    if(c.holAmt) rows.push(`<div class="r"><span>주말·휴일 +50%</span><b>${nf(c.holAmt)}원</b></div>`);
+    if(c.midiAmt) rows.push(`<div class="r"><span>중기일용</span><b>${nf(c.midiAmt)}원</b></div>`);
+    out.innerHTML = rows.join('') + `<div class="t"><span>수정 금액 · 파이프</span><b>${nf(c.amount)}원</b></div>`;
+    return;
+  }
+  if(kind === 'vehicle' || kind === 'equip'){
+    const c = calcEditVeh(box);
+    if(c.qty && c.rate) rows.push(`<div class="r"><span>${nf(c.qty)} RT × ${nf(c.rate)}원</span><b>${nf(c.base)}원</b></div>`);
+    c.lines.forEach(l=> rows.push(`<div class="r"><span>${l.label} +${l.pct}%</span><b>${nf(l.amt)}원</b></div>`));
+    out.innerHTML = rows.join('') + `<div class="t"><span>수정 금액 · ${kind==='equip'?'장비':'차량'}</span><b>${nf(c.amount)}원</b></div>`;
+    return;
+  }
+  if(kind === 'grade'){
+    const c = calcEditGrade(box);
+    rows.push(`<div class="r"><span>${GRADE_TXT[c.gradeKind]||''}${c.vendor?' ('+escPlain(c.vendor)+')':''}</span><b>${nf(c.qty)}${c.unit}</b></div>`);
+    if(c.qty && c.rate) rows.push(`<div class="r"><span>${nf(c.qty)}${c.unit} × ${nf(c.rate)}원</span><b>${nf(c.amount)}원</b></div>`);
+    out.innerHTML = rows.join('') + `<div class="t"><span>수정 금액 · 직급분</span><b>${nf(c.amount)}원</b></div>`;
+    return;
+  }
+  const av = panelNum(box,'amountOnly');
+  out.innerHTML = `<div class="t"><span>수정 금액</span><b>${nf(av)}원</b></div>`;
 }
+function escPlain(s){ return String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
 function editRowHtml(e){
   const d = e.detail || {};
-  const isLabor = e.kind === 'labor';
-  const nameList = isLabor ? ' list="laborPresets"' : '';
-  const head = `<div class="h">작업 수정 <small>${isLabor ? '중기·일용' : '물량 작업'}</small></div>`;
+  const kind = e.kind || 'bulk';
+  const headLabel = {bulk:'물량 작업', labor:'중기·일용', midi:'선내일용', pipe:'파이프', vehicle:'차량', equip:'장비', grade:'직급분'}[kind] || '작업';
+  const nameList = (kind==='labor' || kind==='midi') ? ' list="laborPresets"' : '';
+  const head = `<div class="h">작업 수정 <small>${headLabel}</small></div>`;
   let body = '';
 
   if(!hasDetailFields(e)){
     body = `<div class="note">이 작업은 물량·단가 같은 상세 입력값이 없습니다(예전 CSV 파일 등). 금액만 직접 고칠 수 있습니다.</div>
       <label>금액 (원)</label>
       <input data-f="amountOnly" inputmode="numeric" style="text-align:right;font-weight:800;font-size:17px" value="${nf(e.amount)}">`;
-  }else if(isLabor){
+  }else if(kind === 'labor'){
     body = `<div class="g2">
         <div><label>인원 (명)</label><input data-f="people" inputmode="decimal" value="${fmtNumField(d.people)}"></div>
         <div><label>1일 일당 (원)</label><input data-f="wage" inputmode="decimal" value="${fmtNumField(d.wage)}"></div>
@@ -1209,35 +2160,91 @@ function editRowHtml(e){
         <div><label>심야 시간 (h)</label><input data-f="hp" inputmode="decimal" value="${fmtNumField(d.hp)}"></div>
         <div><label>휴일 시간 (h)</label><input data-f="hh" inputmode="decimal" value="${fmtNumField(d.hh)}"></div>
       </div>`;
+  }else if(kind === 'midi'){
+    body = `<div class="g2">
+        <div><label>수량</label><input data-f="qty" inputmode="decimal" value="${fmtNumField(d.qty)}"></div>
+        <div><label>단가 (원)</label><input data-f="rate" inputmode="decimal" value="${fmtNumField(d.rate)}"></div>
+        <div><label>단위</label><select data-f="unit"><option value="대"${(d.unit||'대')==='대'?' selected':''}>대</option><option value="명"${d.unit==='명'?' selected':''}>명</option></select></div>
+        <div><label>우천 할증</label><label class="chk"><input type="checkbox" data-f="rain"${d.rain?' checked':''}> +50%</label></div>
+      </div>`;
+  }else if(kind === 'pipe'){
+    body = `<div class="g2">
+        <div><label>선내 단가 (원/톤)</label><input data-f="shipRate" inputmode="decimal" value="${fmtNumField(d.shipRate)}"></div>
+        <div><label>선내 물량 (톤)</label><input data-f="shipTon" inputmode="decimal" value="${fmtNumField(d.shipTon)}"></div>
+        <div><label>육상 물량 (톤)</label><input data-f="shoreTon" inputmode="decimal" value="${fmtNumField(d.shoreTon)}"></div>
+        <div><label>중량할증 (%)</label><input data-f="weightPct" inputmode="decimal" value="${fmtNumField(d.weightPct)}"></div>
+        <div><label>선적할증 (%)</label><input data-f="loadingPct" inputmode="decimal" value="${fmtNumField(d.loadingPct)}"></div>
+        <div><label>주말·휴일</label><label class="chk"><input type="checkbox" data-f="holiday"${+d.holidayPct?' checked':''}> +50%</label></div>
+      </div>
+      <label>기상 할증</label>
+      <div class="g2">
+        <div><label class="chk"><input type="checkbox" data-f="wx_rain"${(d.weather&&+d.weather.rain)?' checked':''}> 우천 +50%</label></div>
+        <div><label class="chk"><input type="checkbox" data-f="wx_heatwave"${(d.weather&&+d.weather.heatwave)?' checked':''}> 폭염 +50%</label></div>
+        <div><label class="chk"><input type="checkbox" data-f="wx_searing"${(d.weather&&+d.weather.searing)?' checked':''}> 혹서 +10%</label></div>
+        <div><label class="chk"><input type="checkbox" data-f="wx_cold"${(d.weather&&+d.weather.cold)?' checked':''}> 혹한 +10%</label></div>
+      </div>
+      <label>모선 중기일용</label>
+      <div data-midirows>${(d.midi||[]).map(r=>pipeMidiRowHtml(r.name, r.cnt, r.rate)).join('')}</div>
+      <button class="no" type="button" data-madd style="width:100%;margin-top:5px">＋ 중기일용 줄 추가</button>`;
+  }else if(kind === 'vehicle' || kind === 'equip'){
+    const sc = d.surch || {};
+    body = `<div class="g2">
+        <div><label>RT (대수)</label><input data-f="qty" inputmode="decimal" value="${fmtNumField(d.qty)}"></div>
+        <div><label>단가 (원/RT)</label><input data-f="rate" inputmode="decimal" value="${fmtNumField(d.rate)}"></div>
+      </div>
+      <label>할증</label>
+      <div class="g2">
+        ${VEH_SURCH.map(([k,label])=>`<div><label class="chk"><input type="checkbox" data-f="vk_${k}"${+sc[k]?' checked':''}> ${label} ${k==='deep'?'+60%':'+50%'}</label></div>`).join('')}
+      </div>`;
+  }else if(kind === 'grade'){
+    const gk = d.gradeKind || 'bulk';
+    body = `<label>직급분 구분</label>
+      <select data-f="gradeKind">
+        ${['bulk','mid','rice'].map(k=>`<option value="${k}"${gk===k?' selected':''}>${GRADE_TXT[k]} (${GRADE_UNIT[k]})</option>`).join('')}
+      </select>
+      <div class="g2">
+        <div><label>업체 (라이싱)</label><input data-f="vendor" list="riceVendorList" autocomplete="off" value="${escapeHtml(d.vendor||'')}"></div>
+        <div><label>수량</label><input data-f="qty" inputmode="decimal" value="${fmtNumField(d.qty)}"></div>
+        <div><label>단가 (원)</label><input data-f="rate" inputmode="decimal" value="${fmtNumField(d.rate)}"></div>
+      </div>`;
   }else{
+    const b = bulkInfo(d);
     body = `<label>작업 구분</label>
       <select data-f="jobKind">
         ${JOB_KINDS.map(k=>`<option value="${k}"${(d.jobKind||'both')===k?' selected':''}>${KIND_TXT[k]}</option>`).join('')}
       </select>
       <div class="g2">
-        <div><label>적용 단가 (원/톤)</label><input data-f="rate" inputmode="decimal" value="${fmtNumField(d.rate)}"></div>
-        <div><label>주간 물량 (톤)</label><input data-f="day" inputmode="decimal" value="${fmtNumField(d.day)}"></div>
-        <div><label>야간 물량 (톤)</label><input data-f="night" inputmode="decimal" value="${fmtNumField(d.night)}"></div>
-        <div><label>심야 물량 (톤)</label><input data-f="deep" inputmode="decimal" value="${fmtNumField(d.deep)}"></div>
-        <div><label>휴일 물량 (톤)</label><input data-f="hol" inputmode="decimal" value="${fmtNumField(d.hol)}"></div>
-        <div><label>혹서 할증</label><label class="chk"><input type="checkbox" data-f="heatOn"${(d.heat>0)?' checked':''}> +10%</label></div>
+        <div><label>적용 단가 (원/톤)</label><input data-f="rate" inputmode="decimal" value="${fmtNumField(b.rate)}"></div>
+        <div><label>선내 단가 (구조 기준)</label><input data-f="shipRate" inputmode="decimal" value="${fmtNumField(b.shipRate)}"></div>
+        <div><label>전체 물량 (톤)</label><input data-f="total" inputmode="decimal" value="${fmtNumField(b.total)}"></div>
+        <div><label>야간 톤수 (+50%)</label><input data-f="night" inputmode="decimal" value="${fmtNumField(b.tons.night)}"></div>
+        <div><label>심야 톤수 (+60%)</label><input data-f="deep" inputmode="decimal" value="${fmtNumField(b.tons.deep)}"></div>
+        <div><label>휴일 톤수 (+50%)</label><input data-f="hol" inputmode="decimal" value="${fmtNumField(b.tons.hol)}"></div>
+        <div><label>우천 톤수 (+50%)</label><input data-f="rain" inputmode="decimal" value="${fmtNumField(b.tons.rain)}"></div>
+        <div><label>폭염 톤수 (+50%)</label><input data-f="heatwave" inputmode="decimal" value="${fmtNumField(b.tons.heatwave)}"></div>
+        <div><label>혹서 톤수 (+10%)</label><input data-f="heat" inputmode="decimal" value="${fmtNumField(b.tons.heat)}"></div>
+        <div><label>혹한 톤수 (+10%)</label><input data-f="cold" inputmode="decimal" value="${fmtNumField(b.tons.cold)}"></div>
+        <div><label>구조 톤수 (+9%)</label><input data-f="struct" inputmode="decimal" value="${fmtNumField(b.tons.struct)}"></div>
       </div>`;
   }
 
   const calc = hasDetailFields(e) ? `<div class="weCalc" data-calcout></div>` : '';
-  return `<div class="wedit" data-editbox="${e.id}">
+  return `<div class="wedit" data-editbox="${e.id}" data-kind="${kind}">
     ${head}
     <div class="g2">
-      <div><label>하역사</label><input data-f="vendor" list="vendorPresets" autocomplete="off" placeholder="예) 통운" value="${escapeHtml(e.vendor||'')}"></div>
+      <div><label>하역사</label><input data-f="stevedore" list="vendorPresets" autocomplete="off" placeholder="예) 통운" value="${escapeHtml(e.vendor||'')}"></div>
       <div><label>작업위치</label><input data-f="place" list="placePresets" autocomplete="off" placeholder="예) 22P" value="${escapeHtml(e.place||'')}"></div>
     </div>
-    <label>${isLabor ? '작업 내용' : '품목 / 작업명'}</label>
+    <div class="g2">
+      <div><label>모선명</label><input data-f="vessel" list="vesselList" autocomplete="off" placeholder="같은 모선명 자동 합산" value="${escapeHtml(e.vessel||'')}"></div>
+    </div>
+    <label>${(kind==='labor'||kind==='midi') ? '작업 내용' : '품목 / 작업명'}</label>
     <input data-f="name"${nameList} autocomplete="off" value="${escapeHtml(e.name||'')}">
     ${body}
     ${calc}
     <div class="b">
       <button class="no" data-cancel="${e.id}">취소</button>
-      ${isLabor ? '' : `<button class="no" data-saveprice="${e.id}" title="지금 적은 품목명과 단가를 단가표에 저장합니다">단가표에 저장</button>`}
+      ${kind==='bulk' ? `<button class="no" data-saveprice="${e.id}" title="지금 적은 품목명과 단가를 단가표에 저장합니다">단가표에 저장</button>` : ''}
       <button class="ok" data-save="${e.id}">저장</button>
     </div>
   </div>`;
@@ -1259,7 +2266,7 @@ function bindEntryActions(){
     b.onclick = ()=>{
       editingId = b.dataset.editbtn;
       renderSum();
-      const box = root.querySelector('.wedit [data-f="vendor"]');
+      const box = root.querySelector('.wedit [data-f="stevedore"]');
       if(box){ try{ box.focus(); }catch(err){} }
     };
   });
@@ -1293,27 +2300,67 @@ function bindEntryActions(){
       const box = root.querySelector(`[data-editbox="${id}"]`);
       const en = entries.find(x=>x.id===id);
       if(!box || !en){ editingId = null; renderSum(); return; }
+      const kind = box.dataset.kind || en.kind || 'bulk';
 
-      en.vendor = panelText(box,'vendor').trim();
+      en.vendor = panelText(box,'stevedore').trim();
       en.place  = panelText(box,'place').trim();
+      en.vessel = panelText(box,'vessel').trim();
       const nm = panelText(box,'name').trim();
       if(nm) en.name = nm;
+      const bits = [];
 
-      if(box.querySelector('[data-f="people"]')){
+      if(kind === 'labor'){
         const c = calcEditLabor(box);
         if(!c.amount || c.amount<=0){ toast('인원·일당·시간을 확인해 주세요'); return; }
         en.detail = Object.assign({}, en.detail, {people:c.people, wage:c.wage, hd:c.hd, hn:c.hn, hp:c.hp, hh:c.hh, hours:c.hours});
         en.amount = Math.round(c.amount);
         en.desc = laborDescText(c);
-      }else if(box.querySelector('[data-f="rate"]')){
+      }else if(kind === 'bulk'){
         const c = calcEditBulk(box);
         if(!c.amount || c.amount<=0){ toast('물량과 단가를 확인해 주세요'); return; }
         const jobKind = panelText(box,'jobKind') || (en.detail && en.detail.jobKind) || 'both';
-        en.detail = Object.assign({}, en.detail, {
-          rate:c.rate, day:c.day, night:c.night, deep:c.deep, hol:c.hol, heat:c.heatAmt, jobKind
-        });
+        en.detail = {rate:c.rate, shipRate:c.shipRate, total:c.total, tons:c.tons, jobKind: jobKind};
         en.amount = Math.round(c.amount);
         en.desc = bulkDescText(en.detail);
+      }else if(kind === 'midi'){
+        const c = calcEditMidi(box);
+        if(!c.amount || c.amount<=0){ toast('수량과 단가를 확인해 주세요'); return; }
+        en.detail = {qty:c.qty, rate:c.rate, unit:c.unit, rain:c.rain};
+        en.amount = Math.round(c.amount);
+        en.desc = `선내일용 · ${nf(c.qty)}${c.unit} × ${nf(c.rate)}원`+(c.rain ? ' · 우천 +50%' : '');
+      }else if(kind === 'pipe'){
+        const c = calcEditPipe(box);
+        if(!c.amount || c.amount<=0){ toast('파이프 단가와 물량을 확인해 주세요'); return; }
+        if(c.shipTon) bits.push('선내 '+nf(c.shipTon)+'톤');
+        if(c.shoreTon) bits.push('육상 '+nf(c.shoreTon)+'톤');
+        if(c.weightPct) bits.push('중량 +'+c.weightPct+'%');
+        if(c.loadingPct) bits.push('선적 +'+c.loadingPct+'%');
+        c.wxLines.forEach(l=> bits.push(l.label+' +'+l.pct+'%'));
+        if(c.holAmt) bits.push('주말·휴일 +50%');
+        c.midi.forEach(m=> bits.push('중기 '+m.name+' '+nf(m.cnt)+'×'+nf(m.rate)));
+        en.detail = {
+          shipRate: c.shipRate, shoreRatio: c.ratio, shipTon: c.shipTon, shoreTon: c.shoreTon,
+          weightPct: c.weightPct, loadingPct: c.loadingPct,
+          weather: {rain:c.wx.rain||0, heatwave:c.wx.heatwave||0, searing:c.wx.searing||0, cold:c.wx.cold||0},
+          holidayPct: c.holidayPct, midi: c.midi
+        };
+        en.amount = Math.round(c.amount);
+        en.desc = '파이프'+(bits.length ? ' · '+bits.join(' · ') : '');
+      }else if(kind === 'vehicle' || kind === 'equip'){
+        const c = calcEditVeh(box);
+        if(!c.amount || c.amount<=0){ toast('RT와 단가를 확인해 주세요'); return; }
+        if(c.qty && c.rate) bits.push(nf(c.qty)+' RT × '+nf(c.rate)+'원');
+        c.lines.forEach(l=> bits.push(l.label+' +'+l.pct+'%'));
+        en.detail = Object.assign({}, en.detail, {qty:c.qty, rate:c.rate, surch:c.surch});
+        en.amount = Math.round(c.amount);
+        en.desc = (kind==='equip'?'장비':'차량')+(bits.length ? ' · '+bits.join(' · ') : '');
+      }else if(kind === 'grade'){
+        const c = calcEditGrade(box);
+        if(!c.amount || c.amount<=0){ toast('수량과 단가를 확인해 주세요'); return; }
+        en.detail = {gradeKind:c.gradeKind, vendor:c.vendor, qty:c.qty, rate:c.rate};
+        en.name = '직급분 · '+(GRADE_TXT[c.gradeKind]||'')+(c.vendor ? '('+c.vendor+')' : '');
+        en.amount = Math.round(c.amount);
+        en.desc = en.name+' · '+nf(c.qty)+c.unit+' × '+nf(c.rate)+'원';
       }else{
         const av = panelNum(box,'amountOnly');
         if(!(av>0)){ toast('금액을 확인해 주세요'); return; }
@@ -1322,6 +2369,7 @@ function bindEntryActions(){
 
       rememberPreset('vendor', en.vendor);
       rememberPreset('place', en.place);
+      rememberVessel(en.vessel);
       saveEntries();
       editingId = null; renderSum(); toast('수정했습니다');
     };
@@ -1349,6 +2397,19 @@ function bindEntryActions(){
         el.addEventListener('blur', ()=>fmtInp(el));
       }
     });
+    const midiBox = box.querySelector('[data-midirows]');
+    if(midiBox) bindPipeMidiRow(midiBox, refresh);
+    const madd = box.querySelector('[data-madd]');
+    if(madd){
+      madd.onclick = ()=>{
+        const wrap = document.createElement('div');
+        wrap.innerHTML = pipeMidiRowHtml('', 0, 0);
+        const row = wrap.firstElementChild;
+        midiBox.appendChild(row);
+        bindPipeMidiRow(row, refresh);
+        refresh();
+      };
+    }
     refresh();
   }
 }
@@ -1367,7 +2428,10 @@ function renderPrint(){
     const q  = entryQtyText(e) || '–';
     const sc = entryScheduleText(e) || '–';
     const rt = entryRateText(e) || '–';
-    const sub = e.desc ? `<span class="sm">${escapeHtml(e.desc)}</span>` : '';
+    const subBits = [];
+    if(e.vessel) subBits.push('🚢 '+e.vessel);
+    if(e.desc) subBits.push(e.desc);
+    const sub = subBits.length ? `<span class="sm">${escapeHtml(subBits.join(' · '))}</span>` : '';
     return `<tr>
       <td class="c">${i+1}</td>
       <td class="c">${escapeHtml(e.place || '–')}</td>
@@ -1558,6 +2622,7 @@ function summaryText(){
   list.forEach((e,i)=>{
     const bits = [];
     bits.push([e.place, e.vendor].filter(Boolean).join(' · ') || '위치 미지정');
+    if(e.vessel) bits.push('🚢 '+e.vessel);
     bits.push(e.name);
     bits.push(entryJobText(e));
     const q = entryQtyText(e);  if(q)  bits.push(q);
@@ -1566,6 +2631,15 @@ function summaryText(){
   });
   lines.push(`────────────────`);
   lines.push(`작업 ${list.length}건 · 합계 ${nf(total)}원`);
+  const vmap = new Map();
+  list.forEach(e=>{
+    const v = String(e.vessel||'').trim(); if(!v) return;
+    vmap.set(v, (vmap.get(v)||0) + (e.amount||0));
+  });
+  if(vmap.size){
+    const vlines = Array.from(vmap.entries()).map(([v,a])=>`🚢 ${v} ${nf(a)}원`);
+    lines.push(vlines.join(' · '));
+  }
   const attA = attFor(currentDate);
   if(attA && attPaidAll(attA) > 0){
     lines.push(`임금 계산 ${nf(w)}명 (현장 ${nf(attField(attA))} + 유급 ${attPaidAll(attA)}명) → 1인당 ${nf(per)}원 (절사)`);
@@ -1605,28 +2679,48 @@ $('exportJson').onclick = ()=>{
 };
 $('exportCsv').onclick = ()=>{
   const list = dayEntries();
-  const rows = [['날짜','구분','작업구분','하역사','작업위치','품목/작업','내용',
-                 '단가(원/톤)','주간(톤)','야간(톤)','심야(톤)','휴일(톤)','혹서(원)',
+  const rows = [['날짜','구분','작업구분','모선','하역사','작업위치','품목/작업','내용',
+                 '단가','수량','단위','전체(톤)','야간(톤)','심야(톤)','휴일(톤)',
+                 '우천(톤)','폭염(톤)','혹서(톤)','혹한(톤)','구조(톤)',
                  '인원(명)','일당(원)','주간h','야간h','심야h','휴일h','금액(원)']];
   list.forEach(e=>{
     const d = e.detail || {};
-    const isL = e.kind === 'labor';
+    const k = e.kind || 'bulk';
     const nz = v => (v==null || v==='') ? '' : v;
-    rows.push([
-      e.date,
-      isL ? '중기일용' : '물량',
-      isL ? '중기·일용' : (KIND_TXT[d.jobKind] || '본선 양하·선적'),
-      e.vendor||'', e.place||'', e.name||'', e.desc||'',
-      isL ? '' : nz(d.rate),
-      isL ? '' : nz(d.day), isL ? '' : nz(d.night), isL ? '' : nz(d.deep), isL ? '' : nz(d.hol), isL ? '' : nz(d.heat),
-      isL ? nz(d.people) : '', isL ? nz(d.wage) : '',
-      isL ? nz(d.hd) : '', isL ? nz(d.hn) : '', isL ? nz(d.hp) : '', isL ? nz(d.hh) : '',
-      e.amount
-    ]);
+    const row = new Array(27).fill('');
+    row[0] = e.date;
+    row[1] = (k==='labor') ? '중기일용' : (k==='midi') ? '선내일용' : (k==='vehicle') ? '차량' : (k==='equip') ? '장비' : (k==='pipe') ? '파이프' : (k==='grade') ? '직급분' : '물량';
+    row[2] = entryJobText(e);
+    row[3] = e.vessel || '';
+    row[4] = e.vendor || '';
+    row[5] = e.place || '';
+    row[6] = e.name || '';
+    row[7] = e.desc || '';
+    if(k === 'bulk'){
+      const b = bulkInfo(d);
+      row[8] = nz(b.rate);
+      row[11] = nz(b.total);
+      row[12] = nz(b.tons.night); row[13] = nz(b.tons.deep); row[14] = nz(b.tons.hol);
+      row[15] = nz(b.tons.rain);  row[16] = nz(b.tons.heatwave); row[17] = nz(b.tons.heat);
+      row[18] = nz(b.tons.cold);  row[19] = nz(b.tons.struct);
+    }else if(k === 'labor'){
+      row[8] = ''; row[20] = nz(d.people); row[21] = nz(d.wage);
+      row[22] = nz(d.hd); row[23] = nz(d.hn); row[24] = nz(d.hp); row[25] = nz(d.hh);
+    }else if(k === 'midi'){
+      row[8] = nz(d.rate); row[9] = nz(d.qty); row[10] = d.unit || '대';
+    }else if(k === 'pipe'){
+      row[8] = nz(d.shipRate); row[9] = nz(d.shipTon); row[10] = '톤'; row[11] = nz(d.shipTon);
+    }else if(k === 'vehicle' || k === 'equip'){
+      row[8] = nz(d.rate); row[9] = nz(d.qty); row[10] = 'RT';
+    }else if(k === 'grade'){
+      row[8] = nz(d.rate); row[9] = nz(d.qty); row[10] = GRADE_UNIT[d.gradeKind] || '';
+    }
+    row[26] = e.amount;
+    rows.push(row);
   });
   const total = list.length ? list.reduce((s,e)=>s+(e.amount||0),0) : 0;
-  const sumRow = new Array(20).fill('');
-  sumRow[18] = '합계'; sumRow[19] = total;
+  const sumRow = new Array(27).fill('');
+  sumRow[25] = '합계'; sumRow[26] = total;
   rows.push(sumRow);
   const csv = '\ufeff' + rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
   download(`하역노임_${currentDate}.csv`, csv, 'text/csv;charset=utf-8');
@@ -1653,6 +2747,7 @@ $('fileInput').onchange = ev=>{
             name: e.name || '불러온 작업',
             vendor: typeof e.vendor==='string' ? e.vendor : '',
             place:  typeof e.place==='string'  ? e.place  : '',
+            vessel: typeof e.vessel==='string' ? e.vessel : '',
             desc: e.desc || '',
             amount: Math.round(parseNum(e.amount)),
             detail: (e.detail && typeof e.detail==='object') ? deepCopy(e.detail) : null
@@ -1680,12 +2775,20 @@ function csvHeaderMap(cells){
     ['date',    /날짜|일자/],
     ['jobKind', /작업구분/],
     ['kind',    /^구분/],
+    ['vessel',  /모선/],
     ['vendor',  /하역사/],
     ['place',   /작업위치|위치/],
     ['name',    /품목|작업명/],
     ['desc',    /내용|비고/],
     ['amount',  /금액/],
     ['rate',    /단가/],
+    ['total',   /전체/],
+    ['qty',     /^수량/],
+    ['unit',    /단위/],
+    ['rainTon', /우천/],
+    ['heatwaveTon', /폭염/],
+    ['coldTon', /혹한/],
+    ['structTon', /구조/],
     ['heat',    /혹서/],
     ['people',  /인원/],
     ['wage',    /일당/],
@@ -1715,14 +2818,26 @@ function importedDateFocus(added){
   }
   return false;
 }
+function kindFromCsvCells(kindCell, jobCell){
+  const s = String(kindCell||'')+' '+String(jobCell||'');
+  if(/직급분/.test(s)) return 'grade';
+  if(/선내일용/.test(s)) return 'midi';
+  if(/파이프/.test(s)) return 'pipe';
+  if(/장비/.test(s)) return 'equip';
+  if(/차량/.test(s)) return 'vehicle';
+  if(/중기|일용/.test(s)) return 'labor';
+  return 'bulk';
+}
 function importCsv(txt){
   const lines = txt.split(/\r?\n/).filter(l=>l.trim());
   if(!lines.length){ toast('불러올 행이 없습니다'); return; }
   let idx = {date:0, kind:1, name:2, desc:3, amount:4};   // 헤더 없는 예전 형식
   let start = 0;
+  let heatIsWon = false;
   if(/날짜|일자|구분/.test(lines[0])){
     const map = csvHeaderMap(csvCells(lines[0]));
-    if(map.amount != null) idx = map;   // 예전 5열·7열·상세열 모두 헤더 이름으로 맞춤
+    if(map.amount != null) idx = map;
+    heatIsWon = /혹서\(원\)/.test(lines[0]);
     start = 1;
   }
   const added = [];
@@ -1733,29 +2848,47 @@ function importCsv(txt){
     const nm = get('name');
     const ds = get('desc');
     if(!amount || !nm || nm==='합계' || ds==='합계') continue;   // 합계·빈 행 제외
-    const kindCell = get('kind');
-    const isLabor = /중기|일용/.test(kindCell);
+    const kind = kindFromCsvCells(get('kind'), get('jobKind'));
     let detail = null;
-    if(isLabor){
+    if(kind === 'labor'){
       if(get('people')!=='' || get('wage')!==''){
         const hd = parseNum(get('hd')), hn = parseNum(get('hn')), hp = parseNum(get('hp')), hh = parseNum(get('hh'));
         detail = {people:parseNum(get('people')), wage:parseNum(get('wage')), hd, hn, hp, hh,
                   hours: hd + hn*1.5 + hp*1.6 + hh*0.5};
       }
+    }else if(kind === 'midi'){
+      if(get('rate')!=='') detail = {qty:parseNum(get('qty')), rate:parseNum(get('rate')), unit:get('unit')||'대', rain:false};
+    }else if(kind === 'pipe'){
+      if(get('rate')!=='') detail = {shipRate:parseNum(get('rate')), shoreRatio:90,
+        shipTon:parseNum(get('total')||get('qty')), shoreTon:0, weightPct:0, loadingPct:8,
+        weather:{}, holidayPct:0, midi:[]};
+    }else if(kind === 'vehicle' || kind === 'equip'){
+      if(get('rate')!=='') detail = {qty:parseNum(get('qty')), rate:parseNum(get('rate')), surch:{}};
+    }else if(kind === 'grade'){
+      if(get('rate')!=='') detail = {gradeKind:/라이싱/.test(get('jobKind'))?'rice':(/중기/.test(get('jobKind'))?'mid':'bulk'),
+        vendor:'', qty:parseNum(get('qty')), rate:parseNum(get('rate'))};
     }else if(get('rate')!==''){
+      const rate = parseNum(get('rate'));
+      const total = get('total')!=='' ? parseNum(get('total'))
+        : parseNum(get('day'))+parseNum(get('night'))+parseNum(get('deep'))+parseNum(get('hol'));
+      const heatRaw = parseNum(get('heat'));
+      const heatTons = heatIsWon ? (rate ? heatRaw/(rate*0.1) : 0) : heatRaw;
       detail = {
-        rate: parseNum(get('rate')), day: parseNum(get('day')), night: parseNum(get('night')),
-        deep: parseNum(get('deep')), hol: parseNum(get('hol')), heat: parseNum(get('heat')),
+        rate: rate, shipRate: parseNum(get('shipRate')), total: total,
+        tons: {night:parseNum(get('night')), deep:parseNum(get('deep')), hol:parseNum(get('hol')),
+               rain:parseNum(get('rainTon')), heatwave:parseNum(get('heatwaveTon')),
+               heat:heatTons, cold:parseNum(get('coldTon')), struct:parseNum(get('structTon'))},
         jobKind: jobKindFromText(get('jobKind')) || 'both'
       };
     }
     const en = {
       id:'e'+Date.now()+Math.random().toString(36).slice(2,8),
       date: get('date') || currentDate,
-      kind: isLabor ? 'labor' : 'bulk',
+      kind: kind,
       name: nm,
       vendor: get('vendor'),
       place: get('place'),
+      vessel: get('vessel'),
       desc: ds,
       amount: Math.round(amount), detail
     };
@@ -1976,16 +3109,168 @@ $('dateInput').onchange = ()=>{
   }
 })();
 
+/* ══════════ 잠금 — Apps Script 서버 검증 (비밀번호는 페이지에 넣지 않습니다) ══════════ */
+const HR_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyNUbMyLNcHmiD6IXVzky2HUTnzETwiOivnc4GS5y4gWKmdRN4iMzNJPzFWk20_d8ri/exec';
+const LS_LOCK_URL = 'pw_script_url_v1';
+const SS_SESSION  = 'pw_session_v1';
+let lockBusy = false;
+let sheetSynced = false;
+
+function lockStore(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+function lockRead(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function sesStore(k, v){ try{ sessionStorage.setItem(k, v); }catch(e){} }
+function sesRead(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+function sesDel(k){ try{ sessionStorage.removeItem(k); }catch(e){} }
+function lockUrl(){ const u = lockRead(LS_LOCK_URL); return (u && u.trim()) ? u.trim() : HR_SCRIPT_URL; }
+
+/* hr.html 과 같은 Apps Script — pin 만 서버에서 확인하고, 회원 데이터는 가져오지 않는다(ping) */
+async function serverVerify(pin){
+  const url = lockUrl();
+  if(!url) throw Object.assign(new Error('웹 앱 주소가 설정되지 않았습니다'), {code:'no_url'});
+  const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = ctl ? setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 15000) : null;
+  try{
+    const res = await fetch(url, {
+      method:'POST',
+      headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action:'ping', pin: pin }),
+      redirect:'follow', cache:'no-store',
+      signal: ctl ? ctl.signal : undefined
+    });
+    const txt = await res.text();
+    let j = null;
+    try{ j = JSON.parse(txt); }catch(e){}
+    if(!j || typeof j !== 'object'){
+      throw Object.assign(new Error('서버 응답을 읽지 못했습니다 (배포 권한을 “모든 사용자”로 확인해 주세요)'), {code:'bad_response'});
+    }
+    if(j.ok !== true){
+      if(j.error === 'unauthorized') throw Object.assign(new Error('비밀번호가 맞지 않습니다'), {code:'unauthorized'});
+      throw Object.assign(new Error(j.message || j.error || '서버가 확인하지 못했습니다'), {code:'fail'});
+    }
+    return j;
+  }catch(err){
+    if(err && err.code) throw err;
+    const aborted = err && err.name === 'AbortError';
+    throw Object.assign(new Error(aborted ? '응답이 너무 늦습니다. 잠시 뒤 다시 시도해 주세요'
+                                          : '서버에 닿지 못했습니다. 통신 상태를 확인해 주세요'), {code:'network'});
+  }finally{
+    if(timer) clearTimeout(timer);
+  }
+}
+function showLock(msg, ok){
+  $('lock').hidden = false;
+  document.body.classList.add('locked');
+  sesDel(SS_SESSION);
+  lockBusy = false;
+  $('enterBtn').disabled = false; $('enterBtn').textContent = '입장';
+  const url = lockUrl();
+  $('urlInput').value = url;
+  $('setup').hidden = !!url;
+  $('lockErr').textContent = msg || '';
+  $('lockErr').className = 'lockerr' + (ok ? ' ok' : '');
+  setTimeout(()=>{ try{ $('pin').focus(); }catch(e){} }, 120);
+}
+function hideLock(){
+  $('lock').hidden = true;
+  document.body.classList.remove('locked');
+}
+function afterUnlock(){
+  if(sheetSynced) return;
+  sheetSynced = true;
+  setTimeout(()=>loadSheetWorkers({ silent:true }), 250);
+}
+function unlock(e){
+  if(e) e.preventDefault();
+  if(lockBusy) return;
+  const pin = ($('pin').value || '').trim();
+  const url = lockUrl();
+  if(!url){
+    $('setup').hidden = false;
+    $('lockErr').textContent = '먼저 웹 앱 주소를 넣어 주세요';
+    $('lockErr').className = 'lockerr';
+    $('urlInput').focus();
+    return;
+  }
+  if(!pin){
+    $('lockErr').textContent = '비밀번호를 입력해 주세요';
+    $('lockErr').className = 'lockerr';
+    $('pin').focus();
+    return;
+  }
+  lockBusy = true;
+  $('enterBtn').disabled = true; $('enterBtn').textContent = '확인 중…';
+  $('lockErr').textContent = ''; $('lockErr').className = 'lockerr';
+  serverVerify(pin).then(()=>{
+    sesStore(SS_SESSION, JSON.stringify({ pin: pin, url: url }));
+    $('pin').value = '';
+    hideLock();
+    afterUnlock();
+    toast('잠금을 풀었습니다');
+  }).catch(err=>{
+    $('lockCard').classList.remove('shake');
+    void $('lockCard').offsetWidth;
+    $('lockCard').classList.add('shake');
+    $('lockErr').textContent = (err && err.message) ? err.message : '확인하지 못했습니다';
+    $('lockErr').className = 'lockerr';
+    $('pin').value = '';
+    try{ $('pin').focus(); }catch(e){}
+  }).finally(()=>{
+    lockBusy = false;
+    $('enterBtn').disabled = false; $('enterBtn').textContent = '입장';
+  });
+}
+$('lockForm').addEventListener('submit', unlock);
+$('setupToggle').addEventListener('click', ()=>{
+  $('setup').hidden = !$('setup').hidden;
+  if(!$('setup').hidden) $('urlInput').focus();
+});
+$('urlSave').addEventListener('click', ()=>{
+  const v = ($('urlInput').value || '').trim();
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/exec/.test(v)){
+    $('lockErr').textContent = '…/exec 로 끝나는 웹 앱 주소를 넣어 주세요';
+    $('lockErr').className = 'lockerr';
+    return;
+  }
+  lockStore(LS_LOCK_URL, v);
+  $('setup').hidden = true;
+  $('lockErr').textContent = '주소를 저장했습니다. 비밀번호를 입력해 주세요';
+  $('lockErr').className = 'lockerr ok';
+  $('pin').focus();
+});
+function bootLock(){
+  let saved = null;
+  try{ saved = JSON.parse(sesRead(SS_SESSION) || 'null'); }catch(e){}
+  if(saved && saved.pin){
+    hideLock();
+    afterUnlock();
+    /* 세션이 남아 있어도 서버에서 한 번 더 확인 — 비밀번호가 바뀌었으면 다시 잠급니다 */
+    serverVerify(saved.pin).catch(err=>{
+      if(err && err.code === 'unauthorized') showLock('다시 로그인해 주세요');
+    });
+    return;
+  }
+  showLock('');
+}
+
 /* ══════════ 시작 ══════════ */
 renderPresets();
+renderVesselList();
 renderItemOptions();
+renderGradeVendors();
 $('laborWage').value = fmtWage(defaultWage);
 $('wageInput').value = fmtWage(defaultWage);
+$('pipeLoadPct').value = pipeSettings.loadingPct || 8;
+setLaborCalc('daily');
+setVehKind('vehicle');
+setGradeKind('bulk');
 updateLaborPreview();
 updateBulkPreview();
+updatePipePreview();
+updateVehPreview();
+updateGradePreview();
 if(urlWorkersPinned) renderSum(); else applyDateWorkers();   /* 출근 기록 없는 날은 전원 출근(117명) = 디폴트 */
 renderPrices();
-setTimeout(()=>loadSheetWorkers({ silent:true }), 200);
+bootLock();   /* 잠금 해제 뒤에 출근 시트를 불러옵니다 */
 </script>
 </body>
 </html>
