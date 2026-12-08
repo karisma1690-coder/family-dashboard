@@ -129,10 +129,17 @@ window.ORDER_HOST = (function () {
         for (var i = 0; i < recs.length; i++) {
           if (recs[i].key === key) {
             var d = recs[i].data || {};
+            var at = Date.parse(recs[i].updated_at || "") || 0;
+            var shown = "";
+            if (at) {
+              var t = new Date(at);
+              var p2 = function (n) { return String(n).padStart(2, "0"); };
+              shown = t.getFullYear() + "-" + p2(t.getMonth() + 1) + "-" + p2(t.getDate()) +
+                " " + p2(t.getHours()) + ":" + p2(t.getMinutes()) + ":" + p2(t.getSeconds());
+            }
             return {
               orders: d.orders || [], settings: d.settings || {}, saved: true,
-              at: Date.parse(recs[i].updated_at || "") || 0,
-              updated_at: recs[i].updated_at || ""
+              at: at, updated_at: shown
             };
           }
         }
@@ -162,7 +169,7 @@ window.ORDER_HOST = (function () {
         return sheetPull(date, mode).then(function (sp) {
           var plan = local;
           var synced = false;
-          if (sp && (!local || (sp.at || 0) >= (local.at || 0))) { plan = sp; synced = !!sp.orders.length || !local; }
+          if (sp && (!local || (sp.at || 0) >= (local.at || 0))) { plan = sp; synced = !!(sp.orders && sp.orders.length) && !local; }
           if (plan) lsSet(planKey(date, mode), plan);
           return {
             ok: true, date: date, mode: mode, attendance: att,
