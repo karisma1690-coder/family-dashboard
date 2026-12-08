@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#1E3A5F" />
+<title>일반연락소 작업 오더</title>
+<style>
+  :root{ --brand:#1653A5; --brand2:#2F6096; --danger:#B4232F; --ok:#0F7A4D; --line:#DBE3EC;
+         --muted:#6C7E91; --sh:0 10px 30px rgba(18,44,71,.12); }
+  *{box-sizing:border-box}
+  html,body{margin:0;max-width:100%;overflow-x:hidden}
+  body{background:#F2F5F9;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;color:#132538}
+  body.locked{overflow:hidden}
+  .lockwrap{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
+    overflow:auto;padding:20px;background:linear-gradient(160deg,#122C47,#1E4A75)}
+  .lockwrap[hidden]{display:none!important}
+  .lockcard{width:100%;max-width:430px;background:#fff;border:1px solid var(--line);border-radius:20px;
+    padding:26px 22px 20px;box-shadow:var(--sh);text-align:center}
+  .lockmark{font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--brand2);opacity:.85}
+  .lockicon{width:64px;height:64px;margin:16px auto 12px;border-radius:50%;display:grid;place-items:center;
+    font-size:28px;background:linear-gradient(180deg,rgba(22,83,165,.12),rgba(22,83,165,.05));border:1px solid var(--line)}
+  .lockcard h1{font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:0}
+  .lockcard h1 span{color:var(--brand2)}
+  .locksub{margin:8px 0 18px;font-size:13.5px;color:var(--muted);line-height:1.5}
+  .pinbox input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:12px;
+    background:#F2F5F9;font-family:inherit;font-size:20px;font-weight:800;text-align:center;letter-spacing:.18em}
+  .lockcard .btn{display:block;width:100%;margin-top:12px;padding:13px;border-radius:12px;border:1px solid var(--brand);
+    background:var(--brand);color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
+  .lockcard .btn.ghost{background:transparent;color:var(--brand2);border-color:var(--line);font-size:13px;padding:9px}
+  .lockerr{min-height:18px;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--danger);line-height:1.4}
+  .lockerr.ok{color:var(--ok)}
+  .locklink{margin-top:6px;font-size:12.5px;font-weight:800;color:var(--brand2);padding:6px 2px;
+    text-decoration:underline;text-underline-offset:2px;background:none;border:0;cursor:pointer}
+  .setup{margin-top:10px;text-align:left;border-top:1px dashed var(--line);padding-top:14px}
+  .setup label{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .setup input{width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:10px;
+    font-family:inherit;font-size:13px}
+  .setup p.hint{margin:8px 0 0;font-size:11px;color:var(--muted);line-height:1.6}
+  .locknote{font-size:11px;color:#94a3b8;line-height:1.6;margin:14px 0 0}
+  .lockcard.shake{animation:lockshake .32s}
+  @keyframes lockshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+</style>
+</head>
+<body class="locked">
+
+<!-- ══════════ 잠금 화면 (서버 검증 · 비밀번호는 페이지에 없음) ══════════ -->
+<div class="lockwrap" id="lock">
+  <div class="lockcard" id="lockCard">
+    <div class="lockmark">울산항운노동조합 · 일반연락소</div>
+    <div class="lockicon">🚢</div>
+    <h1>일반연락소 <span>작업 오더</span></h1>
+    <p class="locksub">총무용 비밀번호를 입력하면 오더판이 열립니다.</p>
+    <form id="lockForm" autocomplete="on">
+      <div class="pinbox">
+        <input id="pin" type="password" inputmode="numeric" autocomplete="current-password"
+               maxlength="12" placeholder="비밀번호" aria-label="비밀번호" enterkeyhint="go" />
+      </div>
+      <button class="btn" id="enterBtn" type="submit">입장</button>
+    </form>
+    <div class="lockerr" id="lockErr"></div>
+    <button class="locklink" id="setupToggle" type="button">서버 주소 설정</button>
+    <div class="setup" id="setup" hidden>
+      <label for="urlInput">Apps Script 웹 앱 주소 (…/exec)</label>
+      <input id="urlInput" type="url" inputmode="url" spellcheck="false" placeholder="https://script.google.com/macros/s/AKfy…/exec" />
+      <button class="btn ghost" id="urlSave" type="button" style="margin-top:8px">주소 저장</button>
+      <p class="hint">정산기(index.html)·인사관리(hr.html)와 같은 Apps Script 주소를 넣어 주세요. 비밀번호는 서버에서만 확인합니다.</p>
+    </div>
+    <p class="locknote">비밀번호는 서버(Apps Script)에서 확인하고, 이 페이지에는 담기지 않습니다.<br>이 브라우저 탭을 닫으면 다시 잠깁니다.</p>
+  </div>
+</div>
+
+<div id="app"></div>
+
+<script src="ban-sheet.js"></script>
+<script>
+/* 웹판 저장소 — 오더는 이 브라우저 + 구글 시트(반장 웹 Apps Script)에, 출결은 반장 웹 시트에서. */
+window.ORDER_HOST = (function () {
+  var SHEET_URL = (window.BanSheet && window.BanSheet.URL) ||
+    "https://script.google.com/macros/s/AKfycbzV0zj7gdTfVVSrjfmE1OmZBbB65nhtCBqWyj1pc7iLVIL2u_LKusrCOyVOfwwtswSCgQ/exec";
+  var K_TYPES = "orderTypes_v1", K_CFG = "orderConfig_v1";
+  var warned = false;
+
+  function ls(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function planKey(date, mode) { return "orderPlan_v1:" + date + ":" + mode; }
+
+  function warn(msg) {
+    if (warned) return;
+    warned = true;
+    if (window.ORDER_TOAST) window.ORDER_TOAST(msg);
+  }
+
+  /* 반장 웹 시트에서 그날 출결(번호별 상태) */
+  function loadAttendance(date) {
+    var out = { ok: false, available_u: [], available_b: [], excluded: [], staff: [] };
+    var all = function () {
+      out.available_u = []; out.available_b = [];
+      for (var i = 1; i <= 21; i++) out.available_u.push(i);
+      for (var j = 1; j <= 89; j++) out.available_b.push(j);
+    };
+    if (!window.BanSheet) { all(); return Promise.resolve(out); }
+    return window.BanSheet.fetchDay(date, 12000).then(function (day) {
+      var st = (day && day.status) || {};
+      var NONPAID = { inj: 1, ind: 1, sick: 1, out: 1, disc: 1 };
+      var label = window.BanSheet.STATUS_LABEL || {};
+      function put(kind, n, k) {
+        if (!k || k === "in") { (kind === "u" ? out.available_u : out.available_b).push(n); return; }
+        out.excluded.push({
+          kind: kind, num: n,
+          status: label[k] || k,
+          cls: NONPAID[k] ? "nonpaid" : (k === "dang" || k === "budang" || k === "oehang" ? "duty" : "paid")
+        });
+      }
+      for (var n = 1; n <= 21; n++) put("u", n, st["u" + n]);
+      for (var m = 1; m <= 89; m++) put("b", m, st["b" + m]);
+      out.ok = !!(day && day.bansWith && day.bansWith.length);
+      return out;
+    }).catch(function () { all(); return out; });
+  }
+
+  /* 구글 시트의 오더(웹·미니앱 공용) */
+  function sheetPull(date, mode) {
+    var key = "order_plan|" + date + "|" + mode;
+    return fetch(SHEET_URL + (_q() ), { method: "GET", cache: "no-store", redirect: "follow" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var recs = (j && j.records) || [];
+        for (var i = 0; i < recs.length; i++) {
+          if (recs[i].key === key) {
+            var d = recs[i].data || {};
+            return {
+              orders: d.orders || [], settings: d.settings || {}, saved: true,
+              at: Date.parse(recs[i].updated_at || "") || 0,
+              updated_at: recs[i].updated_at || ""
+            };
+          }
+        }
+        return null;
+      })
+      .catch(function () { return null; });
+  }
+  function _q() { return "?_=" + Date.now(); }
+
+  function sheetPush(date, mode, orders, settings) {
+    var body = {
+      work_date: date, ban: mode, kind: "order_plan",
+      data: { orders: orders, settings: settings, at: new Date().toISOString() }
+    };
+    return fetch(SHEET_URL, {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body), redirect: "follow", cache: "no-store"
+    }).then(function (r) { return r.json(); })
+      .then(function (j) { return !!(j && j.ok); })
+      .catch(function () { return false; });
+  }
+
+  return {
+    loadState: function (date, mode) {
+      return loadAttendance(date).then(function (att) {
+        var local = ls(planKey(date, mode), null);
+        return sheetPull(date, mode).then(function (sp) {
+          var plan = local;
+          var synced = false;
+          if (sp && (!local || (sp.at || 0) >= (local.at || 0))) { plan = sp; synced = !!sp.orders.length || !local; }
+          if (plan) lsSet(planKey(date, mode), plan);
+          return {
+            ok: true, date: date, mode: mode, attendance: att,
+            plan: plan || { orders: [], settings: {}, saved: false },
+            meta: { types: ls(K_TYPES, []), config: ls(K_CFG, { roroSigU: [], roroSigB: [] }) },
+            synced_from_sheet: synced
+          };
+        });
+      });
+    },
+
+    savePlan: function (date, mode, orders, settings) {
+      lsSet(planKey(date, mode), { orders: orders, settings: settings, at: Date.now(), saved: true });
+      return sheetPush(date, mode, orders, settings).then(function (ok) {
+        if (!ok) warn("이 브라우저에는 저장됐습니다 · 구글 시트 동기화는 실패");
+        return true;
+      });
+    },
+
+    saveType: function (t) {
+      var list = ls(K_TYPES, []);
+      list = list.filter(function (x) { return x.name !== t.name; });
+      list.push({ name: t.name, u: Number(t.u) || 0, b: Number(t.b) || 0 });
+      lsSet(K_TYPES, list);
+      return Promise.resolve(list);
+    },
+
+    saveConfig: function (cfg) {
+      lsSet(K_CFG, cfg);
+      return Promise.resolve(cfg);
+    }
+  };
+})();
+
+/* ══════════ 잠금 — Apps Script 서버 검증 (정산기와 같은 방식) ══════════ */
+(function () {
+  var HR_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNUbMyLNcHmiD6IXVzky2HUTnzETwiOivnc4GS5y4gWKmdRN4iMzNJPzFWk20_d8ri/exec";
+  var LS_LOCK_URL = "pw_script_url_v1";
+  var SS_SESSION = "order_session_v1";
+  var booted = false, busy = false;
+  var $ = function (id) { return document.getElementById(id); };
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function sesRead() { try { return sessionStorage.getItem(SS_SESSION); } catch (e) { return null; } }
+  function sesWrite(v) { try { sessionStorage.setItem(SS_SESSION, v); } catch (e) {} }
+  function lockUrl() { var u = read(LS_LOCK_URL); return (u && u.trim()) ? u.trim() : HR_SCRIPT_URL; }
+
+  function serverVerify(pin) {
+    var url = lockUrl();
+    if (!url) throw Object.assign(new Error("웹 앱 주소가 설정되지 않았습니다"), { code: "no_url" });
+    var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 25000) : null;
+    return fetch(url, {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "ping_admin", scope: "admin", pin: pin }),
+      redirect: "follow", cache: "no-store", signal: ctl ? ctl.signal : undefined
+    }).then(function (res) { return res.text(); }).then(function (txt) {
+      if (timer) clearTimeout(timer);
+      var j = null;
+      try { j = JSON.parse(txt); } catch (e) {}
+      if (!j || typeof j !== "object") throw Object.assign(new Error("서버 응답을 읽지 못했습니다 (배포 권한을 “모든 사용자”로 확인해 주세요)"), { code: "bad_response" });
+      if (j.ok !== true) {
+        if (j.error === "unauthorized") throw Object.assign(new Error("비밀번호가 맞지 않습니다"), { code: "unauthorized" });
+        throw Object.assign(new Error(j.message || j.error || "서버가 확인하지 못했습니다"), { code: "fail" });
+      }
+      return j;
+    }).catch(function (err) {
+      if (timer) clearTimeout(timer);
+      if (err && err.code && typeof err.code === "string") throw err;
+      var aborted = err && (err.name === "AbortError" || err.code === 20);
+      throw Object.assign(new Error(aborted ? "응답이 너무 늦습니다. 잠시 뒤 다시 시도해 주세요" : "서버에 닿지 못했습니다. 통신 상태를 확인해 주세요"), { code: "network" });
+    });
+  }
+
+  function showLock(msg, ok) {
+    $("lock").hidden = false;
+    document.body.classList.add("locked");
+    busy = false;
+    $("enterBtn").disabled = false;
+    $("enterBtn").textContent = "입장";
+    $("urlInput").value = lockUrl();
+    $("setup").hidden = true;
+    $("lockErr").textContent = msg || "";
+    $("lockErr").className = "lockerr" + (ok ? " ok" : "");
+    setTimeout(function () { try { $("pin").focus(); } catch (e) {} }, 120);
+  }
+  function afterUnlock() {
+    $("lock").hidden = true;
+    document.body.classList.remove("locked");
+    if (booted) return;
+    booted = true;
+    if (window.ORDER_BOOT) window.ORDER_BOOT();
+  }
+  function unlock(e) {
+    if (e) e.preventDefault();
+    if (busy) return;
+    var pin = ($("pin").value || "").trim();
+    if (!lockUrl()) { $("setup").hidden = false; $("lockErr").textContent = "먼저 웹 앱 주소를 넣어 주세요"; return; }
+    if (!pin) { $("lockErr").textContent = "비밀번호를 입력해 주세요"; $("pin").focus(); return; }
+    busy = true;
+    $("enterBtn").disabled = true; $("enterBtn").textContent = "확인 중…";
+    $("lockErr").textContent = "";
+    serverVerify(pin).then(function () {
+      sesWrite(JSON.stringify({ pin: pin, url: lockUrl() }));
+      $("pin").value = "";
+      afterUnlock();
+    }).catch(function (err) {
+      $("lockCard").classList.remove("shake");
+      void $("lockCard").offsetWidth;
+      $("lockCard").classList.add("shake");
+      $("lockErr").textContent = (err && err.message) ? err.message : "확인하지 못했습니다";
+      $("pin").value = "";
+      try { $("pin").focus(); } catch (e) {}
+    }).then(function () {
+      busy = false;
+      $("enterBtn").disabled = false; $("enterBtn").textContent = "입장";
+    });
+  }
+
+  $("lockForm").addEventListener("submit", unlock);
+  $("setupToggle").addEventListener("click", function () {
+    $("setup").hidden = !$("setup").hidden;
+    if (!$("setup").hidden) $("urlInput").focus();
+  });
+  $("urlSave").addEventListener("click", function () {
+    var v = ($("urlInput").value || "").trim();
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/exec/.test(v)) {
+      $("lockErr").textContent = "…/exec 로 끝나는 웹 앱 주소를 넣어 주세요";
+      $("lockErr").className = "lockerr";
+      return;
+    }
+    write(LS_LOCK_URL, v);
+    $("setup").hidden = true;
+    $("lockErr").textContent = "주소를 저장했습니다. 비밀번호를 입력해 주세요";
+    $("lockErr").className = "lockerr ok";
+    $("pin").focus();
+  });
+
+  (function bootLock() {
+    var saved = null;
+    try { saved = JSON.parse(sesRead() || "null"); } catch (e) {}
+    if (saved && saved.pin) {
+      afterUnlock();
+      serverVerify(saved.pin).catch(function (err) {
+        if (err && err.code === "unauthorized") { booted = false; showLock("다시 로그인해 주세요"); }
+      });
+      return;
+    }
+    showLock("");
+  })();
+})();
+</script>
+<script src="order-core.js"></script>
+</body>
+</html>
