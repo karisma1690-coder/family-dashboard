@@ -3123,7 +3123,8 @@ function sesRead(k){ try{ return sessionStorage.getItem(k); }catch(e){ return nu
 function sesDel(k){ try{ sessionStorage.removeItem(k); }catch(e){} }
 function lockUrl(){ const u = lockRead(LS_LOCK_URL); return (u && u.trim()) ? u.trim() : HR_SCRIPT_URL; }
 
-/* hr.html 과 같은 Apps Script — pin 만 서버에서 확인하고, 회원 데이터는 가져오지 않는다(ping) */
+/* hr.html 과 같은 Apps Script — pin 만 서버에서 확인하고, 회원 데이터는 가져오지 않는다(ping_admin)
+   정산기는 총무용 비번(admin)만 통과합니다. 반장웹 비번은 서버가 거부합니다. */
 async function serverVerify(pin){
   const url = lockUrl();
   if(!url) throw Object.assign(new Error('웹 앱 주소가 설정되지 않았습니다'), {code:'no_url'});
@@ -3133,7 +3134,7 @@ async function serverVerify(pin){
     const res = await fetch(url, {
       method:'POST',
       headers:{ 'Content-Type':'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action:'ping', pin: pin }),
+      body: JSON.stringify({ action:'ping_admin', scope:'admin', pin: pin }),
       redirect:'follow', cache:'no-store',
       signal: ctl ? ctl.signal : undefined
     });
