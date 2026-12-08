@@ -313,11 +313,18 @@ Styles.prototype.xml = function(){
 
 /* ── 한 장(시트) 그리기 ── */
 var COL_NO = 1, COL_NAME = 2, COL_DAY0 = 3;
+/* 오른쪽 확인란·집계 칸은 폭이 같은 여섯 칸으로 나눕니다.
+   출근일수 | 결근 | 비고(4칸 병합) 이고, 확인란 3칸은 두 칸씩 묶어
+   반장 = 확인란1+2, 총무 = 3+4, 소장 = 5+6 → 세 칸이 정확히 같은 폭·같은 간격이 됩니다. */
+var CONF_W = 6.5;                 /* 여섯 칸 공통 열 너비(글자 수) */
+var STAMP_PX = 40;                /* 확인란 안 도장 크기(픽셀) */
+function colPx(w){ return Math.round(w * 7) + 5; }
 
 function buildSheet(model, S, ctx, sheetIndex){
   var D = model.days.length;
   var colWork = COL_DAY0 + D, colAbsent = colWork + 1, colNote = colWork + 2;
-  var lastCol = colNote;
+  var colNoteEnd = colNote + 3;                   /* 비고는 4칸 병합 */
+  var lastCol = colNoteEnd;                       /* 표의 오른쪽 끝 */
   var legendSwatch = lastCol + 2, legendLabel = lastCol + 3;
   var rows = [];                       /* rows[r] = {h, cells:{c: {v,t,s}}} */
 
@@ -332,6 +339,7 @@ function buildSheet(model, S, ctx, sheetIndex){
   var sConfH   = S.xf(S.font(8, false, TONE.muted), S.fill(TONE.headBg), S.border('thin'), 'center', 'center');
   var sConf    = S.xf(S.font(8, true, TONE.headText), S.fill(TONE.wdBg), S.border('thin'), 'center', 'top', true);
   var sHead    = S.xf(S.font(9, true, TONE.headText), S.fill(TONE.headBg), S.border('thin'), 'center', 'center');
+  var sHeadW   = S.xf(S.font(9, true, TONE.headText), S.fill(TONE.headBg), S.border('thin'), 'center', 'center', true);
   var sHeadSat = S.xf(S.font(9, true, TONE.sat), S.fill(TONE.headBg), S.border('thin'), 'center', 'center');
   var sHeadSun = S.xf(S.font(9, true, TONE.sun), S.fill(TONE.headBg), S.border('thin'), 'center', 'center');
   var sWd      = S.xf(S.font(8, false, TONE.muted), S.fill(TONE.wdBg), S.border('thin'), 'center', 'center');
@@ -359,22 +367,23 @@ function buildSheet(model, S, ctx, sheetIndex){
   for(var c1 = 2; c1 <= COL_DAY0 - 1 + D; c1++) put(1, c1, '', sTitle);
   rowH(1, 34);
 
-  /* 1행 오른쪽 확인란 머리 */
-  put(1, colWork, '확인란', sConfH, 'str');
-  put(1, colAbsent, '', sConfH);
-  put(1, colNote, '', sConfH);
+  /* 1행 오른쪽 확인란 머리 — 여섯 칸 전체 */
+  for(var c2 = colWork; c2 <= colNoteEnd; c2++) put(1, c2, c2 === colWork ? '확인란' : '', sConfH, 'str');
 
-  /* 2행 확인란 — 반장·총무·소장 */
+  /* 2행 확인란 — 반장·총무·소장 (두 칸씩 병합해 세 칸을 똑같은 폭으로) */
   var boxes = [
-    {c:colWork,   role:'반장', name:model.stamps.leader || '', ref:model.stamps.leader || ''},
-    {c:colAbsent, role:'총무', name:model.stamps.chief || '서성영', ref:model.stamps.chief || ''},
-    {c:colNote,   role:'소장', name:model.stamps.director || '윤정민', ref:model.stamps.director || ''}
+    {c:colWork,     role:'반장', name:model.stamps.leader || '', ref:model.stamps.leader || ''},
+    {c:colNote,     role:'총무', name:model.stamps.chief || '서성영', ref:model.stamps.chief || ''},
+    {c:colNote + 2, role:'소장', name:model.stamps.director || '윤정민', ref:model.stamps.director || ''}
   ];
   boxes.forEach(function(b){
     put(2, b.c, b.role + '\n' + b.name, sConf, 'str');
+    put(2, b.c + 1, '', sConf);
     b.row = 2;
+    b.wpx = colPx(CONF_W) * 2 + 1;
+    b.sizePx = STAMP_PX;
   });
-  rowH(2, 54);
+  rowH(2, 66);
 
   /* 3~4행 날짜 머리 */
   put(3, COL_NO, '번호', sHead, 'str');
@@ -386,9 +395,12 @@ function buildSheet(model, S, ctx, sheetIndex){
     put(3, c, d.d, d.sun ? sHeadSun : d.sat ? sHeadSat : sHead, 'num');
     put(4, c, d.wd, d.sun ? sWdSun : d.sat ? sWdSat : sWd, 'str');
   });
-  put(3, colWork, '출근일수', sHead, 'str'); put(4, colWork, '', sHead);
+  put(3, colWork, '출근\n일수', sHeadW, 'str'); put(4, colWork, '', sHeadW);
   put(3, colAbsent, '결근', sHead, 'str');  put(4, colAbsent, '', sHead);
-  put(3, colNote, '비고', sHead, 'str');    put(4, colNote, '', sHead);
+  for(var cn = colNote; cn <= colNoteEnd; cn++){
+    put(3, cn, cn === colNote ? '비고' : '', sHead, 'str');
+    put(4, cn, '', sHead);
+  }
   rowH(3, 16); rowH(4, 15);
 
   /* 5행부터 명단 */
@@ -404,7 +416,7 @@ function buildSheet(model, S, ctx, sheetIndex){
     });
     put(r, colWork, m.work, sCount, 'num');
     put(r, colAbsent, m.absent, sCount, 'num');
-    put(r, colNote, m.note, sNote, 'str');
+    for(var cn2 = colNote; cn2 <= colNoteEnd; cn2++) put(r, cn2, cn2 === colNote ? m.note : '', sNote, 'str');
     rowH(r, 15);
     r++;
   });
@@ -416,6 +428,7 @@ function buildSheet(model, S, ctx, sheetIndex){
     noteTxt += '  기록이 없는 날: ' + rangeText(model.unknown) + '일';
   }
   put(noteRow, COL_NO, noteTxt, sNoteTxt, 'str');
+  for(var cn3 = COL_NO + 1; cn3 <= lastCol; cn3++) put(noteRow, cn3, '', sNoteTxt);
   rowH(noteRow, 14);
 
   /* 범례 */
@@ -440,9 +453,7 @@ function buildSheet(model, S, ctx, sheetIndex){
     '<col min="1" max="1" width="4.3" customWidth="1"/>' +
     '<col min="2" max="2" width="10.5" customWidth="1"/>' +
     '<col min="' + COL_DAY0 + '" max="' + (COL_DAY0 + D - 1) + '" width="2.9" customWidth="1"/>' +
-    '<col min="' + colWork + '" max="' + colWork + '" width="7.5" customWidth="1"/>' +
-    '<col min="' + colAbsent + '" max="' + colAbsent + '" width="6.3" customWidth="1"/>' +
-    '<col min="' + colNote + '" max="' + colNote + '" width="20" customWidth="1"/>' +
+    '<col min="' + colWork + '" max="' + colNoteEnd + '" width="' + CONF_W + '" customWidth="1"/>' +
     '<col min="' + legendSwatch + '" max="' + legendSwatch + '" width="3.4" customWidth="1"/>' +
     '<col min="' + legendLabel + '" max="' + legendLabel + '" width="14" customWidth="1"/>' +
     '</cols>');
@@ -467,34 +478,40 @@ function buildSheet(model, S, ctx, sheetIndex){
 
   /* 병합 */
   var merges = ['A1:' + colName(COL_DAY0 + D - 1) + '1'];
-  merges.push(colName(colWork) + '1:' + colName(colNote) + '1');
+  merges.push(colName(colWork) + '1:' + colName(colNoteEnd) + '1');       /* 확인란 머리 */
   merges.push(colName(COL_NO) + '3:' + colName(COL_NO) + '4');
   merges.push(colName(COL_NAME) + '3:' + colName(COL_NAME) + '4');
   merges.push(colName(colWork) + '3:' + colName(colWork) + '4');
   merges.push(colName(colAbsent) + '3:' + colName(colAbsent) + '4');
-  merges.push(colName(colNote) + '3:' + colName(colNote) + '4');
+  merges.push(colName(colNote) + '3:' + colName(colNoteEnd) + '4');        /* 비고 머리 */
   merges.push(colName(COL_NO) + noteRow + ':' + colName(lastCol) + noteRow);
+  boxes.forEach(function(b){                                              /* 확인란 3칸 */
+    merges.push(colName(b.c) + '2:' + colName(b.c + 1) + '2');
+  });
+  model.members.forEach(function(m, mi){                                  /* 줄마다 비고 */
+    var rr = 5 + mi;
+    merges.push(colName(colNote) + rr + ':' + colName(colNoteEnd) + rr);
+  });
   xml.push('<mergeCells count="' + merges.length + '">' + merges.map(function(m){ return '<mergeCell ref="' + m + '"/>'; }).join('') + '</mergeCells>');
   xml.push('<pageMargins left="0.25" right="0.25" top="0.35" bottom="0.35" header="0.2" footer="0.2"/>');
   xml.push('<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="1"/>');
   xml.push('__DRAWING__');
   xml.push('</worksheet>');
 
-  return {xml:xml.join(''), boxes:boxes,
-          widths:(function(){ var w = {}; w[colWork] = 7.5; w[colAbsent] = 6.3; w[colNote] = 20; return w; })()};
+  return {xml:xml.join(''), boxes:boxes};
 }
 
 /* ── 그림(도장) ── */
-function drawingXml(boxes, relIds, widths){
-  var px = function(w){ return Math.round(w * 7 + 5); };     /* 엑셀 열 너비 → 픽셀(근사) */
+function drawingXml(boxes, relIds){
   var anchors = boxes.map(function(b, i){
-    var wpx = px(widths[b.c] || 7), sizePx = 40;
-    var offX = Math.max(2, Math.round((wpx - sizePx) / 2));
+    var wpx = b.wpx || (colPx(CONF_W) * 2), sizePx = b.sizePx || STAMP_PX;
+    var offX = Math.max(1, Math.round((wpx - sizePx) / 2));
+    var offY = 23;                                        /* 위 두 줄(반장·이름) 아래 */
     var emu = function(p){ return Math.round(p * 9525); };
     var ext = emu(sizePx);
     return '<xdr:oneCellAnchor>' +
       '<xdr:from><xdr:col>' + (b.c - 1) + '</xdr:col><xdr:colOff>' + emu(offX) + '</xdr:colOff>' +
-      '<xdr:row>' + (b.row - 1) + '</xdr:row><xdr:rowOff>' + emu(26) + '</xdr:rowOff></xdr:from>' +
+      '<xdr:row>' + (b.row - 1) + '</xdr:row><xdr:rowOff>' + emu(offY) + '</xdr:rowOff></xdr:from>' +
       '<xdr:ext cx="' + ext + '" cy="' + ext + '"/>' +
       '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="' + (i + 2) + '" name="도장' + (i + 1) + '"/>' +
       '<xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>' +
@@ -541,7 +558,7 @@ function xlsx(models){
         boxInfo.map(function(b){
           return '<Relationship Id="' + b.relId + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/' + b.mediaName + '"/>';
         }).join('') + '</Relationships>';
-      drawings.push({name:'xl/drawings/drawing' + sheetNo + '.xml', xml:drawingXml(boxInfo, boxInfo.map(function(b){ return b.relId; }), sheet.widths)});
+      drawings.push({name:'xl/drawings/drawing' + sheetNo + '.xml', xml:drawingXml(boxInfo, boxInfo.map(function(b){ return b.relId; }))});
       drawings.push({name:'xl/drawings/_rels/drawing' + sheetNo + '.xml.rels', xml:relXml});
       sheetParts.push({name:'xl/worksheets/_rels/sheet' + sheetNo + '.xml.rels',
         xml:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +

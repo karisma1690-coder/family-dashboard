@@ -347,10 +347,10 @@ body.ms-wide main{max-width:1240px}
 .msT th,.msT td{border:1px solid #cbd5e1;padding:0;height:16px;text-align:center;vertical-align:middle;font-weight:600;white-space:nowrap;overflow:hidden}
 .msT .msTitle{background:#3b6ea5;color:#fff;font-size:15px;font-weight:800;letter-spacing:.03em;height:34px;white-space:nowrap}
 .msT .msConfH{font-size:8px;font-weight:700;background:#f1f5f9;color:#475569;height:14px}
-.msT .msConf{position:relative;height:56px;vertical-align:top;font-size:7.5px;line-height:1.1;font-weight:700;background:#f8fafc;color:#1e293b}
-.msT .msConf .r{display:block;text-align:center;padding-top:1px;color:#475569;font-size:7px}
+.msT .msConf{position:relative;height:66px;vertical-align:top;font-size:7.5px;line-height:1.1;font-weight:700;background:#f8fafc;color:#1e293b}
+.msT .msConf .r{display:block;text-align:center;padding-top:2px;color:#475569;font-size:7px}
 .msT .msConf .n{display:block;text-align:center;font-size:7.5px;font-weight:800}
-.msStamp{position:absolute;left:50%;top:25px;width:32px;height:32px;transform:translateX(-50%);opacity:.9;mix-blend-mode:multiply}
+.msStamp{position:absolute;left:50%;top:23px;width:40px;height:40px;transform:translateX(-50%);opacity:.92;mix-blend-mode:multiply}
 .msT thead tr:nth-child(3) th{background:#f1f5f9;color:#334155;font-weight:800}
 .msT thead tr:nth-child(4) th{background:#f8fafc;color:#475569;font-weight:700}
 .msT .sat{color:#2563eb}
@@ -1268,14 +1268,17 @@ function msPageHTML(m){
   const D = m.days.length;
   const meta = k => MonthSheet.ST[k] || MonthSheet.ST.in;
   let h = '<div class="msPage"><div class="msFlex"><table class="msT">';
+  /* 오른쪽 여섯 칸은 폭을 똑같이 나눕니다 — 출근일수·결근·비고(4칸),
+     확인란 3칸은 두 칸씩 묶어 반장·총무·소장이 같은 폭·같은 간격이 됩니다. */
   h += '<colgroup><col style="width:26px"><col style="width:66px">';
   for(let i = 0; i < D; i++) h += '<col style="width:18px">';
-  h += '<col style="width:34px"><col style="width:30px"><col style="width:104px"></colgroup>';
+  for(let i = 0; i < 6; i++) h += '<col style="width:34px">';
+  h += '</colgroup>';
   h += '<thead><tr><th class="msTitle" colspan="' + (D + 2) + '" rowspan="2">' + m.title + '</th>' +
-       '<th class="msConfH" colspan="3">확인란</th></tr><tr>';
+       '<th class="msConfH" colspan="6">확인란</th></tr><tr>';
   [['반장', m.stamps.leader], ['총무', m.stamps.chief], ['소장', m.stamps.director]].forEach(function(pair){
     const nm = pair[1] || '', img = MonthSheet.stamp(nm);
-    h += '<th class="msConf"><span class="r">' + pair[0] + '</span>' +
+    h += '<th class="msConf" colspan="2"><span class="r">' + pair[0] + '</span>' +
          (img ? '<img class="msStamp" src="' + img + '" alt="' + nm + ' 도장">' : '') +
          '<span class="n">' + nm + '</span></th>';
   });
@@ -1283,7 +1286,7 @@ function msPageHTML(m){
   m.days.forEach(d => {
     h += '<th class="' + (d.sat ? 'sat' : d.sun ? 'sun' : '') + '">' + d.d + '</th>';
   });
-  h += '<th rowspan="2">출근<br>일수</th><th rowspan="2">결근</th><th rowspan="2">비고</th></tr><tr>';
+  h += '<th rowspan="2">출근<br>일수</th><th rowspan="2">결근</th><th rowspan="2" colspan="4">비고</th></tr><tr>';
   m.days.forEach(d => {
     h += '<th class="' + (d.sat ? 'sat' : d.sun ? 'sun' : '') + '">' + d.wd + '</th>';
   });
@@ -1295,9 +1298,9 @@ function msPageHTML(m){
       const mt = meta(s);
       h += '<td' + (mt.fill ? ' style="background:#' + mt.fill + '"' : '') + '>' + mt.mark + '</td>';
     });
-    h += '<td class="wk">' + mm.work + '</td><td class="wk">' + mm.absent + '</td><td class="nt">' + (mm.note || '') + '</td></tr>';
+    h += '<td class="wk">' + mm.work + '</td><td class="wk">' + mm.absent + '</td><td class="nt" colspan="4">' + (mm.note || '') + '</td></tr>';
   });
-  h += '<tr class="msFoot"><td colspan="' + (D + 5) + '">※ ○ = 출근(당직 포함) · X = 결근·사유별 색 · 출근일수는 ○ 날짜 수이고, 유급휴가(휴가·근속휴가·경조사·퇴직여행·해외휴가·교육)는 결근에 넣지 않습니다.' +
+  h += '<tr class="msFoot"><td colspan="' + (D + 8) + '">※ ○ = 출근(당직 포함) · X = 결근·사유별 색 · 출근일수는 ○ 날짜 수이고, 유급휴가(휴가·근속휴가·경조사·퇴직여행·해외휴가·교육)는 결근에 넣지 않습니다.' +
        (m.unknown.length ? '  기록이 없는 날: ' + MonthSheet.rangeText(m.unknown) + '일' : '') + '</td></tr>';
   h += '</tbody></table>';
   h += '<table class="msLegend">' + MonthSheet.LEGEND.map(l =>
