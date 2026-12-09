@@ -1388,10 +1388,59 @@
       '<button type="button" data-berth="' + c + '" class="' + (cur === c ? "on" : "") + '">' + c + "</button>").join("");
   }
 
+  // 시작시간 직접 입력 — 24시간 기준. 숫자만 쳐도 HH:MM 으로 읽는다 (1830 → 18:30, 630 → 06:30, 9 → 09:00)
+  const TIME24_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function parseTimeTyped(raw) {
+    const d = String(raw == null ? "" : raw).replace(/[^0-9]/g, "");
+    if (!d) return "";
+    let h, m;
+    if (d.length <= 2) { h = Number(d); m = 0; }
+    else if (d.length === 3) {
+      h = Number(d.slice(0, 1)); m = Number(d.slice(1, 3));
+      if (m > 59) { h = Number(d.slice(0, 2)); m = Number(d.slice(2, 3)) * 10; }
+    } else {
+      h = Number(d.slice(0, 2)); m = Number(d.slice(2, 4));
+    }
+    if (!(h >= 0 && h <= 23) || !(m >= 0 && m <= 59)) return "";
+    return pad2(h) + ":" + pad2(m);
+  }
+
+  function timeHuman(t) {
+    const mm = /^([0-9]{1,2}):([0-9]{2})$/.exec(String(t || ""));
+    if (!mm) return "";
+    const h = Number(mm[1]), mi = Number(mm[2]);
+    if (h > 23 || mi > 59) return "";
+    return (h < 12 ? "오전 " : "오후 ") + (h % 12 === 0 ? 12 : h % 12) + ":" + pad2(mi);
+  }
+
+  function currentTimeValue() {
+    const el = $("fTime");
+    const typed = el ? String(el.value || "") : "";
+    return parseTimeTyped(typed) || (TIME24_RE.test(F.time || "") ? F.time : "") || "08:00";
+  }
+
+  function syncTimePreview() {
+    const el = $("fTime"), pv = $("timePreview");
+    if (!pv) return;
+    const typed = el ? String(el.value || "").trim() : "";
+    const t = parseTimeTyped(typed);
+    const bad = !t;
+    const box = el && el.classList ? el : null;
+    if (box) box.classList.toggle("bad", bad && !!typed);
+    pv.classList.toggle("bad", bad);
+    if (!typed) pv.textContent = "시간 없음";
+    else if (bad) pv.textContent = "00:00 ~ 23:59";
+    else pv.textContent = timeHuman(t);
+  }
+
   function renderTimeChips() {
     document.querySelectorAll("#timeChips button").forEach((b) => {
       b.classList.toggle("on", b.dataset.time === F.time);
     });
+    syncTimePreview();
   }
 
   function renderFormTitle() {
@@ -1900,7 +1949,9 @@
   }
 
   function collectForm() {
-    const t = $("fTime").value || "08:00";
+    const t = currentTimeValue();
+    const tEl = $("fTime");
+    if (tEl) { tEl.value = t; tEl.classList.remove("bad"); }
     const midRows = (kindOf({ type: F.type }) === "mid") ? (F.midRows || []).map(normalizeMidRow) : [];
     const mid0 = midRows[0] || null;
     const o = {
@@ -2279,6 +2330,12 @@
         }
         return;
       }
+      if (el.id === "fTime") {
+        const t = parseTimeTyped(el.value);
+        if (t) F.time = t;
+        renderTimeChips();
+        return;
+      }
       if (el.id === "fStevedore") { F.stevedore = String(el.value || "").slice(0, 20); renderStevChips(); return; }
       if (el.id === "priU") { S.settings.priorityU = parseNums(el.value, U_MAX); renderAll(); scheduleSave(); }
       else if (el.id === "priB") { S.settings.priorityB = parseNums(el.value, B_MAX); renderAll(); scheduleSave(); }
@@ -2305,7 +2362,13 @@
         $("fBerth").value = "";
         renderBerthChips();
       }
-      else if (el.id === "fTime") { F.time = el.value; renderTimeChips(); }
+      else if (el.id === "fTime") {
+        const t = parseTimeTyped(el.value);
+        if (t) { F.time = t; el.value = t; }
+        else if (String(el.value || "").trim()) { el.value = F.time; toast("시간은 00:00 ~ 23:59 로 넣어 주세요"); }
+        else { el.value = F.time; }
+        renderTimeChips();
+      }
       else if (el.id === "shrinkToggle") { S.settings.shrink = el.checked; renderAll(); scheduleSave(); toast(el.checked ? "부족하면 가용인원에 맞춰 축소 배치합니다" : "축소 없이 부족 경고만 표시합니다"); }
       else if (el.dataset && el.dataset.exf && el.type === "checkbox") {
         const parts = el.dataset.exf.split(":");
@@ -2578,17 +2641,25 @@
         <div class="card-title" id="formTitle">오더 추가</div>
 
         <div class="field">
-          <label class="lbl">시작시간</label>
-          <div class="seg" id="timeChips">
+          <label class="lbl" for="fTime">시작시간 <span class="hint2">24시간 기준 · 숫자만 쳐도 됩니다</span></label>
+          <div class="seg timechips" id="timeChips">
+            <button type="button" data-time="06:00">06:00</button>
             <button type="button" data-time="07:00">07:00</button>
             <button type="button" data-time="08:00">08:00</button>
+            <button type="button" data-time="09:00">09:00</button>
+            <button type="button" data-time="10:00">10:00</button>
             <button type="button" data-time="13:00">13:00</button>
             <button type="button" data-time="15:00">15:00</button>
             <button type="button" data-time="17:00">17:00</button>
+            <button type="button" data-time="18:00">18:00</button>
             <button type="button" data-time="19:00">19:00</button>
             <button type="button" data-time="21:00">21:00</button>
           </div>
-          <input type="time" id="fTime" value="08:00" style="margin-top:6px" />
+          <div class="timerow">
+            <input type="text" id="fTime" class="timebox" value="08:00" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="예: 1830" aria-label="시작시간 직접 입력 (24시간)" />
+            <span class="timepreview" id="timePreview">오전 8:00</span>
+          </div>
+          <div class="note-mini" id="timeHint"><b>1830</b>처럼 숫자만 쳐도 <b>18:30</b>으로 맞춰집니다. <b>630</b> → 06:30 · <b>9</b> → 09:00 · <b>06:30</b> 그대로 입력도 됩니다.</div>
         </div>
 
         <div class="field">
@@ -2871,6 +2942,13 @@
   .seg button{font-family:inherit;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;
     border:1px solid var(--border);background:var(--surface-2);color:var(--muted);cursor:pointer}
   .seg button.on{background:var(--fill);border-color:var(--fill);color:var(--fill-ink)}
+  .seg.timechips{gap:4px}
+  .seg.timechips button{font-size:12px;padding:7px 9px;min-width:52px}
+  .timerow{display:flex;align-items:center;gap:8px;margin-top:7px}
+  .timebox{flex:0 1 132px;text-align:center;font-size:17px;font-weight:800;letter-spacing:.6px}
+  .timebox.bad{border-color:var(--red);color:var(--red)}
+  .timepreview{font-size:12.5px;font-weight:700;color:var(--muted)}
+  .timepreview.bad{color:var(--red)}
   .seg.typechips button.cust{border-style:dashed}
   .seg.typechips button.new{color:var(--blue);border-color:var(--blue);background:transparent}
   .btn{font-family:inherit;font-size:13.5px;font-weight:800;border-radius:10px;padding:10px 14px;
