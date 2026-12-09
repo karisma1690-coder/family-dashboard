@@ -94,22 +94,76 @@
   function isGang(o) { return kindOf(o) === "gang"; }
 
   // 중기일용 — 세부사항 + 지게차 대수+추가일용 콤보(1+2 등)
+  //  지게차 1대당 반원 2명 → 필요 반원 = (지게차 대수 × 2) + 추가일용
+  const FORK_CREW = 2;
+  const MID_FORK_MAX = 6;                    // 본선중기 칩 1대~6대
+  const MID_YARD_COMBOS = ["1+1", "2+2", "3+3", "4+4"];   // 야적중기 대표
+  const MID_COMBOS = ["1+0", "1+1", "1+2", "2+1", "2+2"]; // 그 밖의 세부
+
   function parseCombo(s) {
     const m = String(s == null ? "" : s).match(/(\d+)\s*\+\s*(\d+)/);
     if (m) return { fork: clamp(Number(m[1]) || 0, 0, 9), extra: clamp(Number(m[2]) || 0, 0, 30) };
     return { fork: 1, extra: 1 };
   }
   function comboText(o) { const c = parseCombo(o && o.forkCombo); return c.fork + "+" + c.extra; }
-  function midName(o) {
-    const d = String((o && o.forkDetail) || "").trim();
+
+  // 한 줄 = {detail 세부, fork 지게차 대수, extra 추가일용, bagItem BAG 품명}
+  function midNeedOfRow(r) {
+    const f = Math.max(0, Number(r && r.fork) || 0);
+    const e = Math.max(0, Number(r && r.extra) || 0);
+    return f * FORK_CREW + e;
+  }
+  function normalizeMidRow(r) {
+    const src = r || {};
+    return {
+      detail: String(src.detail != null ? src.detail : (src.forkDetail || "")).trim().slice(0, 20),
+      fork: clamp(Number(src.fork) || 0, 0, 9),
+      extra: clamp(Number(src.extra) || 0, 0, 30),
+      bagItem: String(src.bagItem || "").trim().slice(0, 20)
+    };
+  }
+  function midRowsOf(o) {
+    const arr = (o && Array.isArray(o.midRows)) ? o.midRows : [];
+    if (arr.length) return arr.map(normalizeMidRow);
+    const c = parseCombo(o && o.forkCombo);
+    return [normalizeMidRow({
+      detail: String((o && o.forkDetail) || ""),
+      fork: c.fork, extra: c.extra,
+      bagItem: String((o && o.bagItem) || "")
+    })];
+  }
+  function midDetailLabel(r) {
+    const d = String((r && r.detail) || "").trim();
     if (!d) return "중기일용";
     if (/^BAG/i.test(d)) {
-      const item = String((o && o.bagItem) || "").trim();
+      const item = String((r && r.bagItem) || "").trim();
       return (item ? "(" + item + ")" : "") + d;
     }
     return d;
   }
-  function midLabel(o) { return midName(o) + " " + comboText(o); }
+  // 본선중기 2대 / 야적중기 1+1 / (요소)BAG상차 1+1
+  function midRowLabel(r) {
+    const f = Math.max(0, Number(r && r.fork) || 0);
+    const e = Math.max(0, Number(r && r.extra) || 0);
+    const combo = (e === 0 && f > 0) ? (f + "대") : (f + "+" + e);
+    return midDetailLabel(r) + " " + combo;
+  }
+  function midRowsLabel(rows) {
+    const list = (rows || []).filter((r) => midNeedOfRow(r) > 0);
+    const use = list.length ? list : (rows || []).slice(0, 1);
+    return use.map(midRowLabel).join(" + ") || "중기일용";
+  }
+  function midLabel(o) { return midRowsLabel(midRowsOf(o)); }
+  function midRowNote(r) {
+    const f = Math.max(0, Number(r && r.fork) || 0);
+    const e = Math.max(0, Number(r && r.extra) || 0);
+    return midDetailLabel(r) + " → 지게차 " + f + "대×" + FORK_CREW + "명 + 추가일용 " + e + "명 = 반 " + midNeedOfRow(r) + "명";
+  }
+  function midTotalNote(rows) {
+    let f = 0, e = 0, b = 0;
+    (rows || []).forEach((r) => { f += Math.max(0, Number(r.fork) || 0); e += Math.max(0, Number(r.extra) || 0); b += midNeedOfRow(r); });
+    return "합계 지게차 " + f + "대(반 " + (f * FORK_CREW) + "명) + 추가일용 " + e + "명 = 반 " + b + "명";
+  }
 
   // 톤수 표기 — 숫자만 넣으면 1,500t 로
   function tonText(t) {
@@ -235,8 +289,10 @@
     }
     if (kind === "coal") return { count: 1, u: 0, b: Math.max(0, Number(o.qty) || 10), hard: false, unit: "" };
     if (kind === "mid") {
-      const c = parseCombo(o.forkCombo);
-      return { count: 1, u: 0, b: c.fork + c.extra, hard: false, unit: "", fork: c.fork, extra: c.extra };
+      const rows = midRowsOf(o);
+      let b = 0;
+      rows.forEach((r) => { b += midNeedOfRow(r); });
+      return { count: 1, u: 0, b: b, hard: false, unit: "", midRows: rows };
     }
     if (kind === "manual") return { count: 1, u: Math.max(0, Number(o.mu) || 0), b: Math.max(0, Number(o.mb) || 0), hard: false, unit: "" };
     if (isCustom(o)) return { count: q, u: Math.max(0, Number(o.unitU) || 0), b: Math.max(0, Number(o.unitB) || 0), hard: true, unit: "수" };
@@ -267,6 +323,7 @@
       forkDetail: ex.forkDetail || "",
       forkCombo: ex.forkCombo || "1+1",
       bagItem: ex.bagItem || "",
+      midRows: (Array.isArray(ex.midRows) ? ex.midRows.map(normalizeMidRow) : []),
       extras: []
     });
   }
@@ -346,6 +403,12 @@
   function extraNoticeLines(ex) {
     const out = [];
     const nm = extraName(ex);
+    if (ex.midLines && ex.midLines.length) {
+      ex.midLines.forEach((ln) => {
+        out.push("＋ " + ln.name + " 반 " + (dot(ln.b) || "-") + (ln.miss > 0 ? " (" + ln.miss + "명 모자람)" : ""));
+      });
+      return out;
+    }
     if (ex.type === "coal") { out.push("＋ " + nm + " - " + (dot(ex.b) || "-")); return out; }
     if (ex.type === "gang" || kindOf(ex) === "gang") {
       ex.units.forEach((u) => {
@@ -482,9 +545,52 @@
 
     if (o.type === "roro") { allocRoro(o, row, qU, qB, shrink); return row; }
 
-    allocSpecInto(row, o, o, qU, qB, shrink);
-    (o.extras || []).forEach((ex) => allocSpecInto(row, o, mergeExtra(o, ex), qU, qB, shrink, ex));
+    if (kindOf(o) === "mid") allocMidRowsInto(row, o, qB, shrink, false);
+    else allocSpecInto(row, o, o, qU, qB, shrink);
+    (o.extras || []).forEach((ex) => {
+      const so = mergeExtra(o, ex);
+      if (kindOf(so) === "mid") allocMidRowsInto(row, so, qB, shrink, true, ex);
+      else allocSpecInto(row, o, so, qU, qB, shrink, ex);
+    });
     return row;
+  }
+
+  // 중기일용 — 줄마다 차례로 반원 번호를 받아 줄별 번호 구간을 남긴다.
+  function allocMidRowsInto(row, so, qB, shrink, isExtra, extra) {
+    const rows = midRowsOf(so);
+    const lines = [];
+    const all = [];
+    let needB = 0, cutB = 0, shortB = 0;
+    rows.forEach((r) => {
+      const need = midNeedOfRow(r);
+      if (!need) return;
+      const nums = qB.take(Math.min(need, qB.avail()));
+      const miss = need - nums.length;
+      needB += need;
+      nums.forEach((n) => all.push(n));
+      if (miss) { if (shrink) cutB += miss; else shortB += miss; }
+      lines.push({ name: midRowLabel(r), need: need, b: nums, miss: miss });
+    });
+    row.cutB += cutB; row.shortB += shortB;
+    if (isExtra) {
+      const first = rows[0] || {};
+      row.extras.push({
+        name: lines.length ? lines.map((l) => l.name).join(" + ") : "중기일용",
+        type: so.type, typeName: so.typeName || "",
+        forkDetail: first.detail || "", forkCombo: (Number(first.fork) || 0) + "+" + (Number(first.extra) || 0),
+        bagItem: first.bagItem || "", midRows: rows, midLines: lines,
+        u: [], b: all, units: [], gp: 0,
+        need: { u: 0, b: needB },
+        cutU: 0, cutB: cutB, shortU: 0, shortB: shortB
+      });
+      row.b = row.b.concat(all);
+    } else {
+      row.midLines = lines;
+      row.u = []; row.b = all;
+      row.mainU = []; row.mainB = all.slice();
+      row.gp = 0;
+      row.need = { u: 0, b: needB, count: 1 };
+    }
   }
 
   // 한 오더(기본 유형 + 추가 유형들)의 인원을 차례로 배정한다.
@@ -623,6 +729,25 @@
     return out;
   }
 
+  // 그날 마지막으로 배치된 번호 (시작번호에서 순환해 나가는 순서 기준). 배치가 없으면 null.
+  //  - 전일 미근무 우선 배정 번호는 순번 순환과 무관하므로 먼저 제외하고 본다.
+  function lastPlacedNo(assigned, start, max, pri) {
+    if (!assigned || !assigned.length) return null;
+    const pos = {};
+    for (let i = 0; i < max; i++) pos[((start - 1 + i) % max) + 1] = i;
+    const priSet = new Set(pri || []);
+    let last = -1, any = -1;
+    assigned.forEach((n) => {
+      const p = pos[n];
+      if (p == null) return;
+      if (p > any) any = p;
+      if (!priSet.has(n) && p > last) last = p;
+    });
+    const use = last >= 0 ? last : any;
+    if (use < 0) return null;
+    return ((start - 1 + use) % max) + 1;
+  }
+
   // 공지문·인쇄물의 미근무자(열외) 줄 — 그날 배치가 지나간 번호만
   function noticeExcl(r) {
     const usedU = [], usedB = [];
@@ -649,7 +774,9 @@
       groups[k].b.forEach((n) => { if (reachB.has(n)) exB.push(n); });
     });
     exU.sort((a, b) => a - b); exB.sort((a, b) => a - b);
-    return { keys, groups, exU, exB, reachU, reachB };
+    const lastU = lastPlacedNo(usedU, S.settings.startU, U_MAX, S.settings.priorityU);
+    const lastB = lastPlacedNo(usedB, S.settings.startB, B_MAX, S.settings.priorityB);
+    return { keys, groups, exU, exB, reachU, reachB, lastU, lastB };
   }
 
   function buildNotice() {
@@ -662,9 +789,9 @@
     const nx = noticeExcl(r);
     const keys = nx.keys, groups = nx.groups, reachU = nx.reachU, reachB = nx.reachB;
     const exU = nx.exU, exB = nx.exB;
-    // 첫 줄은 작업하는 인원 시작번호만. 열외 번호는 아래 사유별 줄에 따로 남긴다.
-    L.push("우: " + S.settings.startU + " ~");
-    L.push("반: " + S.settings.startB + " ~");
+    // 첫 줄은 작업하는 인원의 시작번호 ~ 그날 마지막 배치번호. 열외 번호는 아래 사유별 줄에 따로 남긴다.
+    L.push("우: " + (nx.lastU != null ? S.settings.startU + " ~ " + nx.lastU : "-"));
+    L.push("반: " + (nx.lastB != null ? S.settings.startB + " ~ " + nx.lastB : "-"));
     keys.forEach((k) => {
       const g = groups[k];
       const gu = g.u.filter((n) => reachU.has(n));
@@ -683,7 +810,7 @@
       const cg = cargoText(o);
       if (cg) head.push(cg);
       if (o.stevedore) head.push(o.stevedore);
-      head.push(typeLabel(o));
+      head.push(kindOf(o) === "mid" ? "중기일용" : typeLabel(o));
       if (o.prev) head.push("(전일 연속)");
       L.push(head.join(" · "));
 
@@ -699,6 +826,10 @@
           if (u.u.length) bits.push("우 " + dot(u.u));
           if (u.b.length) bits.push("반 " + dot(u.b));
           L.push("  " + u.no + "# " + (bits.join(" / ") || "-") + (o.withGp && isFork(o) ? " + GP" : ""));
+        });
+      } else if (kindOf(o) === "mid") {
+        (row.midLines || []).forEach((ln) => {
+          L.push("  " + ln.name + " 반 " + (dot(ln.b) || "-") + (ln.miss > 0 ? " (" + ln.miss + "명 모자람)" : ""));
         });
       } else if (o.type === "coal") {
         L.push("  석탄 복포 - " + (dot(row.mainB || row.b) || "-"));
@@ -943,28 +1074,134 @@
       (unit ? '<span class="stp-u">' + unit + "</span>" : "") + "</div>";
   }
 
-  function midFieldsHtml() {
-    const det = String(F.forkDetail || "");
-    const c = parseCombo(F.forkCombo);
+  // ── 중기일용 줄 편집기 (본선중기 한 줄 · 야적중기 한 줄 · 세부 각각 ＋) ──
+  function midDefaultFor(detail) {
+    const d = String(detail || "");
+    if (d === "본선중기") return { detail: d, fork: 1, extra: 0, bagItem: "" };
+    if (d === "야적중기") return { detail: d, fork: 1, extra: 1, bagItem: "" };
+    if (MID_DETAILS.indexOf(d) >= 0) return { detail: d, fork: 1, extra: 1, bagItem: "" };
+    return { detail: "", fork: 1, extra: 0, bagItem: "" };
+  }
+  function midArr(pfx) {
+    if (!pfx) { if (!Array.isArray(F.midRows)) F.midRows = []; return F.midRows; }
+    const x = (F.extras || [])[Number(String(pfx).replace(/^x/, ""))];
+    if (!x) return null;
+    if (!Array.isArray(x.midRows) || !x.midRows.length) x.midRows = midRowsOf(x);
+    return x.midRows;
+  }
+  function midRender(pfx) { if (!pfx) renderTypeFields(); else renderExtras(); }
+
+  function midSetDetail(pfx, i, detail) {
+    const rows = midArr(pfx);
+    const r = rows && rows[i];
+    if (!r) return;
+    if (detail === "__custom") {
+      if (MID_DETAILS.indexOf(r.detail) >= 0) r.detail = "";
+    } else {
+      r.detail = r.detail === detail ? "" : detail;
+      if (!/^BAG/i.test(r.detail)) r.bagItem = "";
+    }
+    midRender(pfx);
+  }
+  function midSetCombo(pfx, i, combo) {
+    const rows = midArr(pfx);
+    const r = rows && rows[i];
+    if (!r) return;
+    const c = parseCombo(combo);
+    r.fork = c.fork; r.extra = c.extra;
+    midRender(pfx);
+  }
+  function midStep(pfx, i, key, d) {
+    const rows = midArr(pfx);
+    const r = rows && rows[i];
+    if (!r) return;
+    if (key === "fork") r.fork = clamp((Number(r.fork) || 0) + d, 0, 9);
+    else r.extra = clamp((Number(r.extra) || 0) + d, 0, 30);
+    midRender(pfx);
+  }
+  function refreshMidNotes(pfx) {
+    const rows = midArr(pfx) || [];
+    rows.forEach((r, i) => {
+      const nm = document.getElementById("mname-" + pfx + "-" + i);
+      if (nm) nm.textContent = midRowLabel(r);
+      const nt = document.getElementById("mnote-" + pfx + "-" + i);
+      if (nt) nt.textContent = midRowNote(r);
+    });
+    const tot = document.getElementById("midTotal-" + pfx);
+    if (tot) tot.textContent = midTotalNote(rows);
+    if (pfx) {
+      const xi = Number(String(pfx).replace(/^x/, ""));
+      const x = (F.extras || [])[xi];
+      const rowEl = document.querySelector('.xrow[data-exrow="' + xi + '"] .xname');
+      if (x && rowEl) rowEl.textContent = "＋ " + extraName(x);
+      const nt = document.getElementById("exnote-" + xi);
+      if (x && nt) nt.textContent = extraNote(x);
+    }
+  }
+
+  function midComboChipsHtml(r, pfx, i) {
+    const det = String(r.detail || "");
+    const cur = (Number(r.fork) || 0) + "+" + (Number(r.extra) || 0);
+    let chips = [];
+    if (det === "본선중기") {
+      for (let n = 1; n <= MID_FORK_MAX; n++) chips.push({ v: n + "+0", t: n + "대" });
+    } else if (det === "야적중기") {
+      chips = MID_YARD_COMBOS.map((c) => ({ v: c, t: c }));
+    } else {
+      chips = MID_COMBOS.map((c) => ({ v: c, t: c }));
+    }
+    return chips.map((c) =>
+      '<button type="button" data-midcombo="' + pfx + "|" + i + "|" + c.v + '" class="' + (cur === c.v ? "on" : "") + '">' + c.t + "</button>").join("");
+  }
+
+  function midRowHtml(r, pfx, i) {
+    const det = String(r.detail || "");
+    const custom = (!!det && MID_DETAILS.indexOf(det) < 0) || !det;
     const isBag = /^BAG/i.test(det);
-    const custom = !!(F.midCustom || (det && MID_DETAILS.indexOf(det) < 0));
-    return '<label class="lbl">중기일용 세부사항</label>' +
-      '<div class="seg typechips" id="midChips">' +
-        MID_DETAILS.map((d) => '<button type="button" data-mid="' + d + '" class="' + (det === d ? "on" : "") + '">' + d + "</button>").join("") +
-        '<button type="button" data-mid="__custom" class="new ' + (custom ? "on" : "") + '">＋ 직접</button>' +
+    const f = Math.max(0, Number(r.fork) || 0), e = Math.max(0, Number(r.extra) || 0);
+    const stp = (key, label, val, max) =>
+      '<div class="stp"><span class="stp-l">' + esc(label) + '</span><div class="stepper">' +
+        '<button type="button" data-midstep="' + pfx + "|" + i + "|" + key + '|-1">−</button>' +
+        '<input type="number" inputmode="numeric" data-midf="' + pfx + "|" + i + "|" + key + '" value="' + val + '" min="0" max="' + max + '">' +
+        '<button type="button" data-midstep="' + pfx + "|" + i + "|" + key + '|1">+</button></div></div>';
+    return '<div class="mrow">' +
+      '<div class="mh"><span class="mn">' + (i + 1) + "줄</span>" +
+        '<span class="mt" id="mname-' + pfx + "-" + i + '">' + esc(midRowLabel(r)) + "</span>" +
+        '<button type="button" class="xdel" data-middel="' + pfx + "|" + i + '" aria-label="줄 빼기">✕</button>' +
       "</div>" +
-      (custom ? '<input type="text" id="fForkDetail" style="margin-top:6px" value="' + esc(det) + '" placeholder="세부사항 직접 입력 (예: 벌크중기)" maxlength="20">' : "") +
-      (isBag ? '<label class="lbl" style="margin-top:8px" for="fBagItem">품명</label>' +
-        '<input type="text" id="fBagItem" value="' + esc(F.bagItem || "") + '" placeholder="예: 요소" maxlength="20">' : "") +
-      '<div class="grid3" style="margin-top:8px">' +
-        stepperHtml("forkN", "지게차", c.fork, 0, 9, 1, "대") +
-        stepperHtml("dailyN", "추가일용", c.extra, 0, 30, 1, "명") +
+      '<div class="seg midchips">' +
+        MID_DETAILS.map((d) => '<button type="button" data-midchip="' + pfx + "|" + i + "|" + d + '" class="' + (det === d ? "on" : "") + '">' + d + "</button>").join("") +
+        '<button type="button" data-midchip="' + pfx + "|" + i + '|__custom" class="new ' + (custom ? "on" : "") + '">＋ 직접</button>' +
       "</div>" +
-      '<div class="seg" id="comboChips" style="margin-top:6px">' +
-        FORK_COMBOS.map((x) => '<button type="button" data-combo="' + x + '" class="' + ((c.fork + "+" + c.extra) === x ? "on" : "") + '">' + x + "</button>").join("") +
-      "</div>" +
-      '<div class="note-mini" id="midNote">' + esc(midName(F)) + " " + c.fork + "+" + c.extra +
-        " → 지게차 " + c.fork + "대 + 추가일용 " + c.extra + "명 = 반 " + (c.fork + c.extra) + "명</div>";
+      (custom ? '<input type="text" data-midf="' + pfx + "|" + i + '|detail" value="' + esc(det) + '" placeholder="세부 직접 입력 (예: 벌크중기)" maxlength="20" style="margin-top:6px">' : "") +
+      (isBag ? '<input type="text" data-midf="' + pfx + "|" + i + '|bagItem" value="' + esc(r.bagItem || "") + '" placeholder="품명 (예: 요소)" maxlength="20" style="margin-top:6px">' : "") +
+      '<div class="msteps">' + stp("fork", "지게차", f, 9) + stp("extra", "추가일용", e, 30) + "</div>" +
+      '<div class="seg mcombos">' + midComboChipsHtml(r, pfx, i) + "</div>" +
+      '<div class="mnote" id="mnote-' + pfx + "-" + i + '">' + esc(midRowNote(r)) + "</div>" +
+      "</div>";
+  }
+
+  function midRowsHtml(rows, pfx) {
+    if (!rows || !rows.length) return '<div class="note-mini">아래 버튼으로 중기일용 줄을 추가하세요.</div>';
+    return rows.map((r, i) => midRowHtml(r, pfx, i)).join("");
+  }
+
+  function midAddHtml(pfx) {
+    return '<div class="seg midadd">' +
+      MID_DETAILS.map((d) => '<button type="button" data-midadd="' + pfx + "|" + d + '">＋ ' + d + "</button>").join("") +
+      '<button type="button" data-midadd="' + pfx + '|__custom" class="new">＋ 직접</button>' +
+      "</div>";
+  }
+
+  function midBlockHtml(rows, pfx) {
+    return '<div class="midrows">' + midRowsHtml(rows, pfx) + "</div>" + midAddHtml(pfx) +
+      '<div class="mnote total" id="midTotal-' + pfx + '">' + esc(midTotalNote(rows)) + "</div>";
+  }
+
+  function midFieldsHtml() {
+    if (!Array.isArray(F.midRows)) F.midRows = [];
+    return '<label class="lbl">중기일용 줄 <span class="hint2">지게차 1대 = 반원 2명 · 줄마다 따로 번호</span></label>' +
+      midBlockHtml(F.midRows, "");
   }
 
   function renderTypeFields() {
@@ -1071,12 +1308,13 @@
       '<input type="text" data-exf="' + i + ":" + k + '" value="' + esc(val || "") + '" placeholder="' + esc(ph || "") +
       '"' + (w ? ' style="width:' + w + 'px"' : "") + "></label>";
     let fields = "";
+    let midBlock = "";
     const kind = kindOf(x);
     if (kind === "gang") {
       fields = num("qty", "갱 수", x.qty, 1, 6, "갱") + num("gangU", "갱당 윈치", x.gangU, 0, 6, "우") + num("gangB", "갱당 반원", x.gangB, 0, 20, "반");
     } else if (kind === "mid") {
-      fields = txt("forkDetail", "세부", x.forkDetail, "본선중기", 92) + txt("forkCombo", "지+일용", comboText(x), "1+2", 54);
-      if (/^BAG/i.test(String(x.forkDetail || ""))) fields += txt("bagItem", "품명", x.bagItem, "요소", 56);
+      const rows = (Array.isArray(x.midRows) && x.midRows.length) ? x.midRows : (x.midRows = midRowsOf(x));
+      midBlock = midBlockHtml(rows, "x" + i);
     } else if (kind === "fork") {
       fields = num("qty", "대수", x.qty, 1, 9, "대") +
         '<label class="exf chk"><input type="checkbox" data-exf="' + i + ':withGp"' + (x.withGp !== false ? " checked" : "") + "><span>GP 포함</span></label>";
@@ -1093,13 +1331,17 @@
       '<div class="xh"><span class="xname">＋ ' + esc(extraName(x)) + "</span>" +
         '<button type="button" class="xdel" data-extdel="' + i + '" aria-label="빼기">✕</button></div>' +
       '<div class="xf">' + fields + "</div>" +
-      '<div class="xnote" id="exnote-' + i + '">' + esc(extraNote(x)) + "</div></div>";
+      midBlock +
+      (kind === "mid" ? "" : '<div class="xnote" id="exnote-' + i + '">' + esc(extraNote(x)) + "</div>") + "</div>";
   }
 
   function extraNote(x) {
     const kind = kindOf(x);
     if (kind === "coal") return "석탄 복포 — 반원으로 " + (Number(x.qty) || 0) + "명 충원 (가용 한도까지)";
-    if (kind === "mid") return midName(x) + " " + comboText(x) + " — 지게차 " + parseCombo(x.forkCombo).fork + "대 + 추가일용 " + parseCombo(x.forkCombo).extra + "명 (반)";
+    if (kind === "mid") {
+      const rows = midRowsOf(x);
+      return midRowsLabel(rows) + " — " + midTotalNote(rows) + " (반)";
+    }
     const s = specOf(mergeExtra({ time: "08:00" }, x));
     const bits = [];
     if (s.u) bits.push("우 " + s.u * s.count);
@@ -1123,6 +1365,10 @@
     if (kind === "coal") ex.qty = 10;
     if (kind === "manual") { ex.mu = 0; ex.mb = 4; }
     if (kind === "gang") { ex.gangU = 2; ex.gangB = 6; }
+    if (kind === "mid") {
+      ex.midRows = [midDefaultFor("본선중기")];
+      ex.forkDetail = "본선중기"; ex.forkCombo = "1+0"; ex.bagItem = "";
+    }
     F.extras = (F.extras || []).concat([ex]);
     renderExtras();
   }
@@ -1236,6 +1482,12 @@
 
   function extrasUnitsHtml(list) {
     return list.map((ex) => {
+      if (ex.midLines && ex.midLines.length) {
+        return ex.midLines.map((ln) =>
+          '<div class="unit extra"><span class="un">＋' + esc(ln.name) + "</span>" +
+          (ln.b.length ? numsHtml(ln.b, "b") : '<span class="num dim">없음</span>') +
+          (ln.miss > 0 ? '<span class="miss">' + ln.miss + "명 모자람</span>" : "") + "</div>").join("");
+      }
       const line = (u, prefix) => {
         const bits = [];
         if (u.uNeed) bits.push('<span class="sep">우</span>' + (u.u.length ? numsHtml(u.u, "u") : '<span class="num dim">없음</span>'));
@@ -1258,7 +1510,12 @@
     const cut = row.cutU || row.cutB;
     let body = "";
 
-    if (kindOf(o) === "gang" || kindOf(o) === "fork" || isCustom(o)) {
+    if (kindOf(o) === "mid") {
+      body = '<div class="units">' + (row.midLines || []).map((ln) =>
+        '<div class="unit mid"><span class="un">' + esc(ln.name) + "</span>" +
+        (ln.b.length ? numsHtml(ln.b, "b") : '<span class="num dim">없음</span>') +
+        (ln.miss > 0 ? '<span class="miss">' + ln.miss + "명 모자람</span>" : "") + "</div>").join("") + "</div>";
+    } else if (kindOf(o) === "gang" || kindOf(o) === "fork" || isCustom(o)) {
       body = '<div class="units">' + row.units.map((u) => {
         const bits = [];
         if (u.uNeed) bits.push('<span class="sep">우</span>' + (u.u.length ? numsHtml(u.u, "u") : '<span class="num dim">없음</span>'));
@@ -1321,9 +1578,14 @@
       const o = row.o, p = pierOf(o);
       const placed = (o.type === "roro")
         ? "신호수 " + (dot(row.sig) || "-") + (row.drvU.length ? " / 우 " + dot(row.drvU) : "") + (row.drvB.length ? " / 반 " + dot(row.drvB) : "")
-        : (row.mainU || row.u).length ? "우 " + dot(row.mainU || row.u) + (((row.mainB || row.b).length) ? " / 반 " + dot(row.mainB || row.b) : "")
-          : (((row.mainB || row.b).length) ? "반 " + dot(row.mainB || row.b) : "");
+        : kindOf(o) === "mid"
+          ? (row.midLines || []).map((ln) => ln.name + " 반 " + (dot(ln.b) || "-")).join(" / ")
+          : (row.mainU || row.u).length ? "우 " + dot(row.mainU || row.u) + (((row.mainB || row.b).length) ? " / 반 " + dot(row.mainB || row.b) : "")
+            : (((row.mainB || row.b).length) ? "반 " + dot(row.mainB || row.b) : "");
       const exTxt = (row.extras || []).map((ex) => {
+        if (ex.midLines && ex.midLines.length) {
+          return ex.midLines.map((ln) => "＋" + ln.name + " 반 " + (dot(ln.b) || "-")).join(" / ");
+        }
         const bits = [];
         if (ex.u.length) bits.push("우 " + dot(ex.u));
         if (ex.b.length) bits.push("반 " + dot(ex.b));
@@ -1331,15 +1593,16 @@
       }).join(" / ");
       const placedAll = placed + (exTxt ? " / " + exTxt : "");
       return "<tr><td>" + esc(o.time) + "</td><td>" + esc(p.label + (o.berth ? " " + o.berth : "")) + "</td><td>" +
-        esc([o.ship, cargoText(o)].filter(Boolean).join(" ")) + "</td><td>" + esc(o.stevedore || "") + "</td><td>" + esc(typeLabel(o)) + "</td><td>" +
+        esc([o.ship, cargoText(o)].filter(Boolean).join(" ")) + "</td><td>" + esc(o.stevedore || "") + "</td><td>" +
+        esc(kindOf(o) === "mid" ? "중기일용" : typeLabel(o)) + "</td><td>" +
         esc(placedAll + (row.cutU || row.cutB ? " (축소)" : "") + (row.shortU || row.shortB ? " ⚠부족" : "")) +
         "</td></tr>";
     }).join("");
     const nx = noticeExcl(r);
     $("printArea").innerHTML =
       "<h2>연락소 " + (S.mode === "night" ? "철야" : "주간") + " 작업 오더 — " + esc(fmtKo(S.date)) + "</h2>" +
-      '<div class="p-head">우: ' + S.settings.startU +
-      " ~ &nbsp;&nbsp;&nbsp; 반: " + S.settings.startB + " ~</div>" +
+      '<div class="p-head">우: ' + (nx.lastU != null ? S.settings.startU + " ~ " + nx.lastU : "-") +
+      " &nbsp;&nbsp;&nbsp; 반: " + (nx.lastB != null ? S.settings.startB + " ~ " + nx.lastB : "-") + "</div>" +
       '<h3>배치표</h3><table><colgroup><col style="width:8%"><col style="width:13%"><col style="width:17%"><col style="width:9%"><col style="width:12%"><col style="width:41%"></colgroup>' +
       "<thead><tr><th>시간</th><th>부두·선석</th><th>모선·화물</th><th>하역사</th><th>작업</th><th>배치 번호</th></tr></thead><tbody>" + rows + "</tbody></table>" +
       "<h3>공지문</h3><pre>" + esc(buildNotice()) + "</pre>" +
@@ -1471,11 +1734,22 @@
         mb: Number(x && x.mb) || 0,
         forkDetail: (x && x.forkDetail) || "",
         forkCombo: (x && x.forkCombo) || "1+1",
-        bagItem: (x && x.bagItem) || ""
+        bagItem: (x && x.bagItem) || "",
+        midRows: (function () {
+          const rows = (x && Array.isArray(x.midRows)) ? x.midRows.map(normalizeMidRow) : [];
+          if (rows.length) return rows.slice(0, 8);
+          return (kindOf({ type: xt }) === "mid") ? midRowsOf(x || {}).slice(0, 8) : [];
+        })()
       };
     }).filter((x) => x.type && x.type !== "roro");
     const unitU = Number(o.unitU) || (td && td.u ? td.u : 0);
     const unitB = Number(o.unitB) || (td && td.b ? td.b : 0);
+    const midRows = (function () {
+      const rows = Array.isArray(o.midRows) ? o.midRows.map(normalizeMidRow) : [];
+      if (rows.length) return rows.slice(0, 8);
+      return (kind === "mid") ? midRowsOf(o).slice(0, 8) : [];
+    })();
+    const mid0 = midRows[0] || null;
     return {
       id: o.id || uid(),
       time: o.time || "08:00",
@@ -1498,9 +1772,10 @@
       roroSig: o.roroSig == null ? -1 : Number(o.roroSig),
       roroU: o.roroU == null ? -1 : Number(o.roroU),
       roroB: o.roroB == null ? -1 : Number(o.roroB),
-      forkDetail: String(o.forkDetail == null ? "" : o.forkDetail).slice(0, 20),
-      forkCombo: (function () { const c = parseCombo(o.forkCombo); return c.fork + "+" + c.extra; })(),
-      bagItem: String(o.bagItem == null ? "" : o.bagItem).slice(0, 20),
+      forkDetail: mid0 ? mid0.detail : String(o.forkDetail == null ? "" : o.forkDetail).slice(0, 20),
+      forkCombo: mid0 ? (mid0.fork + "+" + mid0.extra) : (function () { const c = parseCombo(o.forkCombo); return c.fork + "+" + c.extra; })(),
+      bagItem: mid0 ? mid0.bagItem : String(o.bagItem == null ? "" : o.bagItem).slice(0, 20),
+      midRows: midRows,
       prev: !!o.prev,
       note: o.note || "",
       extras: extras
@@ -1535,7 +1810,8 @@
     F.qty = 1; F.withGp = true; F.gangU = 2; F.gangB = 6;
     F.mu = 0; F.mb = 0; F.roroSig = -1; F.roroU = -1; F.roroB = -1;
     F.extras = [];
-    if (!keepType) { F.forkDetail = ""; F.forkCombo = "1+1"; F.bagItem = ""; F.midCustom = false; }
+    F.midRows = (kindOf({ type: F.type }) === "mid") ? [midDefaultFor("본선중기")] : [];
+    F.forkDetail = ""; F.forkCombo = "1+1"; F.bagItem = "";
     if (!keepType) selectType(F.type);
     $("fBerth").value = ""; $("fShip").value = ""; $("fCargo").value = ""; $("fNote").value = "";
     $("fTonnage").value = ""; $("fStevedore").value = "";
@@ -1561,7 +1837,7 @@
     } else if (kind === "mid") {
       F.typeName = "중기일용";
       F.qty = 1;
-      if (!F.forkCombo) F.forkCombo = "1+1";
+      if (!Array.isArray(F.midRows) || !F.midRows.length) F.midRows = [midDefaultFor("본선중기")];
     } else if (kind === "fork") {
       F.qty = F.qty || 1;
     } else if (kind === "coal") {
@@ -1600,7 +1876,7 @@
     F.forkDetail = o.forkDetail || "";
     F.forkCombo = o.forkCombo || "1+1";
     F.bagItem = o.bagItem || "";
-    F.midCustom = !!(F.forkDetail && MID_DETAILS.indexOf(F.forkDetail) < 0);
+    F.midRows = (kindOf(o) === "mid") ? midRowsOf(o) : [];
     F.prev = o.prev; F.note = o.note;
     F.extras = (o.extras || []).map((x) => Object.assign({}, x));
     $("fTime").value = o.time;
@@ -1625,6 +1901,8 @@
 
   function collectForm() {
     const t = $("fTime").value || "08:00";
+    const midRows = (kindOf({ type: F.type }) === "mid") ? (F.midRows || []).map(normalizeMidRow) : [];
+    const mid0 = midRows[0] || null;
     const o = {
       id: S.editingId || uid(),
       time: t,
@@ -1647,9 +1925,10 @@
       roroSig: Number(F.roroSig),
       roroU: Number(F.roroU),
       roroB: Number(F.roroB),
-      forkDetail: String(F.forkDetail || "").trim(),
-      forkCombo: comboText(F),
-      bagItem: String(F.bagItem || "").trim(),
+      forkDetail: mid0 ? mid0.detail : String(F.forkDetail || "").trim(),
+      forkCombo: mid0 ? (mid0.fork + "+" + mid0.extra) : comboText(F),
+      bagItem: mid0 ? mid0.bagItem : String(F.bagItem || "").trim(),
+      midRows: midRows,
       prev: !!$("fPrev").checked,
       note: $("fNote").value.trim(),
       extras: (F.extras || []).map((x) => Object.assign({}, x))
@@ -1667,6 +1946,7 @@
     if (kind === "manual" && !o.mu && !o.mb) { toast("우/반 인원을 적어 주세요"); return; }
     if (kind === "unit" && !isCustom(o) && !o.unitU && !o.unitB) { toast("우/반 인원을 적어 주세요"); return; }
     if (kind === "coal" && !o.qty) { toast("복포 인원을 적어 주세요"); return; }
+    if (kind === "mid" && !(o.midRows || []).some((r) => midNeedOfRow(r) > 0)) { toast("중기일용 줄에 지게차·추가일용 인원을 넣어 주세요"); return; }
     if (kind === "gang" && !o.qty) o.qty = 1;
     if (kind === "roro" && !o.qty) { toast("차배 총 인원을 적어 주세요"); return; }
     if (kind !== "gang" && kind !== "coal" && kind !== "roro") o.qty = kind === "unit" && !isCustom(o) ? 1 : (o.qty || 1);
@@ -1775,13 +2055,6 @@
           renderAll(); scheduleSave();
           return;
         }
-        if (key === "forkN" || key === "dailyN") {
-          const c = parseCombo(F.forkCombo);
-          if (key === "forkN") c.fork = v; else c.extra = v;
-          F.forkCombo = c.fork + "+" + c.extra;
-          renderTypeFields();
-          return;
-        }
         F[key] = v;
         renderTypeFields();
         return;
@@ -1807,22 +2080,39 @@
         toast("하역사 '" + v + "'을 저장했습니다");
         return;
       }
-      const md = ev.target.closest("[data-mid]");
-      if (md) {
-        const v = md.dataset.mid;
-        if (v === "__custom") {
-          F.midCustom = true;
-          if (MID_DETAILS.indexOf(F.forkDetail) >= 0) F.forkDetail = "";
-        } else {
-          F.midCustom = false;
-          F.forkDetail = F.forkDetail === v ? "" : v;
-          if (!/^BAG/i.test(F.forkDetail)) F.bagItem = "";
-        }
-        renderTypeFields();
+      // ── 중기일용 줄 ──
+      const mc = ev.target.closest("[data-midchip]");
+      if (mc) {
+        const p = mc.dataset.midchip.split("|");
+        midSetDetail(p[0], Number(p[1]), p[2]);
         return;
       }
-      const cb = ev.target.closest("[data-combo]");
-      if (cb) { F.forkCombo = cb.dataset.combo; renderTypeFields(); return; }
+      const ma = ev.target.closest("[data-midadd]");
+      if (ma) {
+        const p = ma.dataset.midadd.split("|");
+        const rows = midArr(p[0]);
+        if (rows) { rows.push(midDefaultFor(p[1] === "__custom" ? "" : p[1])); midRender(p[0]); }
+        return;
+      }
+      const mdl = ev.target.closest("[data-middel]");
+      if (mdl) {
+        const p = mdl.dataset.middel.split("|");
+        const rows = midArr(p[0]);
+        if (rows) { rows.splice(Number(p[1]), 1); midRender(p[0]); }
+        return;
+      }
+      const mcb = ev.target.closest("[data-midcombo]");
+      if (mcb) {
+        const p = mcb.dataset.midcombo.split("|");
+        midSetCombo(p[0], Number(p[1]), p[2]);
+        return;
+      }
+      const mst = ev.target.closest("[data-midstep]");
+      if (mst) {
+        const p = mst.dataset.midstep.split("|");
+        midStep(p[0], Number(p[1]), p[2], Number(p[3]));
+        return;
+      }
       const er = ev.target.closest("[data-exreason]");
       if (er) { S.exReason = er.dataset.exreason; renderExclEditor(); return; }
       const ek = ev.target.closest("[data-exkind]");
@@ -1963,17 +2253,21 @@
         }
         return;
       }
+      if (el.dataset && el.dataset.midf) {
+        const p = el.dataset.midf.split("|");
+        const rows = midArr(p[0]);
+        const r = rows && rows[Number(p[1])];
+        if (!r) return;
+        const k = p[2];
+        if (k === "fork") r.fork = clamp(Number(el.value) || 0, 0, 9);
+        else if (k === "extra") r.extra = clamp(Number(el.value) || 0, 0, 30);
+        else r[k] = String(el.value || "").slice(0, 20);
+        refreshMidNotes(p[0]);
+        return;
+      }
       if (el.dataset && el.dataset.fkey) {
         const k = el.dataset.fkey;
         const v = el.value === "" ? 0 : Number(el.value);
-        if (k === "forkN" || k === "dailyN") {
-          const c = parseCombo(F.forkCombo);
-          if (k === "forkN") c.fork = clamp(v || 0, 0, 9); else c.extra = clamp(v || 0, 0, 30);
-          F.forkCombo = c.fork + "+" + c.extra;
-          const mnote = $("midNote");
-          if (mnote) mnote.textContent = midName(F) + " " + c.fork + "+" + c.extra + " → 지게차 " + c.fork + "대 + 추가일용 " + c.extra + "명 = 반 " + (c.fork + c.extra) + "명";
-          return;
-        }
         F[k] = isNaN(v) ? 0 : v;
         const note = document.querySelector("#typeFields .note-mini");
         if (note) {
@@ -1983,18 +2277,6 @@
           else if (isCustom({ type: t })) note.textContent = F.qty + "수 = 우 " + (F.qty * F.unitU) + " · 반 " + (F.qty * F.unitB) + "명";
           else if (kd === "unit") note.textContent = typeNameOf(t, F.typeName) + " = 우 " + (Number(F.unitU) || 0) + " · 반 " + (Number(F.unitB) || 0) + "명";
         }
-        return;
-      }
-      if (el.id === "fBagItem") {
-        F.bagItem = String(el.value || "").slice(0, 20);
-        const mn = $("midNote");
-        if (mn) { const c = parseCombo(F.forkCombo); mn.textContent = midName(F) + " " + c.fork + "+" + c.extra + " → 지게차 " + c.fork + "대 + 추가일용 " + c.extra + "명 = 반 " + (c.fork + c.extra) + "명"; }
-        return;
-      }
-      if (el.id === "fForkDetail") {
-        F.forkDetail = String(el.value || "").slice(0, 20);
-        const mn = $("midNote");
-        if (mn) { const c = parseCombo(F.forkCombo); mn.textContent = midName(F) + " " + c.fork + "+" + c.extra + " → 지게차 " + c.fork + "대 + 추가일용 " + c.extra + "명 = 반 " + (c.fork + c.extra) + "명"; }
         return;
       }
       if (el.id === "fStevedore") { F.stevedore = String(el.value || "").slice(0, 20); renderStevChips(); return; }
@@ -2030,8 +2312,6 @@
         const x = (F.extras || [])[Number(parts[0])];
         if (x) { x[parts[1]] = el.checked; const n = document.getElementById("exnote-" + parts[0]); if (n) n.textContent = extraNote(x); }
       }
-      else if (el.id === "fForkDetail") { renderTypeFields(); }
-      else if (el.dataset && el.dataset.exf && el.dataset.exf.split(":")[1] === "forkDetail") { renderExtras(); }
     });
 
     $("btnAdd").addEventListener("click", submitOrder);
@@ -2040,7 +2320,9 @@
     $("btnSample").addEventListener("click", () => {
       S.orders = [
         normalizeOrder({ time: "08:00", pier: "yyp", berth: "1선석", ship: "한진부산", cargo: "PTA", tonnage: "1500", stevedore: "세화", type: "discharge", qty: 1, prev: true }),
-        normalizeOrder({ time: "08:00", pier: "main", berth: "3P", ship: "", cargo: "야적", type: "mid", forkDetail: "야적중기", forkCombo: "1+2" }),
+        normalizeOrder({ time: "08:00", pier: "main", berth: "3P", ship: "", cargo: "야적", type: "mid",
+          midRows: [{ detail: "야적중기", fork: 1, extra: 2 }, { detail: "본선중기", fork: 2, extra: 0 }],
+          forkDetail: "야적중기", forkCombo: "1+2" }),
         normalizeOrder({ time: "13:00", pier: "roro", ship: "글로리스", cargo: "자동차", type: "roro", qty: 12 })
       ];
       renderAll(); scheduleSave(); toast("예시 오더 3건을 넣었습니다");
@@ -2410,7 +2692,7 @@
             <li>갱은 <b>갱마다 윈치(우)·반원(반) 수를 따로</b> 정합니다. 기본 갱당 우2·반6(아래 5명).</li>
             <li><b>윈치(우)는 갱 작업에 먼저</b> 배치됩니다 — 같은 시간대면 차배(RORO)는 갱·지 작업 다음에 채웁니다.</li>
             <li>6부두 차배는 <b>초록색 신호수</b>가 먼저 서고, 남은 인원이 이송기사가 됩니다(투입 윈치·반원 수 조정 가능).</li>
-            <li><b>중기일용</b>은 세부사항(본선중기·야적중기·펄프상차·펄프야적·BAG상차·BAG야적)과 <b>지게차+추가일용</b>(1+2 등)을 함께 적어 배치합니다.</li>
+            <li><b>중기일용</b>은 <b>지게차 1대당 반원 2명</b>입니다(필요 반원 = 지게차 대수×2 + 추가일용). 본선중기(1대~6대)·야적중기(1+1~4+4)·펄프·BAG 등 세부를 <b>줄마다 따로 ＋</b>해 한 오더에 여러 줄을 담고, 줄별로 번호를 배정합니다.</li>
             <li><b>오늘 열외</b>는 출근부와 상관없이 번호를 직접 지정·수정·해제할 수 있습니다(내일 근무자도 가능).</li>
             <li><b>부족 시 자동 축소</b>를 켜면 가용인원 한도에 맞춰 인원을 줄여 배치하고, 어느 오더에서 몇 명 줄었는지 표시합니다.</li>
           </ul>
@@ -2745,6 +3027,23 @@
   .xnote{font-size:10.5px;font-weight:600;color:var(--muted);margin-top:5px}
   .unit.extra{background:var(--blue-bg);border-color:var(--blue)}
   .unit.extra .un{color:var(--blue)}
+  .unit.mid .un{min-width:0;max-width:46%;white-space:normal;line-height:1.35}
+  .midrows{display:flex;flex-direction:column;gap:6px}
+  .mrow{border:1px dashed var(--border);border-radius:10px;padding:8px 9px;background:var(--surface-2);min-width:0}
+  .mh{display:flex;align-items:center;gap:6px;min-width:0}
+  .mh .mn{font-size:10px;font-weight:800;color:var(--muted);flex:0 0 auto}
+  .mh .mt{flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--blue);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mh .xdel{margin-left:auto}
+  .midchips{margin-top:6px}
+  .midchips button{font-size:11px;padding:5px 8px}
+  .msteps{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .msteps .stp-l{flex:0 0 58px}
+  .mcombos{margin-top:6px}
+  .mcombos button{font-size:11px;padding:4px 9px;font-weight:800}
+  .mnote{font-size:10.5px;font-weight:700;color:var(--muted);margin-top:5px;line-height:1.55}
+  .mnote.total{font-size:11px;color:var(--text);margin-top:7px}
+  .midadd{margin-top:7px}
+  .midadd button{font-size:11px;padding:5px 9px;border-style:dashed;color:var(--blue);background:transparent}
   .notefield{margin-bottom:10px}
   #workerNote{min-height:74px;resize:vertical;line-height:1.5;font-size:13px}
   .savebtn{white-space:nowrap;font-size:12px;padding:6px 11px;border-radius:9px;background:#fff;color:#1E3A5F;border-color:rgba(255,255,255,.55)}
