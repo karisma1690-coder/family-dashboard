@@ -1658,6 +1658,7 @@
             " · " + esc(needText(o)) + "</div>" +
         "</div>" +
         '<div class="tools">' +
+          '<button class="icon-btn' + (o.priFirst ? " pri" : "") + '" data-act="pri" title="미근무자 우선배치" aria-pressed="' + (o.priFirst ? "true" : "false") + '">🔥</button>' +
           '<button class="icon-btn" data-act="up" title="위로">↑</button>' +
           '<button class="icon-btn" data-act="down" title="아래로">↓</button>' +
           '<button class="icon-btn" data-act="edit" title="수정">✎</button>' +
@@ -2538,6 +2539,14 @@
         else if (act === "down") moveOrder(id, 1);
         else if (act === "edit") editOrder(id);
         else if (act === "del") deleteOrder(id);
+        else if (act === "pri") {
+          const o = S.orders.find((x) => x.id === id);
+          if (!o) return;
+          o.priFirst = !o.priFirst;
+          if (S.editingId === id) F.priFirst = o.priFirst === true;
+          renderAll(); scheduleSave();
+          toast(o.priFirst ? "🔥 미근무자 우선배치로 지정했습니다 — 이 오더부터 전일 미근무자를 넣습니다" : "미근무자 우선배치를 해제했습니다");
+        }
         return;
       }
     });
@@ -3292,6 +3301,7 @@
   .icon-btn{width:27px;height:27px;border-radius:7px;border:1px solid var(--border);background:var(--card);
     color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;font-weight:800}
   .icon-btn.danger{color:var(--red);border-color:var(--red-bg);background:var(--red-bg)}
+  .icon-btn.pri{color:#fff;background:var(--red);border-color:var(--red)}
   .empty{text-align:center;padding:16px 8px;color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.7}
   .pier{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:7px;white-space:nowrap}
   .pier.yyp{color:var(--yyp);background:var(--yyp-bg)}
