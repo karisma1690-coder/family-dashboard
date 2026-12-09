@@ -57,11 +57,6 @@
     { key: "equip", name: "장비 라이싱", crew: 2, jobs: false, even: true }
   ];
   function roroModeOf(key) { return RORO_MODES.find((x) => x.key === key) || null; }
-  // 라이싱 작업(차배 라이싱·소상·장비 라이싱) — 신호수/이송기사 구분 없이 인원만 배치
-  const RORO_LASH_KEYS = ["lashing", "sosang", "equip"];
-  function isRoroLash(o) {
-    return !!o && o.type === "roro" && RORO_LASH_KEYS.indexOf(String(o.roroMode || "")) >= 0;
-  }
   function roroJobsOf(o) { return Math.max(1, Number(o.roroJobs) || 1); }
   // 신호수 자동 인원 — 선적·양하 3×조수, 차배 라이싱은 2개조부터 3×조수, 소상·장비 0
   function roroAutoSig(o) {
