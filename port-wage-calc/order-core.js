@@ -883,11 +883,12 @@
 
     r.rows.forEach((row) => {
       const o = row.o, p = pierOf(o);
-      const head = [o.time, o.berth ? p.label + " " + o.berth : p.label];
+      const head = [o.time];
+      if (o.stevedore) head.push(o.stevedore);
+      head.push(o.berth ? p.label + " " + o.berth : p.label);
       if (o.ship) head.push(o.ship);
       const cg = cargoText(o);
       if (cg) head.push(cg);
-      if (o.stevedore) head.push(o.stevedore);
       head.push(kindOf(o) === "mid" ? "중기일용" : typeLabel(o));
       if (o.prev) head.push("(전일 연속)");
       L.push(head.join(" · "));
@@ -1592,13 +1593,13 @@
       return '<div class="oitem" data-id="' + o.id + '">' +
         '<div class="body">' +
           '<div class="l1"><span class="t">' + esc(o.time || "--:--") + "</span>" +
+            (o.stevedore ? '<span class="stev">' + esc(o.stevedore) + "</span>" : "") +
             '<span class="pier ' + p.cls + '">' + esc(p.label) + "</span>" +
             (o.berth ? '<span class="chip-type">' + esc(o.berth) + "</span>" : "") +
             '<span class="chip-type">' + esc(typeLabel(o)) + "</span>" +
             (o.prev ? '<span class="badge-prev">전일 연속</span>' : "") +
             (o.type === "roro" && roroParts(o).sig > 0 ? '<span class="badge-sig">초록 신호수</span>' : "") + "</div>" +
           '<div class="l2">' + esc([o.ship, cargoText(o)].filter(Boolean).join(" ") || "모선·화물 미입력") +
-            (o.stevedore ? ' <span class="stev">' + esc(o.stevedore) + "</span>" : "") +
             " · " + esc(needText(o)) + "</div>" +
         "</div>" +
         '<div class="tools">' +
@@ -1703,12 +1704,12 @@
           (miss > 0 ? '<span class="miss">' + miss + "명 모자람</span>" : "") + "</div>";
       }).join("") + "</div>";
     } else if (o.type === "roro") {
-      const sigHtml = row.sig.length ? row.sig.map((n) => {
-        const green = (row.greenSet && row.greenSet[n]) ? true : false;
-        return '<span class="num u' + (green ? " sig" : "") + '">' + n + "</span>";
-      }).join("") : '<span class="num dim">없음</span>';
-      let body2 = '<div class="gline"><span class="k">신호수</span><div class="v nums">' + sigHtml +
-        '<span class="chip-type">초록 ' + (row.sigGreen || 0) + "명</span></div></div>";
+      let body2 = row.sig.length
+        ? '<div class="gline"><span class="k">신호수</span><div class="v nums">' + row.sig.map((n) => {
+            const green = (row.greenSet && row.greenSet[n]) ? true : false;
+            return '<span class="num u' + (green ? " sig" : "") + '">' + n + "</span>";
+          }).join("") + '<span class="chip-type">초록 ' + (row.sigGreen || 0) + "명</span></div></div>"
+        : "";   // 신호수 0(라이싱·소상 기본)이면 줄을 비운다
       if (row.drvU.length || row.drvB.length) {
         body2 += '<div class="gline"><span class="k">이송</span><div class="v nums">' +
           (row.drvU.length ? '<span class="sep">우</span>' + numsHtml(row.drvU, "u") : "") +
@@ -1736,10 +1737,10 @@
 
     return '<article class="gcard' + (bad && !S.settings.shrink ? " short" : "") + (cut ? " shrunk" : "") + '">' +
       '<div class="ghead"><span class="rank">' + row.rank + "</span>" +
+      (o.stevedore ? '<span class="chip-type stev">' + esc(o.stevedore) + "</span>" : "") +
       '<span class="pier ' + p.cls + '">' + esc(p.label) + "</span>" +
       (o.berth ? '<span class="berth">' + esc(o.berth) + "</span>" : "") +
       '<span class="ship">' + esc([o.ship, cargoText(o)].filter(Boolean).join(" ") || p.full) + "</span>" +
-      (o.stevedore ? '<span class="chip-type stev">' + esc(o.stevedore) + "</span>" : "") +
       (o.prev ? '<span class="badge-prev">전일 연속</span>' : "") +
       '<span class="chip-type">' + esc(typeLabel(o)) + "</span>" +
       (cut ? '<span class="badge-cut">축소 −' + (cut) + "</span>" : "") +
@@ -1777,8 +1778,9 @@
         return "＋" + ex.name + " " + (bits.join(" / ") || "-");
       }).join(" / ");
       const placedAll = placed + (exTxt ? " / " + exTxt : "");
-      return "<tr><td>" + esc(o.time) + "</td><td>" + esc(p.label + (o.berth ? " " + o.berth : "")) + "</td><td>" +
-        esc([o.ship, cargoText(o)].filter(Boolean).join(" ")) + "</td><td>" + esc(o.stevedore || "") + "</td><td>" +
+      return "<tr><td>" + esc(o.time) + "</td><td>" + esc(o.stevedore || "") + "</td><td>" +
+        esc(p.label + (o.berth ? " " + o.berth : "")) + "</td><td>" +
+        esc([o.ship, cargoText(o)].filter(Boolean).join(" ")) + "</td><td>" +
         esc(kindOf(o) === "mid" ? "중기일용" : typeLabel(o)) + "</td><td>" +
         esc(placedAll + (row.cutU || row.cutB ? " (축소)" : "") + (row.shortU || row.shortB ? " ⚠부족" : "")) +
         "</td></tr>";
@@ -1788,8 +1790,8 @@
       "<h2>연락소 " + (S.mode === "night" ? "철야" : "주간") + " 작업 오더 — " + esc(fmtKo(S.date)) + "</h2>" +
       '<div class="p-head">우: ' + (nx.lastU != null ? S.settings.startU + " ~ " + nx.lastU : "-") +
       " &nbsp;&nbsp;&nbsp; 반: " + (nx.lastB != null ? S.settings.startB + " ~ " + nx.lastB : "-") + "</div>" +
-      '<h3>배치표</h3><table><colgroup><col style="width:8%"><col style="width:13%"><col style="width:17%"><col style="width:9%"><col style="width:12%"><col style="width:41%"></colgroup>' +
-      "<thead><tr><th>시간</th><th>부두·선석</th><th>모선·화물</th><th>하역사</th><th>작업</th><th>배치 번호</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+      '<h3>배치표</h3><table><colgroup><col style="width:8%"><col style="width:10%"><col style="width:13%"><col style="width:17%"><col style="width:12%"><col style="width:40%"></colgroup>' +
+      "<thead><tr><th>시간</th><th>하역사</th><th>부두·선석</th><th>모선·화물</th><th>작업</th><th>배치 번호</th></tr></thead><tbody>" + rows + "</tbody></table>" +
       "<h3>공지문</h3><pre>" + esc(buildNotice()) + "</pre>" +
       '<h3>익일 우선권 대상 (미배치)</h3><div class="small">우: ' + (dot(r.unU) || "없음") + "<br>반: " + (dot(r.unB) || "없음") + "</div>";
   }
