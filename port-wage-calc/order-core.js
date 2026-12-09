@@ -48,7 +48,7 @@
     "삼양", "삼양산업", "아람", "태광", "KCTC", "CTK"];
 
   // 차배(RORO) 세부 작업 — 1개조 기본 인원
-  //  선적 15 · 양하 14 · 차배 라이싱 12 · 소상 16 · 장비 라이싱 2명 단위(2·4·6·8·10)
+  //  선적 15(신호수 3 + 이송기사 12) · 양하 14(3 + 11) · 차배 라이싱 12 · 소상 16 · 장비 라이싱 2명 단위(2·4·6·8·10)
   const RORO_MODES = [
     { key: "load", name: "차배 선적", crew: 15, jobs: true },
     { key: "unload", name: "차배 양하", crew: 14, jobs: true },
@@ -58,32 +58,47 @@
   ];
   function roroModeOf(key) { return RORO_MODES.find((x) => x.key === key) || null; }
   function roroJobsOf(o) { return Math.max(1, Number(o.roroJobs) || 1); }
-  // 신호수 자동 인원 — 선적·양하 3×조수, 차배 라이싱은 2개조부터 3×조수, 소상·장비 0
+  // 세부 작업별 '기본' 인원 — 신호수·이송기사·라이싱을 따로 둔다. 화면에서 각각 0 이상으로 직접 고친다.
+  //  선적 15 = 신호수 3 + 이송기사 12 / 양하 14 = 3 + 11 / 라이싱·소상은 배 안 고박만이라 신호수 0
+  function roroDefaults(modeKey, jobs) {
+    const m = roroModeOf(modeKey);
+    const n = Math.max(1, Number(jobs) || 1);
+    if (!m) return { sig: 3, drv: 9, lash: 0 };
+    if (m.key === "load") return { sig: 3 * n, drv: 12 * n, lash: 0 };
+    if (m.key === "unload") return { sig: 3 * n, drv: 11 * n, lash: 0 };
+    if (m.key === "lashing") return { sig: 0, drv: 0, lash: 12 * n };
+    if (m.key === "sosang") return { sig: 0, drv: 0, lash: 16 };
+    return { sig: 0, drv: 0, lash: 2 };            // 장비 라이싱
+  }
+  // 예전 오더(라이싱 인원을 따로 저장하지 않던 형식)의 신호수 자동값 — 선적·양하만 3×조수
   function roroAutoSig(o) {
     const m = roroModeOf(o.roroMode);
     const jobs = roroJobsOf(o);
     if (!m) return 3;
     if (m.key === "load" || m.key === "unload") return 3 * jobs;
-    if (m.key === "lashing") return jobs > 1 ? 3 * jobs : 0;
     return 0;
   }
   function roroSigCount(o) {
     return o.roroSig >= 0 ? Math.max(0, Number(o.roroSig) || 0) : roroAutoSig(o);
   }
-  // 사람 구성 — { sig 신호수, drv 이송기사, lash 라이싱 }
-  //  선적·양하는 15·14·12×조 안에 신호수가 들어 있고, 라이싱·소상은 신호수가 따로 선다.
+  // 사람 구성 — { sig 신호수, drv 이송기사, lash 라이싱 }. 셋을 각각 넣은 값 그대로 쓴다.
   function roroParts(o) {
     const q = Math.max(0, Number(o.qty) || 0);
     const m = roroModeOf(o.roroMode);
-    const key = m ? m.key : "";
-    if (key === "equip") return { sig: roroSigCount(o), drv: Math.max(0, Number(o.roroDrv) || 0), lash: q };
-    if (key === "lashing" || key === "sosang") return { sig: roroSigCount(o), drv: 0, lash: q };
-    const sig = Math.min(roroSigCount(o), q);
-    return { sig: sig, drv: q - sig, lash: 0 };
-  }
-  function roroDefaultQty(modeKey) {
-    const m = roroModeOf(modeKey);
-    return m ? (m.even ? 2 : m.crew) : 12;
+    if (o.roroLash != null) {
+      return {
+        sig: Math.max(0, Number(o.roroSig) || 0),
+        drv: Math.max(0, Number(o.roroDrv) || 0),
+        lash: Math.max(0, Number(o.roroLash) || 0)
+      };
+    }
+    // 예전 형식 — 총 인원(qty) 하나로 저장돼 있던 오더를 세 값으로 환산한다.
+    if (m && m.key === "equip") return { sig: roroSigCount(o), drv: Math.max(0, Number(o.roroDrv) || 0), lash: q };
+    if (!m || m.key === "load" || m.key === "unload") {
+      const sig = Math.min(roroSigCount(o), q);
+      return { sig: sig, drv: q - sig, lash: 0 };
+    }
+    return { sig: roroSigCount(o), drv: 0, lash: q };
   }
 
   const EXCL_ORDER = ["산재", "공상", "질병", "결근", "징계", "무단결근",
@@ -104,7 +119,7 @@
   const F = {
     id: null, time: "08:00", pier: "yyp", berth: "", ship: "", cargo: "", tonnage: "", stevedore: "",
     type: "discharge", typeName: "양하", qty: 1, withGp: true, gangU: 2, gangB: 6,
-    unitU: 0, unitB: 0, mu: 0, mb: 0, roroSig: -1, roroU: -1, roroB: -1, roroDrv: 0, roroMode: "", roroJobs: 1, prev: false, note: "",
+    unitU: 0, unitB: 0, mu: 0, mb: 0, roroSig: 3, roroU: -1, roroB: -1, roroDrv: 9, roroLash: 0, roroMode: "", roroJobs: 1, prev: false, note: "",
     forkDetail: "", forkCombo: "1+1", bagItem: "",
     extras: []
   };
@@ -114,6 +129,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const dot = (arr) => (arr && arr.length ? arr.join(".") : "");
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+  const numOr = (v, d) => { const n = Number(v); return (v == null || v === "" || isNaN(n) || n < 0) ? d : n; };
   const uid = () => "o" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const isRoro = (o) => o.type === "roro";
   const isFork = (o) => kindOf(o) === "fork";
@@ -341,7 +357,10 @@
   }
 
   function needOf(o) {
-    if (o.type === "roro") return { u: 0, b: 0, total: Math.max(0, Number(o.qty) || 0) };
+    if (o.type === "roro") {
+      const p = roroParts(o);
+      return { u: 0, b: 0, total: p.sig + p.drv + p.lash };
+    }
     const s = specOf(o);
     return { u: s.u * s.count, b: s.b * s.count, count: s.count };
   }
@@ -393,12 +412,12 @@
   // 차배 표기 — "차배 선적 1개조(15명)" · "소상(16명)" · "장비 라이싱 4명"
   function roroLabel(o) {
     const m = roroModeOf(o.roroMode);
-    const q = Math.max(0, Number(o.qty) || 0);
-    if (!m) return "차배 " + q + "명";
-    if (m.key === "sosang") return "소상(" + q + "명)";
-    if (m.key === "equip") return "장비 라이싱 " + q + "명";
-    const jobs = Math.max(1, Number(o.roroJobs) || 1);
-    return m.name + " " + jobs + "개조(" + q + "명)";
+    const p = roroParts(o);
+    const total = p.sig + p.drv + p.lash;
+    if (!m) return "차배 " + total + "명";
+    if (m.key === "sosang") return "소상(" + total + "명)";
+    if (m.key === "equip") return "장비 라이싱 " + total + "명";
+    return m.name + " " + roroJobsOf(o) + "개조(" + total + "명)";
   }
 
   function needText(o) {
@@ -408,6 +427,7 @@
       const bits = [roroLabel(o)];
       if (pr.sig) bits.push("신호수 " + pr.sig);
       if (pr.drv) bits.push("이송 " + pr.drv);
+      if (pr.lash && pr.drv) bits.push("라이싱 " + pr.lash);
       base = bits.join(" · ");
     } else {
       const s = specOf(o);
@@ -1316,36 +1336,28 @@
       const greens = greenList().length;
       const m = roroModeOf(F.roroMode);
       const jobs = Math.max(1, Number(F.roroJobs) || 1);
-      const qty = Math.max(0, Number(F.qty) || 0);
-      const autoSig = F.roroSig < 0;
-      const sigVal = autoSig ? roroAutoSig({ roroMode: F.roroMode, roroJobs: jobs }) : Math.max(0, Number(F.roroSig) || 0);
+      const dflt = roroDefaults(F.roroMode, jobs);
+      const sigVal = numOr(F.roroSig, dflt.sig);
+      const drvVal = numOr(F.roroDrv, dflt.drv);
+      const lashVal = numOr(F.roroLash, dflt.lash);
       const modeChips = RORO_MODES.map((x) =>
         '<button type="button" data-roromode="' + x.key + '" class="' + (F.roroMode === x.key ? "on" : "") + '">' +
         esc(x.name) + ' <span class="md-crew">' + (x.even ? "2~10" : x.crew + (x.jobs ? "/조" : "명")) + "</span></button>").join("");
-      const sigStep = stepperHtml("roroSig", "신호수 (초록)", sigVal, 0, 40, 1, "명") +
-        (autoSig ? '<div class="note-mini" style="margin-top:2px">조 수에 맞춰 자동 <b>' + sigVal + '명</b> · 스텝퍼로 직접 조절하면 그 값으로 고정됩니다</div>' : "");
       const jobChips = '<div class="seg jobchips">' +
         [1, 2].map((n) => '<button type="button" data-rorojobs="' + n + '" class="' + (jobs === n ? "on" : "") + '">' + n + "개조</button>").join("") + "</div>";
-      let size;
-      if (!m) {
-        size = '<div class="grid2"><div><label class="lbl">총 인원</label><input type="number" data-fkey="qty" value="' + (qty || 12) + '" min="1" max="120"></div>' +
-          "<div>" + sigStep + "</div></div>";
-      } else if (m.even) {
-        size = '<label class="lbl">라이싱 인원 (2명 단위)</label><div class="seg evenchips">' +
-            [2, 4, 6, 8, 10].map((n) => '<button type="button" data-roroqty="' + n + '" class="' + (qty === n ? "on" : "") + '">' + n + "명</button>").join("") + "</div>" +
-          stepperHtml("qty", "라이싱", qty || 2, 2, 60, 2, "명") +
-          stepperHtml("roroDrv", "이송기사", Math.max(0, Number(F.roroDrv) || 0), 0, 40, 1, "명") +
-          sigStep;
-      } else if (m.jobs) {
-        size = stepperHtml("roroJobs", "조 수", jobs, 1, 4, 1, "개조") + jobChips +
-          '<div class="grid2" style="margin-top:8px">' +
-            '<div><label class="lbl">' + (m.key === "lashing" ? "라이싱 인원" : "총 인원") + ' <span class="hint2">직접 조절</span></label><input type="number" data-fkey="qty" value="' + (qty || m.crew) + '" min="1" max="120"></div>' +
-            "<div>" + sigStep + "</div>" +
-          "</div>";
-      } else {
-        size = stepperHtml("qty", "총 인원", qty || m.crew, 1, 80, 1, "명");
+      let size = "";
+      if (m && m.jobs) size += stepperHtml("roroJobs", "조 수", jobs, 1, 4, 1, "개조") + jobChips;
+      if (m && m.even) {
+        size += '<label class="lbl">라이싱 인원 (2명 단위)</label><div class="seg evenchips">' +
+          [2, 4, 6, 8, 10].map((n) => '<button type="button" data-roroqty="' + n + '" class="' + (lashVal === n ? "on" : "") + '">' + n + "명</button>").join("") + "</div>";
       }
-      html = '<label class="lbl">차배 작업 <span class="hint2">선적 15 · 양하 14 · 라이싱 12 (1개조)</span></label>' +
+      size += '<div class="grid3" style="margin-top:8px">' +
+          stepperHtml("roroSig", "신호수 (초록)", sigVal, 0, 40, 1, "명") +
+          stepperHtml("roroDrv", "이송기사", drvVal, 0, 40, 1, "명") +
+          stepperHtml("roroLash", "라이싱", lashVal, 0, 60, (m && m.even ? 2 : 1), "명") +
+        "</div>" +
+        '<div class="note-mini" style="margin-top:2px">기본값 — ' + esc(roroDefaultText(m, jobs)) + " · 세 값을 각각 0 이상으로 직접 고를 수 있습니다</div>";
+      html = '<label class="lbl">차배 작업 <span class="hint2">선적 15 · 양하 14 · 라이싱 12 · 소상 16 (1개조) · 신호수·기사·라이싱 따로 입력</span></label>' +
         '<div class="seg roromodes">' + modeChips + "</div>" +
         '<div style="margin-top:9px">' + size + '</div>' +
         '<div class="note-mini" id="roroNote">' + esc(roroNoteText()) + "</div>" +
@@ -1353,7 +1365,7 @@
           '<div><label class="lbl">투입 윈치(우)</label><input type="number" data-fkey="roroU" value="' + F.roroU + '" min="-1" max="21" placeholder="-1=자동"></div>' +
           '<div><label class="lbl">투입 반원(반)</label><input type="number" data-fkey="roroB" value="' + F.roroB + '" min="-1" max="89" placeholder="-1=자동"></div>' +
         "</div>" +
-        '<div class="note-mini"><b>신호수</b>는 <b>초록색 신호수</b>(저장 ' + greens + '명)가 먼저 서고, 남은 이송기사·라이싱은 반원에서 차례로 채웁니다(모자라면 윈치). 윈치는 갱 작업에 먼저 배치됩니다.</div>';
+        '<div class="note-mini"><b>신호수</b>는 <b>초록색 신호수</b>(저장 ' + greens + '명)가 먼저 서고, 남은 이송기사·라이싱은 반원에서 차례로 채웁니다(모자라면 윈치). 신호수를 0으로 두면 이송기사·라이싱만 섭니다. 윈치는 갱 작업에 먼저 배치됩니다.</div>';
     } else if (kind === "manual") {
       html = '<div class="grid2">' +
         '<div><label class="lbl">우 인원</label><input type="number" data-fkey="mu" value="' + F.mu + '" min="0" max="21"></div>' +
@@ -1377,23 +1389,23 @@
     box.innerHTML = html;
   }
 
+  // 세부 작업 기본값 안내 — "차배 선적 1개조 신호수 3 + 이송기사 12 + 라이싱 0"
+  function roroDefaultText(m, jobs) {
+    const d = roroDefaults(m ? m.key : "", jobs);
+    const nm = m ? m.name : "차배";
+    const jt = (m && m.jobs) ? " " + Math.max(1, Number(jobs) || 1) + "개조" : "";
+    return nm + jt + " 신호수 " + d.sig + " + 이송기사 " + d.drv + " + 라이싱 " + d.lash;
+  }
+
   function roroNoteText() {
     const m = roroModeOf(F.roroMode);
-    const q = Math.max(0, Number(F.qty) || 0);
     const jobs = Math.max(1, Number(F.roroJobs) || 1);
-    const sig = F.roroSig >= 0 ? Math.max(0, Number(F.roroSig) || 0) : roroAutoSig({ roroMode: F.roroMode, roroJobs: jobs });
-    if (!m) return "총 " + q + "명 · 신호수 " + sig + "명 + 이송기사 " + Math.max(0, q - sig) + "명";
-    if (m.even) {
-      const drv = Math.max(0, Number(F.roroDrv) || 0);
-      return m.name + " — 라이싱 " + q + "명 + 이송기사 " + drv + "명 + 신호수 " + sig + "명 = 총 " + (q + drv + sig) + "명";
-    }
-    if (m.key === "sosang") return "소상(차배 라이싱 보강) 기본 " + m.crew + "명" + (q && q !== m.crew ? " → 지금 " + q + "명" : "") + " · 라이싱 인원으로 배치";
-    const crew = m.crew * jobs;
-    if (m.key === "lashing") {
-      return m.name + " " + jobs + "개조(라이싱 " + crew + "명)" + (sig ? " + 신호수 " + sig + "명 = 총 " + (crew + sig) + "명" : "") + " · 라이싱 인원으로 배치";
-    }
-    const total = q || crew;
-    return m.name + " " + jobs + "개조(" + total + "명) · 신호수 " + Math.min(sig, total) + " + 이송기사 " + Math.max(0, total - sig) + "명";
+    const d = roroDefaults(F.roroMode, jobs);
+    const sig = numOr(F.roroSig, d.sig), drv = numOr(F.roroDrv, d.drv), lash = numOr(F.roroLash, d.lash);
+    const total = sig + drv + lash;
+    const nm = !m ? "차배" : (m.jobs ? m.name + " " + jobs + "개조" : m.name);
+    if (!sig && !drv && !lash) return nm + " — 인원이 비어 있습니다(신호수·이송기사·라이싱 중 하나 이상 넣어 주세요)";
+    return nm + " — 신호수 " + sig + " + 이송기사 " + drv + " + 라이싱 " + lash + " = 총 " + total + "명";
   }
 
   function isForkType(t) { return t === "fork1" || t === "fork11" || t === "fork22"; }
@@ -1584,7 +1596,7 @@
             (o.berth ? '<span class="chip-type">' + esc(o.berth) + "</span>" : "") +
             '<span class="chip-type">' + esc(typeLabel(o)) + "</span>" +
             (o.prev ? '<span class="badge-prev">전일 연속</span>' : "") +
-            (o.type === "roro" && roroSigCount(o) > 0 ? '<span class="badge-sig">초록 신호수</span>' : "") + "</div>" +
+            (o.type === "roro" && roroParts(o).sig > 0 ? '<span class="badge-sig">초록 신호수</span>' : "") + "</div>" +
           '<div class="l2">' + esc([o.ship, cargoText(o)].filter(Boolean).join(" ") || "모선·화물 미입력") +
             (o.stevedore ? ' <span class="stev">' + esc(o.stevedore) + "</span>" : "") +
             " · " + esc(needText(o)) + "</div>" +
@@ -1945,6 +1957,7 @@
       roroMode: (kind === "roro" && roroModeOf(o.roroMode)) ? o.roroMode : "",
       roroJobs: Math.max(1, Number(o.roroJobs) || 1),
       roroDrv: Math.max(0, Number(o.roroDrv) || 0),
+      roroLash: o.roroLash == null ? null : Math.max(0, Number(o.roroLash) || 0),
       roroSig: o.roroSig == null ? -1 : Number(o.roroSig),
       roroU: o.roroU == null ? -1 : Number(o.roroU),
       roroB: o.roroB == null ? -1 : Number(o.roroB),
@@ -1978,14 +1991,21 @@
   }
 
   // ── 폼 ────────────────────────────────────────────────────
+  // 차배 세 값을 세부 작업 기본값으로 채운다(세부 작업·조 수를 바꿀 때)
+  function fillRoroDefaults() {
+    const d = roroDefaults(F.roroMode, F.roroJobs);
+    F.roroSig = d.sig; F.roroDrv = d.drv; F.roroLash = d.lash;
+    F.qty = d.sig + d.drv + d.lash;
+  }
+
   function resetForm(keepType) {
     S.editingId = null;
     F.id = null;
     F.berth = ""; F.ship = ""; F.cargo = ""; F.tonnage = ""; F.stevedore = ""; F.note = "";
     F.prev = false;
     F.qty = 1; F.withGp = true; F.gangU = 2; F.gangB = 6;
-    F.mu = 0; F.mb = 0; F.roroSig = -1; F.roroU = -1; F.roroB = -1;
-    if (kindOf({ type: F.type }) === "roro") { F.roroJobs = 1; F.roroSig = -1; F.roroDrv = 0; F.qty = roroDefaultQty(F.roroMode); }
+    F.mu = 0; F.mb = 0; F.roroSig = 3; F.roroU = -1; F.roroB = -1;
+    if (kindOf({ type: F.type }) === "roro") { F.roroJobs = 1; fillRoroDefaults(); }
     F.extras = [];
     F.midRows = (kindOf({ type: F.type }) === "mid") ? [midDefaultFor("본선중기")] : [];
     F.forkDetail = ""; F.forkCombo = "1+1"; F.bagItem = "";
@@ -2023,8 +2043,8 @@
       if (!F.qty || F.qty < 2) F.qty = 10;
     } else if (kind === "roro") {
       F.typeName = "차배 RORO";
-      if (prevType !== key) { F.roroJobs = 1; F.roroSig = -1; F.roroDrv = 0; F.qty = roroDefaultQty(F.roroMode); }
-      if (!F.qty || F.qty < 2) F.qty = roroDefaultQty(F.roroMode);
+      if (prevType !== key) { F.roroJobs = 1; fillRoroDefaults(); }
+      else if (!F.qty) fillRoroDefaults();
     } else if (kind === "manual") {
       F.typeName = "육상·일용";
     } else if (isCustom({ type: key })) {
@@ -2051,8 +2071,15 @@
     F.tonnage = o.tonnage || ""; F.stevedore = o.stevedore || "";
     F.type = o.type; F.typeName = o.typeName; F.qty = o.qty; F.withGp = o.withGp;
     F.gangU = o.gangU; F.gangB = o.gangB; F.unitU = o.unitU; F.unitB = o.unitB;
-    F.mu = o.mu; F.mb = o.mb; F.roroSig = o.roroSig; F.roroU = o.roroU; F.roroB = o.roroB;
-    F.roroMode = o.roroMode || ""; F.roroJobs = Math.max(1, Number(o.roroJobs) || 1); F.roroDrv = Math.max(0, Number(o.roroDrv) || 0);
+    F.mu = o.mu; F.mb = o.mb; F.roroU = o.roroU; F.roroB = o.roroB;
+    F.roroMode = o.roroMode || ""; F.roroJobs = Math.max(1, Number(o.roroJobs) || 1);
+    if (kindOf(o) === "roro") {
+      const rp = roroParts(o);   // 예전 형식(qty 하나)도 세 값으로 펼쳐서 연다
+      F.roroSig = rp.sig; F.roroDrv = rp.drv; F.roroLash = rp.lash;
+      F.qty = rp.sig + rp.drv + rp.lash;
+    } else {
+      F.roroSig = 3; F.roroDrv = 9; F.roroLash = 0;
+    }
     F.forkDetail = o.forkDetail || "";
     F.forkCombo = o.forkCombo || "1+1";
     F.bagItem = o.bagItem || "";
@@ -2085,6 +2112,11 @@
     if (tEl) { tEl.value = t; tEl.classList.remove("bad"); }
     const midRows = (kindOf({ type: F.type }) === "mid") ? (F.midRows || []).map(normalizeMidRow) : [];
     const mid0 = midRows[0] || null;
+    const isRoroK = kindOf({ type: F.type }) === "roro";
+    const rd = roroDefaults(F.roroMode, F.roroJobs);
+    const rSig = isRoroK ? numOr(F.roroSig, rd.sig) : 0;
+    const rDrv = isRoroK ? numOr(F.roroDrv, rd.drv) : 0;
+    const rLash = isRoroK ? numOr(F.roroLash, rd.lash) : 0;
     const o = {
       id: S.editingId || uid(),
       time: t,
@@ -2096,7 +2128,7 @@
       stevedore: $("fStevedore").value.trim(),
       type: F.type === "__new" ? "gang" : F.type,
       typeName: F.typeName,
-      qty: Number(F.qty) || 0,
+      qty: isRoroK ? (rSig + rDrv + rLash) : (Number(F.qty) || 0),
       withGp: !!F.withGp,
       gangU: Number(F.gangU) || 0,
       gangB: Number(F.gangB) || 0,
@@ -2104,12 +2136,13 @@
       unitB: Number(F.unitB) || 0,
       mu: Number(F.mu) || 0,
       mb: Number(F.mb) || 0,
-      roroSig: Number(F.roroSig),
+      roroSig: rSig,
       roroU: Number(F.roroU),
       roroB: Number(F.roroB),
-      roroMode: kindOf({ type: F.type }) === "roro" ? String(F.roroMode || "") : "",
+      roroMode: isRoroK ? String(F.roroMode || "") : "",
       roroJobs: Math.max(1, Number(F.roroJobs) || 1),
-      roroDrv: Math.max(0, Number(F.roroDrv) || 0),
+      roroDrv: rDrv,
+      roroLash: rLash,
       forkDetail: mid0 ? mid0.detail : String(F.forkDetail || "").trim(),
       forkCombo: mid0 ? (mid0.fork + "+" + mid0.extra) : comboText(F),
       bagItem: mid0 ? mid0.bagItem : String(F.bagItem || "").trim(),
@@ -2118,7 +2151,7 @@
       note: $("fNote").value.trim(),
       extras: (F.extras || []).map((x) => Object.assign({}, x))
     };
-    if (isNaN(o.roroSig)) o.roroSig = -1;
+    if (isNaN(o.roroSig)) o.roroSig = 0;
     if (isNaN(o.roroU)) o.roroU = -1;
     if (isNaN(o.roroB)) o.roroB = -1;
     return o;
@@ -2133,7 +2166,7 @@
     if (kind === "coal" && !o.qty) { toast("복포 인원을 적어 주세요"); return; }
     if (kind === "mid" && !(o.midRows || []).some((r) => midNeedOfRow(r) > 0)) { toast("중기일용 줄에 지게차·추가일용 인원을 넣어 주세요"); return; }
     if (kind === "gang" && !o.qty) o.qty = 1;
-    if (kind === "roro" && !o.qty) { toast("차배 총 인원을 적어 주세요"); return; }
+    if (kind === "roro" && !o.qty) { toast("차배 인원을 넣어 주세요 — 신호수·이송기사·라이싱 중 하나 이상"); return; }
     if (kind !== "gang" && kind !== "coal" && kind !== "roro") o.qty = kind === "unit" && !isCustom(o) ? 1 : (o.qty || 1);
     if (S.editingId) {
       const i = S.orders.findIndex((x) => x.id === S.editingId);
@@ -2241,9 +2274,8 @@
           return;
         }
         if (key === "roroJobs") {
-          const m = roroModeOf(F.roroMode);
           F.roroJobs = v;
-          if (m && m.jobs) F.qty = m.crew * v;
+          fillRoroDefaults();
           renderTypeFields();
           return;
         }
@@ -2388,24 +2420,24 @@
         const key = rm.dataset.roromode;
         F.roroMode = key === "" ? "" : key;
         F.roroJobs = 1;
-        F.roroSig = -1;
         F.roroDrv = 0;
-        F.qty = roroDefaultQty(key);
+        fillRoroDefaults();
         renderTypeFields();
         return;
       }
       const rj = ev.target.closest("[data-rorojobs]");
       if (rj) {
         const n = Math.max(1, Number(rj.dataset.rorojobs) || 1);
-        const m = roroModeOf(F.roroMode);
         F.roroJobs = n;
-        if (m && m.jobs) F.qty = m.crew * n;
+        fillRoroDefaults();
         renderTypeFields();
         return;
       }
       const rq = ev.target.closest("[data-roroqty]");
       if (rq) {
-        F.qty = Number(rq.dataset.roroqty) || 2;
+        const n = Number(rq.dataset.roroqty) || 2;
+        F.roroLash = n;
+        F.qty = numOr(F.roroSig, 0) + numOr(F.roroDrv, 0) + n;
         renderTypeFields();
         return;
       }
