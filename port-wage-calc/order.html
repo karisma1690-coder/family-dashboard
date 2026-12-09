@@ -50,7 +50,7 @@
     <div class="lockmark">울산항운노동조합 · 일반연락소</div>
     <div class="lockicon">🚢</div>
     <h1>일반연락소 <span>작업 오더</span></h1>
-    <p class="locksub">총무용 비밀번호를 입력하면 오더판이 열립니다.</p>
+    <p class="locksub">연락소 비밀번호를 입력하면 오더판이 열립니다.</p>
     <form id="lockForm" autocomplete="on">
       <div class="pinbox">
         <input id="pin" type="password" inputmode="numeric" autocomplete="current-password"
@@ -66,8 +66,7 @@
       <button class="btn ghost" id="urlSave" type="button" style="margin-top:8px">주소 저장</button>
       <p class="hint">정산기(index.html)·인사관리(hr.html)와 같은 Apps Script 주소를 넣어 주세요. 비밀번호는 서버에서만 확인합니다.</p>
     </div>
-    <p class="locknote">비밀번호는 서버(Apps Script)에서 확인하고, 이 페이지에는 담기지 않습니다.<br>이 브라우저 탭을 닫으면 다시 잠깁니다.</p>
-  </div>
+    <p class="locknote">비밀번호는 서버(Apps Script)에서 확인하고, 이 페이지에는 담기지 않습니다.<br>이 브라우저 탭을 닫으면 다시 잠깁니다.</p>  </div>
 </div>
 
 <div id="app"></div>
@@ -207,7 +206,9 @@ window.ORDER_HOST = (function () {
   };
 })();
 
-/* ══════════ 잠금 — Apps Script 서버 검증 (정산기와 같은 방식) ══════════ */
+/* ══════════ 잠금 — Apps Script 서버 검증 ══════════
+   정산기(index.html)·인사관리(hr.html)는 총무용 비번(ping_admin/admin)을 쓰고,
+   이 오더판은 반장·연락소 공용 비번을 받는 ping 으로 확인한다(비번은 페이지에 없음). */
 (function () {
   var HR_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNUbMyLNcHmiD6IXVzky2HUTnzETwiOivnc4GS5y4gWKmdRN4iMzNJPzFWk20_d8ri/exec";
   var LS_LOCK_URL = "pw_script_url_v1";
@@ -227,7 +228,7 @@ window.ORDER_HOST = (function () {
     var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 25000) : null;
     return fetch(url, {
       method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "ping_admin", scope: "admin", pin: pin }),
+      body: JSON.stringify({ action: "ping", pin: pin }),
       redirect: "follow", cache: "no-store", signal: ctl ? ctl.signal : undefined
     }).then(function (res) { return res.text(); }).then(function (txt) {
       if (timer) clearTimeout(timer);

@@ -9,7 +9,7 @@
   const U_MAX = 21, B_MAX = 89;
 
   const PIER = {
-    yyp:    { label: "용연", full: "용연 YYP", rank: 10, hint: "61P~65P", cls: "yyp", chips: ["61P", "62P", "63P", "64P", "65P"] },
+    yyp:    { label: "용연", full: "용연 YYP", rank: 10, hint: "1~3선석", cls: "yyp", chips: ["1선석", "2선석", "3선석"] },
     ymp:    { label: "염포", full: "염포 YMP", rank: 20, hint: "81P~82P", cls: "ymp", chips: ["81P", "82P"] },
     main:   { label: "본항", full: "본항", rank: 30, hint: "1P~9P", cls: "main", chips: ["1P", "2P", "3P", "4P", "5P", "6P", "7P", "8P", "9P"] },
     roro:   { label: "6부두 차배", full: "6부두 차배", rank: 36, hint: "RORO", cls: "roro", chips: [] },
@@ -18,15 +18,33 @@
     custom: { label: "직접", full: "직접 입력", rank: 45, hint: "부두명 직접", cls: "custom", chips: [] }
   };
 
+  // 대표 작업유형 — 현장에서 쓰는 순서대로
   const BUILTIN_TYPES = [
-    { key: "gang", name: "갱 작업", kind: "gang" },
-    { key: "fork1", name: "지 1대", kind: "fork", crew: 1 },
-    { key: "fork11", name: "지 1+1", kind: "fork", crew: 2 },
-    { key: "fork22", name: "지 2+2", kind: "fork", crew: 4 },
+    { key: "discharge", name: "양하", kind: "gang" },
+    { key: "load", name: "선적", kind: "gang" },
+    { key: "mid", name: "중기일용", kind: "mid" },
+    { key: "truck", name: "상차", kind: "unit", u: 0, b: 4 },
+    { key: "inbound", name: "입고", kind: "unit", u: 0, b: 4 },
+    { key: "pickup", name: "적출", kind: "unit", u: 0, b: 4 },
+    { key: "daily", name: "일용", kind: "unit", u: 0, b: 4 },
+    { key: "lashing", name: "라이싱", kind: "unit", u: 0, b: 2 },
+    { key: "indaily", name: "선내일용", kind: "unit", u: 0, b: 3 },
     { key: "coal", name: "석탄 복포", kind: "coal" },
     { key: "roro", name: "차배 RORO", kind: "roro" },
-    { key: "manual", name: "육상·일용", kind: "manual" }
+    // 이전 버전에 저장된 오더 호환용 — 칩에는 기본으로 보이지 않는다.
+    { key: "gang", name: "갱 작업", kind: "gang", legacy: true },
+    { key: "fork1", name: "지 1대", kind: "fork", crew: 1, legacy: true },
+    { key: "fork11", name: "지 1+1", kind: "fork", crew: 2, legacy: true },
+    { key: "fork22", name: "지 2+2", kind: "fork", crew: 4, legacy: true },
+    { key: "manual", name: "육상·일용", kind: "manual", legacy: true }
   ];
+
+  // 중기일용 세부사항·지게차 대수+추가일용
+  const MID_DETAILS = ["본선중기", "야적중기", "펄프상차", "펄프야적", "BAG상차", "BAG야적"];
+  const FORK_COMBOS = ["1+1", "1+2", "1+3", "2+1", "2+2"];
+
+  // 하역사 — 자주 쓰는 대표 + 직접 입력해 저장
+  const STEVEDORES = ["세화", "그레", "동방", "유니콘"];
 
   const EXCL_ORDER = ["산재", "공상", "질병", "결근", "징계", "무단결근",
     "휴가", "근속휴가", "경조사", "퇴직여행", "해외휴가", "교육", "당직", "부당직", "외부당직"];
@@ -36,16 +54,18 @@
   const S = {
     date: "", mode: "day",
     att: { ok: false, available_u: [], available_b: [], excluded: [] },
-    orders: [], settings: { startU: 1, startB: 1, priorityU: [], priorityB: [], extraExclU: [], extraExclB: [], shrink: false },
-    config: { roroSigU: [], roroSigB: [] }, types: [],
+    orders: [], settings: { startU: 1, startB: 1, priorityU: [], priorityB: [], extraExclU: [], extraExclB: [], exclOverrides: [], shrink: false },
+    config: { roroSigU: [], roroSigB: [], stevedores: [] }, types: [],
     editingId: null, result: null, saveTimer: null, saveState: "idle", loaded: false,
-    hidePri: false, _timeWinch: {}, workerNote: ""
+    hidePri: false, _timeWinch: {}, workerNote: "",
+    exReason: "산재", exKind: "b"
   };
 
   const F = {
-    id: null, time: "08:00", pier: "yyp", berth: "", ship: "", cargo: "",
-    type: "gang", typeName: "갱 작업", qty: 1, withGp: true, gangU: 2, gangB: 6,
+    id: null, time: "08:00", pier: "yyp", berth: "", ship: "", cargo: "", tonnage: "", stevedore: "",
+    type: "discharge", typeName: "양하", qty: 1, withGp: true, gangU: 2, gangB: 6,
     unitU: 0, unitB: 0, mu: 0, mb: 0, roroSig: -1, roroU: -1, roroB: -1, prev: false, note: "",
+    forkDetail: "", forkCombo: "1+1", bagItem: "",
     extras: []
   };
 
@@ -56,8 +76,57 @@
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const uid = () => "o" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const isRoro = (o) => o.type === "roro";
-  const isFork = (o) => o.type === "fork1" || o.type === "fork11" || o.type === "fork22";
+  const isFork = (o) => kindOf(o) === "fork";
   const isCustom = (o) => String(o.type || "").indexOf("c:") === 0;
+
+  // 작업유형 → 엔진 종류(gang 갱·fork 지게차·coal 석탄·roro 차배·manual 육상·mid 중기일용·unit 1수×인원)
+  function typeDef(key) { return BUILTIN_TYPES.find((x) => x.key === key) || null; }
+  function kindOf(o) {
+    const k = String((o && o.type) || "");
+    if (k === "roro") return "roro";
+    if (k === "coal") return "coal";
+    if (k === "manual") return "manual";
+    if (isForkType(k)) return "fork";
+    const d = typeDef(k);
+    if (d) return d.kind;
+    return "unit";
+  }
+  function isGang(o) { return kindOf(o) === "gang"; }
+
+  // 중기일용 — 세부사항 + 지게차 대수+추가일용 콤보(1+2 등)
+  function parseCombo(s) {
+    const m = String(s == null ? "" : s).match(/(\d+)\s*\+\s*(\d+)/);
+    if (m) return { fork: clamp(Number(m[1]) || 0, 0, 9), extra: clamp(Number(m[2]) || 0, 0, 30) };
+    return { fork: 1, extra: 1 };
+  }
+  function comboText(o) { const c = parseCombo(o && o.forkCombo); return c.fork + "+" + c.extra; }
+  function midName(o) {
+    const d = String((o && o.forkDetail) || "").trim();
+    if (!d) return "중기일용";
+    if (/^BAG/i.test(d)) {
+      const item = String((o && o.bagItem) || "").trim();
+      return (item ? "(" + item + ")" : "") + d;
+    }
+    return d;
+  }
+  function midLabel(o) { return midName(o) + " " + comboText(o); }
+
+  // 톤수 표기 — 숫자만 넣으면 1,500t 로
+  function tonText(t) {
+    const s = String(t == null ? "" : t).trim();
+    if (!s) return "";
+    const m = s.match(/^([\d,]+)\s*(?:t|T|톤)?$/);
+    if (m) {
+      const n = Number(m[1].replace(/,/g, ""));
+      if (n > 0) return n.toLocaleString("en-US") + "t";
+    }
+    return s;
+  }
+  function cargoText(o) {
+    const c = String((o && o.cargo) || "").trim();
+    const t = tonText(o && o.tonnage);
+    return (c || "") + (t ? (c ? " (" + t + ")" : t) : "");
+  }
 
   function toast(msg) {
     const el = $("toast");
@@ -157,16 +226,22 @@
   // ── 필요 인원 ──────────────────────────────────────────────
   function specOf(o) {
     const q = Math.max(1, Number(o.qty) || 1);
-    if (o.type === "gang") return { count: q, u: Math.max(0, Number(o.gangU) || 0), b: Math.max(0, Number(o.gangB) || 0), hard: true, unit: "갱" };
-    if (isFork(o)) {
-      const t = BUILTIN_TYPES.find((x) => x.key === o.type);
+    const kind = kindOf(o);
+    if (kind === "gang") return { count: q, u: Math.max(0, Number(o.gangU) || 0), b: Math.max(0, Number(o.gangB) || 0), hard: true, unit: "갱" };
+    if (kind === "fork") {
+      const t = typeDef(o.type);
       const crew = t ? t.crew : 1;
       return { count: q, u: 0, b: o.withGp ? crew : crew * 2, hard: true, unit: "대" };
     }
-    if (o.type === "coal") return { count: 1, u: 0, b: Math.max(0, Number(o.qty) || 10), hard: false, unit: "" };
+    if (kind === "coal") return { count: 1, u: 0, b: Math.max(0, Number(o.qty) || 10), hard: false, unit: "" };
+    if (kind === "mid") {
+      const c = parseCombo(o.forkCombo);
+      return { count: 1, u: 0, b: c.fork + c.extra, hard: false, unit: "", fork: c.fork, extra: c.extra };
+    }
+    if (kind === "manual") return { count: 1, u: Math.max(0, Number(o.mu) || 0), b: Math.max(0, Number(o.mb) || 0), hard: false, unit: "" };
     if (isCustom(o)) return { count: q, u: Math.max(0, Number(o.unitU) || 0), b: Math.max(0, Number(o.unitB) || 0), hard: true, unit: "수" };
-    if (o.type === "manual") return { count: 1, u: Math.max(0, Number(o.mu) || 0), b: Math.max(0, Number(o.mb) || 0), hard: false, unit: "" };
-    return { count: 0, u: 0, b: 0, hard: false, unit: "" };
+    // 상차·입고·적출·일용·라이싱·선내일용 — 1묶음 우/반 인원
+    return { count: 1, u: Math.max(0, Number(o.unitU) || 0), b: Math.max(0, Number(o.unitB) || 0), hard: false, unit: "" };
   }
 
   function needOf(o) {
@@ -189,18 +264,28 @@
       withGp: ex.withGp !== false,
       mu: Number(ex.mu) || 0,
       mb: Number(ex.mb) || 0,
+      forkDetail: ex.forkDetail || "",
+      forkCombo: ex.forkCombo || "1+1",
+      bagItem: ex.bagItem || "",
       extras: []
     });
   }
+  function typeNameOf(key, fallback) {
+    const d = typeDef(key);
+    if (d) return d.name;
+    const t = (S.types || []).find((x) => ("c:" + x.name) === key);
+    return t ? t.name : (fallback || String(key || "").replace(/^c:/, ""));
+  }
   function extraName(ex) {
-    const t = (S.types || []).find((x) => ("c:" + x.name) === ex.type);
-    const nm = t ? t.name : (ex.typeName || String(ex.type || "").replace(/^c:/, ""));
+    if (kindOf(ex) === "mid") return midLabel(ex);
+    const nm = typeNameOf(ex.type, ex.typeName);
     const q = Number(ex.qty) || 1;
-    const unit = ex.type === "gang" ? "갱" : (isForkType(ex.type) ? "대" : "");
+    const kind = kindOf(ex);
+    const unit = kind === "gang" ? "갱" : (kind === "fork" ? "대" : "");
     return nm + (q > 1 ? (unit ? "×" + q : " ×" + q) : "");
   }
   function extraTypesList(curKey) {
-    const out = BUILTIN_TYPES.filter((t) => t.kind !== "roro" && t.key !== curKey)
+    const out = BUILTIN_TYPES.filter((t) => t.kind !== "roro" && !t.legacy && t.key !== curKey)
       .map((t) => ({ key: t.key, name: t.name, kind: t.kind }));
     (S.types || []).forEach((t) => {
       if (("c:" + t.name) !== curKey) out.push({ key: "c:" + t.name, name: t.name, kind: "custom" });
@@ -233,16 +318,22 @@
   }
 
   function typeBaseLabel(o) {
-    if (o.type === "gang") return "갱" + (o.qty > 1 ? o.qty : 1);
-    if (o.type === "coal") return "석탄복포 " + (o.qty || 10) + "명";
-    if (o.type === "roro") return "차배 " + (o.qty || 0) + "명";
-    if (o.type === "manual") return "육상 우" + (o.mu || 0) + "·반" + (o.mb || 0);
-    if (isFork(o)) {
-      const t = BUILTIN_TYPES.find((x) => x.key === o.type);
+    const kind = kindOf(o);
+    if (kind === "gang") {
+      const d = typeDef(o.type);
+      const q = Math.max(1, Number(o.qty) || 1);
+      if (!d || o.type === "gang") return "갱" + q;
+      return d.name + " " + q + "갱";
+    }
+    if (kind === "mid") return midLabel(o);
+    if (kind === "coal") return "석탄복포 " + (o.qty || 10) + "명";
+    if (kind === "roro") return "차배 " + (o.qty || 0) + "명";
+    if (kind === "manual") return "육상 우" + (o.mu || 0) + "·반" + (o.mb || 0);
+    if (kind === "fork") {
+      const t = typeDef(o.type);
       return (t ? t.name : "지") + (o.qty > 1 ? "×" + o.qty : "") + (o.withGp ? "+GP" : "");
     }
-    const t = S.types.find((x) => ("c:" + x.name) === o.type);
-    const nm = t ? t.name : (o.typeName || String(o.type).replace(/^c:/, ""));
+    const nm = typeNameOf(o.type, o.typeName);
     return nm + (o.qty > 1 ? "×" + o.qty : "");
   }
 
@@ -256,12 +347,11 @@
     const out = [];
     const nm = extraName(ex);
     if (ex.type === "coal") { out.push("＋ " + nm + " - " + (dot(ex.b) || "-")); return out; }
-    if (ex.type === "gang") {
+    if (ex.type === "gang" || kindOf(ex) === "gang") {
       ex.units.forEach((u) => {
         const w = dot(u.u), c = dot(u.b);
         const line = w && c ? w + " ~ " + c : (w ? "우 " + w : (c ? "~ " + c : "-"));
-        const suffix = u.bNeed > 1 ? " (아래 " + (u.bNeed - 1) + "명)" : "";
-        out.push("＋ " + nm + " " + (ex.units.length > 1 ? u.no + "# " : "") + line + suffix);
+        out.push("＋ " + nm + " " + (ex.units.length > 1 ? u.no + "# " : "") + line);
       });
       return out;
     }
@@ -286,11 +376,36 @@
   }
 
   // ── 열외 ──────────────────────────────────────────────────
+  // 출근부(출결) 열외 + 직접 지정(extraExclU/B) + 화면에서 고친 덮어쓰기(exclOverrides status=""=해제)
+  function effectiveExcluded() {
+    const map = new Map();
+    const K = (k, n) => k + ":" + n;
+    (S.att.excluded || []).forEach((e) => {
+      map.set(K(e.kind, e.num), {
+        kind: e.kind, num: e.num, status: e.status || "열외",
+        cls: e.cls || statusClassOf(e.status), ban: e.ban || "", src: "att"
+      });
+    });
+    (S.settings.extraExclU || []).forEach((n) => {
+      if (!map.has(K("u", n))) map.set(K("u", n), { kind: "u", num: n, status: "직접", cls: "other", src: "extra" });
+    });
+    (S.settings.extraExclB || []).forEach((n) => {
+      if (!map.has(K("b", n))) map.set(K("b", n), { kind: "b", num: n, status: "직접", cls: "other", src: "extra" });
+    });
+    (S.settings.exclOverrides || []).forEach((o) => {
+      const k = K(o.kind, o.num);
+      if (!o.status) { map.delete(k); return; }
+      const base = map.get(k);
+      map.set(k, {
+        kind: o.kind, num: o.num, status: o.status, cls: statusClassOf(o.status),
+        ban: (base && base.ban) || "", src: "ovr"
+      });
+    });
+    return Array.from(map.values());
+  }
   function exclSets() {
     const exU = new Set(), exB = new Set();
-    (S.att.excluded || []).forEach((e) => { (e.kind === "u" ? exU : exB).add(e.num); });
-    (S.settings.extraExclU || []).forEach((n) => exU.add(n));
-    (S.settings.extraExclB || []).forEach((n) => exB.add(n));
+    effectiveExcluded().forEach((e) => { (e.kind === "u" ? exU : exB).add(e.num); });
     return { exU, exB };
   }
   function statusClassOf(st) {
@@ -302,15 +417,9 @@
     const groups = {};
     const push = (status, kind, num, cls) => {
       const g = (groups[status] = groups[status] || { u: [], b: [], cls: cls });
-      g[kind].push(num);
+      if (g[kind].indexOf(num) < 0) g[kind].push(num);
     };
-    (S.att.excluded || []).forEach((e) => push(e.status || "열외", e.kind, e.num, e.cls || statusClassOf(e.status)));
-    (S.settings.extraExclU || []).forEach((n) => {
-      if (!(S.att.excluded || []).some((e) => e.kind === "u" && e.num === n)) push("직접", "u", n, "other");
-    });
-    (S.settings.extraExclB || []).forEach((n) => {
-      if (!(S.att.excluded || []).some((e) => e.kind === "b" && e.num === n)) push("직접", "b", n, "other");
-    });
+    effectiveExcluded().forEach((e) => push(e.status || "열외", e.kind, e.num, e.cls || statusClassOf(e.status)));
     Object.keys(groups).forEach((k) => {
       groups[k].u.sort((a, b) => a - b);
       groups[k].b.sort((a, b) => a - b);
@@ -524,8 +633,8 @@
       (row.sigU || []).forEach((n) => usedU.push(n));
       (row.sigB || []).forEach((n) => usedB.push(n));
     });
-    const exSetU = new Set((S.att.excluded || []).filter((e) => e.kind === "u").map((e) => e.num).concat(S.settings.extraExclU || []));
-    const exSetB = new Set((S.att.excluded || []).filter((e) => e.kind === "b").map((e) => e.num).concat(S.settings.extraExclB || []));
+    const exSetU = new Set(effectiveExcluded().filter((e) => e.kind === "u").map((e) => e.num));
+    const exSetB = new Set(effectiveExcluded().filter((e) => e.kind === "b").map((e) => e.num));
     const reachU = reachRange(usedU, S.settings.startU, U_MAX, S.settings.priorityU, exSetU);
     const reachB = reachRange(usedB, S.settings.startB, B_MAX, S.settings.priorityB, exSetB);
     const groups = exclGroups();
@@ -546,14 +655,15 @@
     const r = S.result;
     if (!r) return "";
     const L = [];
-    L.push("【일반연락소 " + (S.mode === "night" ? "철야" : "주간") + " 작업 오더】 " + fmtKo(S.date));
+    L.push("【연락소 " + (S.mode === "night" ? "철야" : "주간") + " 작업 오더】 " + fmtKo(S.date));
     L.push("");
 
     const nx = noticeExcl(r);
     const keys = nx.keys, groups = nx.groups, reachU = nx.reachU, reachB = nx.reachB;
     const exU = nx.exU, exB = nx.exB;
-    L.push("우: (" + (dot(exU) || "없음") + ")." + S.settings.startU + " ~");
-    L.push("반: (" + (dot(exB) || "없음") + ")." + S.settings.startB + " ~");
+    // 첫 줄은 작업하는 인원 시작번호만. 열외 번호는 아래 사유별 줄에 따로 남긴다.
+    L.push("우: " + S.settings.startU + " ~");
+    L.push("반: " + S.settings.startB + " ~");
     keys.forEach((k) => {
       const g = groups[k];
       const gu = g.u.filter((n) => reachU.has(n));
@@ -569,19 +679,20 @@
       const o = row.o, p = pierOf(o);
       const head = [o.time, o.berth ? p.label + " " + o.berth : p.label];
       if (o.ship) head.push(o.ship);
-      if (o.cargo) head.push(o.cargo);
+      const cg = cargoText(o);
+      if (cg) head.push(cg);
+      if (o.stevedore) head.push(o.stevedore);
       head.push(typeLabel(o));
       if (o.prev) head.push("(전일 연속)");
       L.push(head.join(" · "));
 
-      if (o.type === "gang") {
+      if (kindOf(o) === "gang") {
         row.units.forEach((u) => {
           const w = dot(u.u), c = dot(u.b);
           const line = w && c ? w + " ~ " + c : (w ? "우 " + w : (c ? "~ " + c : "-"));
-          const suffix = u.bNeed > 1 ? " (아래 " + (u.bNeed - 1) + "명)" : "";
-          L.push("  " + u.no + "# " + line + suffix);
+          L.push("  " + u.no + "# " + line);
         });
-      } else if (isCustom(o) || isFork(o)) {
+      } else if (isCustom(o) || kindOf(o) === "fork") {
         row.units.forEach((u) => {
           const bits = [];
           if (u.u.length) bits.push("우 " + dot(u.u));
@@ -666,15 +777,105 @@
       box.innerHTML = '<div class="note-mini">출결 기준 오늘 열외가 없습니다 — 전원 배치 가능.</div>';
       return;
     }
+    const chip = (kind, n) => '<span class="num ex" title="' + (kind === "b" ? "반 " : "우 ") + n + '">' +
+      (kind === "b" ? "반" : "우") + n + '<button type="button" class="exdel" data-exdel="' + kind + ":" + n + '" aria-label="열외 빼기">✕</button></span>';
     box.innerHTML = keys.map((k) => {
       const g = groups[k];
       const cls = g.cls || statusClassOf(k);
       const tag = cls === "nonpaid" ? "배치제외" : (cls === "paid" ? "유급" : "");
-      const chips = (g.b || []).map((n) => '<span class="num ex" title="반 ' + n + '">반' + n + "</span>")
-        .concat((g.u || []).map((n) => '<span class="num ex" title="우 ' + n + '">우' + n + "</span>"));
+      const chips = (g.b || []).map((n) => chip("b", n)).concat((g.u || []).map((n) => chip("u", n)));
       return '<div class="excl-row"><span class="excl-st ' + cls + '">' + esc(k) +
         (tag ? '<em>' + tag + "</em>" : "") + "</span>" + chips.join("") + "</div>";
     }).join("");
+  }
+
+  // ── 열외 직접 지정 (내일 근무자·출근부에 없는 날) ───────────
+  function exSet(kind, num, status) {
+    if (kind === "u") S.settings.extraExclU = (S.settings.extraExclU || []).filter((n) => n !== num);
+    else S.settings.extraExclB = (S.settings.extraExclB || []).filter((n) => n !== num);
+    const ovr = (S.settings.exclOverrides || []).filter((o) => !(o.kind === kind && o.num === num));
+    ovr.push({ kind: kind, num: num, status: status });
+    S.settings.exclOverrides = ovr;
+  }
+  function exRemove(kind, num) {
+    const attHas = (S.att.excluded || []).some((e) => e.kind === kind && e.num === num);
+    if (kind === "u") S.settings.extraExclU = (S.settings.extraExclU || []).filter((n) => n !== num);
+    else S.settings.extraExclB = (S.settings.extraExclB || []).filter((n) => n !== num);
+    const ovr = (S.settings.exclOverrides || []).filter((o) => !(o.kind === kind && o.num === num));
+    if (attHas) ovr.push({ kind: kind, num: num, status: "" });
+    S.settings.exclOverrides = ovr;
+  }
+  function exToggle(kind, num) {
+    const cur = effectiveExcluded().find((e) => e.kind === kind && e.num === num);
+    if (cur && cur.status === S.exReason) exRemove(kind, num);
+    else exSet(kind, num, S.exReason);
+    renderAll();
+    scheduleSave();
+  }
+  function exRestore(kind, num) {
+    S.settings.exclOverrides = (S.settings.exclOverrides || []).filter((o) => !(o.kind === kind && o.num === num));
+    renderAll();
+    scheduleSave();
+  }
+
+  function renderExclEditor() {
+    const rbox = $("exclReasons");
+    if (!rbox) return;
+    rbox.innerHTML = EXCL_ORDER.map((k) =>
+      '<button type="button" data-exreason="' + esc(k) + '" class="' + (S.exReason === k ? "on" : "") + '">' + esc(k) + "</button>").join("");
+    const kt = $("exclKindToggle");
+    if (kt) {
+      kt.innerHTML = '<button type="button" data-exkind="b" class="' + (S.exKind === "b" ? "on" : "") + '">반 1~89</button>' +
+        '<button type="button" data-exkind="u" class="' + (S.exKind === "u" ? "on" : "") + '">우 1~21</button>';
+    }
+    const grid = $("exclGrid");
+    if (grid) {
+      const max = S.exKind === "u" ? U_MAX : B_MAX;
+      const eff = {};
+      effectiveExcluded().forEach((e) => { eff[e.kind + ":" + e.num] = e; });
+      let html = "";
+      for (let n = 1; n <= max; n++) {
+        const e = eff[S.exKind + ":" + n];
+        const cls = ["exnum"];
+        if (e) cls.push("on", e.cls || "other");
+        html += '<button type="button" data-exnum="' + n + '" class="' + cls.join(" ") + '" title="' + (e ? esc(e.status) : "출근") + '">' + n + "</button>";
+      }
+      grid.innerHTML = html;
+    }
+    const list = $("exclOverrideList");
+    if (list) {
+      const ovr = S.settings.exclOverrides || [];
+      const saved = ovr.filter((o) => o.status);
+      const cleared = ovr.filter((o) => !o.status);
+      const chip = (o) => '<span class="pri-chip ovr ' + (o.status ? "" : "cleared") + '"><span class="nn">' +
+        (o.kind === "u" ? "우" : "반") + o.num + "</span>" +
+        (o.status ? '<em class="st">' + esc(o.status) + "</em>" : '<em class="st">출근</em>') +
+        '<button type="button" data-exovr="' + o.kind + ":" + o.num + '" aria-label="되돌리기">' + (o.status ? "✕" : "↺") + "</button></span>";
+      let html = "";
+      if (saved.length) html += '<div class="ovr-row"><span class="ovr-k">직접 지정</span>' + saved.map(chip).join("") + "</div>";
+      if (cleared.length) html += '<div class="ovr-row"><span class="ovr-k">출근 처리</span>' + cleared.map(chip).join("") + "</div>";
+      if (!html) html = '<div class="note-mini" style="margin:0">직접 지정한 열외가 없습니다. 위 번호판에서 눌러 지정하세요.</div>';
+      list.innerHTML = html;
+    }
+    const cnt = $("exclEditCount");
+    if (cnt) {
+      const n = (S.settings.exclOverrides || []).length;
+      cnt.textContent = n ? n + "건 직접 지정" : "";
+    }
+  }
+
+  // ── 하역사 칩 ─────────────────────────────────────────────
+  function stevList() {
+    const out = STEVEDORES.slice();
+    (S.config.stevedores || []).forEach((s) => { if (s && out.indexOf(s) < 0) out.push(s); });
+    return out;
+  }
+  function renderStevChips() {
+    const box = $("stevChips");
+    if (!box) return;
+    const cur = String(F.stevedore || "").trim();
+    box.innerHTML = stevList().map((s) =>
+      '<button type="button" data-stev="' + esc(s) + '" class="' + (cur === s ? "on" : "") + '">' + esc(s) + "</button>").join("");
   }
 
   function renderPriChips() {
@@ -718,7 +919,12 @@
 
   function typeChipsHtml() {
     const cur = F.type;
-    let html = BUILTIN_TYPES.map((t) =>
+    let html = "";
+    const curDef = typeDef(cur);
+    if (curDef && curDef.legacy) {
+      html += '<button type="button" data-type="' + esc(cur) + '" class="on">' + esc(curDef.name) + "</button>";
+    }
+    html += BUILTIN_TYPES.filter((t) => !t.legacy).map((t) =>
       '<button type="button" data-type="' + t.key + '" class="' + (cur === t.key ? "on" : "") + '">' + esc(t.name) + "</button>").join("");
     (S.types || []).forEach((t) => {
       const key = "c:" + t.name;
@@ -736,10 +942,36 @@
       (unit ? '<span class="stp-u">' + unit + "</span>" : "") + "</div>";
   }
 
+  function midFieldsHtml() {
+    const det = String(F.forkDetail || "");
+    const c = parseCombo(F.forkCombo);
+    const isBag = /^BAG/i.test(det);
+    const custom = !!(F.midCustom || (det && MID_DETAILS.indexOf(det) < 0));
+    return '<label class="lbl">중기일용 세부사항</label>' +
+      '<div class="seg typechips" id="midChips">' +
+        MID_DETAILS.map((d) => '<button type="button" data-mid="' + d + '" class="' + (det === d ? "on" : "") + '">' + d + "</button>").join("") +
+        '<button type="button" data-mid="__custom" class="new ' + (custom ? "on" : "") + '">＋ 직접</button>' +
+      "</div>" +
+      (custom ? '<input type="text" id="fForkDetail" style="margin-top:6px" value="' + esc(det) + '" placeholder="세부사항 직접 입력 (예: 벌크중기)" maxlength="20">' : "") +
+      (isBag ? '<label class="lbl" style="margin-top:8px" for="fBagItem">품명</label>' +
+        '<input type="text" id="fBagItem" value="' + esc(F.bagItem || "") + '" placeholder="예: 요소" maxlength="20">' : "") +
+      '<div class="grid3" style="margin-top:8px">' +
+        stepperHtml("forkN", "지게차", c.fork, 0, 9, 1, "대") +
+        stepperHtml("dailyN", "추가일용", c.extra, 0, 30, 1, "명") +
+      "</div>" +
+      '<div class="seg" id="comboChips" style="margin-top:6px">' +
+        FORK_COMBOS.map((x) => '<button type="button" data-combo="' + x + '" class="' + ((c.fork + "+" + c.extra) === x ? "on" : "") + '">' + x + "</button>").join("") +
+      "</div>" +
+      '<div class="note-mini" id="midNote">' + esc(midName(F)) + " " + c.fork + "+" + c.extra +
+        " → 지게차 " + c.fork + "대 + 추가일용 " + c.extra + "명 = 반 " + (c.fork + c.extra) + "명</div>";
+  }
+
   function renderTypeFields() {
     const box = $("typeFields");
     if (!box) return;
     const t = F.type;
+    const kind = kindOf({ type: t });
+    const nm = typeNameOf(t, F.typeName);
     let html = "";
     if (t === "__new") {
       html =
@@ -756,14 +988,16 @@
       box.innerHTML = html;
       return;
     }
-    if (t === "gang") {
+    if (kind === "gang") {
       html = '<div class="grid3">' +
         stepperHtml("qty", "갱 수", F.qty, 1, 6, 1, "갱") +
         stepperHtml("gangU", "갱당 윈치", F.gangU, 0, 6, 1, "우") +
         stepperHtml("gangB", "갱당 반원", F.gangB, 0, 20, 1, "반") +
         "</div>" +
-        '<div class="note-mini">' + F.qty + "갱 = 우 " + (F.qty * F.gangU) + " · 반 " + (F.qty * F.gangB) + "명 (갱당 우" + F.gangU + "·반" + F.gangB + ")</div>";
-    } else if (isForkType(t)) {
+        '<div class="note-mini">' + esc(nm) + " " + F.qty + "갱 = 우 " + (F.qty * F.gangU) + " · 반 " + (F.qty * F.gangB) + "명 (갱당 우" + F.gangU + "·반" + F.gangB + ")</div>";
+    } else if (kind === "mid") {
+      html = midFieldsHtml();
+    } else if (kind === "fork") {
       const crew = forkCrew(t);
       html = stepperHtml("qty", "대수", F.qty, 1, 9, 1, "대") +
         '<label class="lbl" style="display:flex;align-items:center;gap:7px;font-weight:700;margin-top:8px">' +
@@ -771,10 +1005,10 @@
         '<div class="note-mini">' + (F.withGp
           ? "본조 반원 " + crew + " + GP " + crew + " = " + (crew * 2) + "명 (1대)"
           : "GP 없이 본조 반원 " + (crew * 2) + "명 (1대)") + "</div>";
-    } else if (t === "coal") {
+    } else if (kind === "coal") {
       html = '<label class="lbl">투입 인원 (복포)</label><input type="number" data-fkey="qty" value="' + (F.qty || 10) + '" min="1" max="40">' +
         '<div class="note-mini">반원으로 채웁니다 · 인원이 모자라면 가용 한도까지</div>';
-    } else if (t === "roro") {
+    } else if (kind === "roro") {
       const greens = greenList().length;
       html = '<div class="grid2">' +
           '<div><label class="lbl">총 인원</label><input type="number" data-fkey="qty" value="' + (F.qty || 12) + '" min="1" max="80"></div>' +
@@ -785,25 +1019,32 @@
           '<div><label class="lbl">투입 반원(반)</label><input type="number" data-fkey="roroB" value="' + F.roroB + '" min="-1" max="89" placeholder="-1=자동"></div>' +
         "</div>" +
         '<div class="note-mini">신호수·투입 수에 <b>−1</b>을 넣으면 자동입니다. <b>초록색 신호수</b>(저장 ' + greens + '명)가 신호수로 먼저 서고(기본 3명), 남은 인원이 이송기사가 됩니다. 윈치는 갱 작업에 먼저 배치됩니다.</div>';
-    } else if (t === "manual") {
+    } else if (kind === "manual") {
       html = '<div class="grid2">' +
         '<div><label class="lbl">우 인원</label><input type="number" data-fkey="mu" value="' + F.mu + '" min="0" max="21"></div>' +
         '<div><label class="lbl">반 인원</label><input type="number" data-fkey="mb" value="' + F.mb + '" min="0" max="89"></div>' +
         "</div>";
-    } else {
+    } else if (isCustom({ type: t })) {
       html = '<div class="grid3">' +
         stepperHtml("qty", "수량", F.qty, 1, 9, 1, "수") +
         stepperHtml("unitU", "1수 윈치", F.unitU, 0, 10, 1, "우") +
         stepperHtml("unitB", "1수 반원", F.unitB, 0, 30, 1, "반") +
         "</div>" +
         '<div class="note-mini">' + F.qty + "수 = 우 " + (F.qty * F.unitU) + " · 반 " + (F.qty * F.unitB) + "명</div>";
+    } else {
+      // 상차·입고·적출·일용·라이싱·선내일용 — 윈치/반원 인원만 정하면 된다
+      html = '<div class="grid3">' +
+        stepperHtml("unitU", "윈치(우)", F.unitU, 0, 10, 1, "명") +
+        stepperHtml("unitB", "반원(반)", F.unitB, 0, 30, 1, "명") +
+        "</div>" +
+        '<div class="note-mini">' + esc(nm) + " = 우 " + (Number(F.unitU) || 0) + " · 반 " + (Number(F.unitB) || 0) + "명</div>";
     }
     box.innerHTML = html;
   }
 
   function isForkType(t) { return t === "fork1" || t === "fork11" || t === "fork22"; }
   function forkCrew(t) {
-    const b = BUILTIN_TYPES.find((x) => x.key === t);
+    const b = typeDef(t);
     return b ? b.crew : 1;
   }
 
@@ -824,18 +1065,28 @@
       '<label class="exf"><span>' + esc(label) + "</span>" +
       '<input type="number" inputmode="numeric" data-exf="' + i + ":" + k + '" value="' + (val == null ? 0 : val) +
       '" min="' + min + '" max="' + max + '">' + (unit ? "<em>" + unit + "</em>" : "") + "</label>";
+    const txt = (k, label, val, ph, w) =>
+      '<label class="exf"><span>' + esc(label) + "</span>" +
+      '<input type="text" data-exf="' + i + ":" + k + '" value="' + esc(val || "") + '" placeholder="' + esc(ph || "") +
+      '"' + (w ? ' style="width:' + w + 'px"' : "") + "></label>";
     let fields = "";
-    if (x.type === "gang") {
+    const kind = kindOf(x);
+    if (kind === "gang") {
       fields = num("qty", "갱 수", x.qty, 1, 6, "갱") + num("gangU", "갱당 윈치", x.gangU, 0, 6, "우") + num("gangB", "갱당 반원", x.gangB, 0, 20, "반");
-    } else if (isForkType(x.type)) {
+    } else if (kind === "mid") {
+      fields = txt("forkDetail", "세부", x.forkDetail, "본선중기", 92) + txt("forkCombo", "지+일용", comboText(x), "1+2", 54);
+      if (/^BAG/i.test(String(x.forkDetail || ""))) fields += txt("bagItem", "품명", x.bagItem, "요소", 56);
+    } else if (kind === "fork") {
       fields = num("qty", "대수", x.qty, 1, 9, "대") +
         '<label class="exf chk"><input type="checkbox" data-exf="' + i + ':withGp"' + (x.withGp !== false ? " checked" : "") + "><span>GP 포함</span></label>";
-    } else if (x.type === "coal") {
+    } else if (kind === "coal") {
       fields = num("qty", "인원", x.qty, 1, 40, "명");
-    } else if (x.type === "manual") {
+    } else if (kind === "manual") {
       fields = num("mu", "우", x.mu, 0, 21, "명") + num("mb", "반", x.mb, 0, 89, "명");
-    } else {
+    } else if (isCustom(x)) {
       fields = num("qty", "수량", x.qty, 1, 9, "수") + num("unitU", "1수 윈치", x.unitU, 0, 10, "우") + num("unitB", "1수 반원", x.unitB, 0, 30, "반");
+    } else {
+      fields = num("unitU", "우", x.unitU, 0, 10, "명") + num("unitB", "반", x.unitB, 0, 30, "명");
     }
     return '<div class="xrow" data-exrow="' + i + '">' +
       '<div class="xh"><span class="xname">＋ ' + esc(extraName(x)) + "</span>" +
@@ -845,7 +1096,9 @@
   }
 
   function extraNote(x) {
-    if (x.type === "coal") return "석탄 복포 — 반원으로 " + (Number(x.qty) || 0) + "명 충원 (가용 한도까지)";
+    const kind = kindOf(x);
+    if (kind === "coal") return "석탄 복포 — 반원으로 " + (Number(x.qty) || 0) + "명 충원 (가용 한도까지)";
+    if (kind === "mid") return midName(x) + " " + comboText(x) + " — 지게차 " + parseCombo(x.forkCombo).fork + "대 + 추가일용 " + parseCombo(x.forkCombo).extra + "명 (반)";
     const s = specOf(mergeExtra({ time: "08:00" }, x));
     const bits = [];
     if (s.u) bits.push("우 " + s.u * s.count);
@@ -855,16 +1108,20 @@
 
   function addExtra(key) {
     const t = (S.types || []).find((x) => "c:" + x.name === key);
-    const b = BUILTIN_TYPES.find((x) => x.key === key);
+    const b = typeDef(key);
+    const kind = kindOf({ type: key });
     const ex = {
       type: key,
       typeName: t ? t.name : (b ? b.name : String(key).replace(/^c:/, "")),
       qty: 1, gangU: 2, gangB: 6,
-      unitU: t ? Number(t.u) || 0 : 0, unitB: t ? Number(t.b) || 0 : 0,
-      withGp: true, mu: 0, mb: 0
+      unitU: t ? Number(t.u) || 0 : (b && b.u ? Number(b.u) : 0),
+      unitB: t ? Number(t.b) || 0 : (b && b.b ? Number(b.b) : 0),
+      withGp: true, mu: 0, mb: 0,
+      forkDetail: "", forkCombo: "1+1", bagItem: ""
     };
-    if (key === "coal") ex.qty = 10;
-    if (key === "manual") { ex.mu = 0; ex.mb = 4; }
+    if (kind === "coal") ex.qty = 10;
+    if (kind === "manual") { ex.mu = 0; ex.mb = 4; }
+    if (kind === "gang") { ex.gangU = 2; ex.gangB = 6; }
     F.extras = (F.extras || []).concat([ex]);
     renderExtras();
   }
@@ -916,7 +1173,8 @@
             '<span class="chip-type">' + esc(typeLabel(o)) + "</span>" +
             (o.prev ? '<span class="badge-prev">전일 연속</span>' : "") +
             (o.pier === "roro" ? '<span class="badge-sig">초록 신호수</span>' : "") + "</div>" +
-          '<div class="l2">' + esc([o.ship, o.cargo].filter(Boolean).join(" ") || "모선·화물 미입력") +
+          '<div class="l2">' + esc([o.ship, cargoText(o)].filter(Boolean).join(" ") || "모선·화물 미입력") +
+            (o.stevedore ? ' <span class="stev">' + esc(o.stevedore) + "</span>" : "") +
             " · " + esc(needText(o)) + "</div>" +
         "</div>" +
         '<div class="tools">' +
@@ -999,7 +1257,7 @@
     const cut = row.cutU || row.cutB;
     let body = "";
 
-    if (o.type === "gang" || isForkType(o.type) || isCustom(o)) {
+    if (kindOf(o) === "gang" || kindOf(o) === "fork" || isCustom(o)) {
       body = '<div class="units">' + row.units.map((u) => {
         const bits = [];
         if (u.uNeed) bits.push('<span class="sep">우</span>' + (u.u.length ? numsHtml(u.u, "u") : '<span class="num dim">없음</span>'));
@@ -1037,7 +1295,8 @@
       '<div class="ghead"><span class="rank">' + row.rank + "</span>" +
       '<span class="pier ' + p.cls + '">' + esc(p.label) + "</span>" +
       (o.berth ? '<span class="berth">' + esc(o.berth) + "</span>" : "") +
-      '<span class="ship">' + esc([o.ship, o.cargo].filter(Boolean).join(" ") || p.full) + "</span>" +
+      '<span class="ship">' + esc([o.ship, cargoText(o)].filter(Boolean).join(" ") || p.full) + "</span>" +
+      (o.stevedore ? '<span class="chip-type stev">' + esc(o.stevedore) + "</span>" : "") +
       (o.prev ? '<span class="badge-prev">전일 연속</span>' : "") +
       '<span class="chip-type">' + esc(typeLabel(o)) + "</span>" +
       (cut ? '<span class="badge-cut">축소 −' + (cut) + "</span>" : "") +
@@ -1071,17 +1330,17 @@
       }).join(" / ");
       const placedAll = placed + (exTxt ? " / " + exTxt : "");
       return "<tr><td>" + esc(o.time) + "</td><td>" + esc(p.label + (o.berth ? " " + o.berth : "")) + "</td><td>" +
-        esc([o.ship, o.cargo].filter(Boolean).join(" ")) + "</td><td>" + esc(typeLabel(o)) + "</td><td>" +
+        esc([o.ship, cargoText(o)].filter(Boolean).join(" ")) + "</td><td>" + esc(o.stevedore || "") + "</td><td>" + esc(typeLabel(o)) + "</td><td>" +
         esc(placedAll + (row.cutU || row.cutB ? " (축소)" : "") + (row.shortU || row.shortB ? " ⚠부족" : "")) +
         "</td></tr>";
     }).join("");
     const nx = noticeExcl(r);
     $("printArea").innerHTML =
-      "<h2>일반연락소 " + (S.mode === "night" ? "철야" : "주간") + " 작업 오더 — " + esc(fmtKo(S.date)) + "</h2>" +
-      '<div class="p-head">우: (' + (dot(nx.exU) || "없음") + ")." + S.settings.startU +
-      " ~ &nbsp;&nbsp;&nbsp; 반: (" + (dot(nx.exB) || "없음") + ")." + S.settings.startB + " ~</div>" +
-      '<h3>배치표</h3><table><colgroup><col style="width:9%"><col style="width:15%"><col style="width:18%"><col style="width:12%"><col style="width:46%"></colgroup>' +
-      "<thead><tr><th>시간</th><th>부두·선석</th><th>모선·화물</th><th>작업</th><th>배치 번호</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+      "<h2>연락소 " + (S.mode === "night" ? "철야" : "주간") + " 작업 오더 — " + esc(fmtKo(S.date)) + "</h2>" +
+      '<div class="p-head">우: ' + S.settings.startU +
+      " ~ &nbsp;&nbsp;&nbsp; 반: " + S.settings.startB + " ~</div>" +
+      '<h3>배치표</h3><table><colgroup><col style="width:8%"><col style="width:13%"><col style="width:17%"><col style="width:9%"><col style="width:12%"><col style="width:41%"></colgroup>' +
+      "<thead><tr><th>시간</th><th>부두·선석</th><th>모선·화물</th><th>하역사</th><th>작업</th><th>배치 번호</th></tr></thead><tbody>" + rows + "</tbody></table>" +
       "<h3>공지문</h3><pre>" + esc(buildNotice()) + "</pre>" +
       '<h3>익일 우선권 대상 (미배치)</h3><div class="small">우: ' + (dot(r.unU) || "없음") + "<br>반: " + (dot(r.unB) || "없음") + "</div>";
   }
@@ -1106,6 +1365,8 @@
     S.result = computeResult();
     renderStats();
     renderExcl();
+    renderExclEditor();
+    renderStevChips();
     renderPriChips();
     renderOrderList();
     renderResult();
@@ -1127,16 +1388,21 @@
     setSaveState("saving", "저장 중…");
     S.saveTimer = setTimeout(saveNow, 700);
   }
-  async function saveNow() {
+  async function saveNow(explicit) {
     clearTimeout(S.saveTimer);
     S.saveTimer = null;
     try {
       const res = await HOST.savePlan(S.date, S.mode, S.orders, S.settings, S.workerNote);
       if (res === false) throw new Error("save");
       const t = new Date();
-      setSaveState("ok", "저장됨 " + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0"));
+      const hm = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+      setSaveState("ok", (explicit ? "✔ 저장 완료 " : "저장됨 ") + hm);
+      if (explicit) toast("✔ 저장 완료 " + hm + " — 폰·웹에 저장했습니다");
+      return true;
     } catch (e) {
       setSaveState("err", "저장 안 됨 · 다시 시도");
+      toast("저장하지 못했습니다 — 다시 눌러 주세요");
+      return false;
     }
   }
 
@@ -1162,8 +1428,10 @@
     renderExtras();
     $("startU").value = S.settings.startU;
     $("startB").value = S.settings.startB;
-    $("exU").value = dot(S.settings.extraExclU || []);
-    $("exB").value = dot(S.settings.extraExclB || []);
+    const exUEl = $("exU"), exBEl = $("exB");
+    if (exUEl) exUEl.value = dot(S.settings.extraExclU || []);
+    if (exBEl) exBEl.value = dot(S.settings.extraExclB || []);
+    renderExclEditor();
     const badge = $("dbBadge");
     if (S.att.ok) {
       badge.textContent = "출결 연동 · 열외 " + (S.att.excluded.length) + "명";
@@ -1179,23 +1447,34 @@
   }
 
   function defaultSettings() {
-    return { startU: 1, startB: 1, priorityU: [], priorityB: [], extraExclU: [], extraExclB: [], shrink: false };
+    return { startU: 1, startB: 1, priorityU: [], priorityB: [], extraExclU: [], extraExclB: [], exclOverrides: [], shrink: false };
   }
 
   function normalizeOrder(o) {
     const t = String(o.type || "gang");
-    const extras = (Array.isArray(o.extras) ? o.extras : []).slice(0, 6).map((x) => ({
-      type: String((x && x.type) || ""),
-      typeName: (x && x.typeName) || "",
-      qty: Number(x && x.qty) || 1,
-      gangU: x && x.gangU != null ? Number(x.gangU) : 2,
-      gangB: x && x.gangB != null ? Number(x.gangB) : 6,
-      unitU: Number(x && x.unitU) || 0,
-      unitB: Number(x && x.unitB) || 0,
-      withGp: !x || x.withGp !== false,
-      mu: Number(x && x.mu) || 0,
-      mb: Number(x && x.mb) || 0
-    })).filter((x) => x.type && x.type !== "roro");
+    const kind = kindOf({ type: t });
+    const td = typeDef(t);
+    const extras = (Array.isArray(o.extras) ? o.extras : []).slice(0, 6).map((x) => {
+      const xt = String((x && x.type) || "");
+      const xd = typeDef(xt);
+      return {
+        type: xt,
+        typeName: (x && x.typeName) || "",
+        qty: Number(x && x.qty) || 1,
+        gangU: x && x.gangU != null ? Number(x.gangU) : 2,
+        gangB: x && x.gangB != null ? Number(x.gangB) : 6,
+        unitU: Number(x && x.unitU) || (xd && xd.u ? xd.u : 0),
+        unitB: Number(x && x.unitB) || (xd && xd.b ? xd.b : 0),
+        withGp: !x || x.withGp !== false,
+        mu: Number(x && x.mu) || 0,
+        mb: Number(x && x.mb) || 0,
+        forkDetail: (x && x.forkDetail) || "",
+        forkCombo: (x && x.forkCombo) || "1+1",
+        bagItem: (x && x.bagItem) || ""
+      };
+    }).filter((x) => x.type && x.type !== "roro");
+    const unitU = Number(o.unitU) || (td && td.u ? td.u : 0);
+    const unitB = Number(o.unitB) || (td && td.b ? td.b : 0);
     return {
       id: o.id || uid(),
       time: o.time || "08:00",
@@ -1203,19 +1482,24 @@
       berth: o.berth || "",
       ship: o.ship || "",
       cargo: o.cargo || "",
+      tonnage: String(o.tonnage == null ? "" : o.tonnage).slice(0, 20),
+      stevedore: String(o.stevedore == null ? "" : o.stevedore).slice(0, 20),
       type: t,
-      typeName: o.typeName || "",
-      qty: Number(o.qty) || (t === "coal" ? 10 : t === "roro" ? 12 : 1),
+      typeName: o.typeName || (td ? td.name : ""),
+      qty: Number(o.qty) || (kind === "coal" ? 10 : kind === "roro" ? 12 : 1),
       withGp: o.withGp !== false,
       gangU: o.gangU == null ? 2 : Number(o.gangU),
       gangB: o.gangB == null ? 6 : Number(o.gangB),
-      unitU: Number(o.unitU) || 0,
-      unitB: Number(o.unitB) || 0,
+      unitU: unitU,
+      unitB: unitB,
       mu: Number(o.mu) || 0,
       mb: Number(o.mb) || 0,
       roroSig: o.roroSig == null ? -1 : Number(o.roroSig),
       roroU: o.roroU == null ? -1 : Number(o.roroU),
       roroB: o.roroB == null ? -1 : Number(o.roroB),
+      forkDetail: String(o.forkDetail == null ? "" : o.forkDetail).slice(0, 20),
+      forkCombo: (function () { const c = parseCombo(o.forkCombo); return c.fork + "+" + c.extra; })(),
+      bagItem: String(o.bagItem == null ? "" : o.bagItem).slice(0, 20),
       prev: !!o.prev,
       note: o.note || "",
       extras: extras
@@ -1245,14 +1529,17 @@
   function resetForm(keepType) {
     S.editingId = null;
     F.id = null;
-    F.berth = ""; F.ship = ""; F.cargo = ""; F.note = "";
+    F.berth = ""; F.ship = ""; F.cargo = ""; F.tonnage = ""; F.stevedore = ""; F.note = "";
     F.prev = false;
     F.qty = 1; F.withGp = true; F.gangU = 2; F.gangB = 6;
     F.mu = 0; F.mb = 0; F.roroSig = -1; F.roroU = -1; F.roroB = -1;
     F.extras = [];
+    if (!keepType) { F.forkDetail = ""; F.forkCombo = "1+1"; F.bagItem = ""; F.midCustom = false; }
     if (!keepType) selectType(F.type);
     $("fBerth").value = ""; $("fShip").value = ""; $("fCargo").value = ""; $("fNote").value = "";
+    $("fTonnage").value = ""; $("fStevedore").value = "";
     $("fPrev").checked = false;
+    renderStevChips();
     renderFormTitle();
     renderTypeFields();
     renderExtras();
@@ -1262,14 +1549,35 @@
   function selectType(key) {
     F.type = key;
     if (key === "__new") { renderTypeFields(); renderTypeChips(); return; }
-    if (key === "gang") { F.typeName = "갱 작업"; if (!F.qty) F.qty = 1; if (F.gangU == null) F.gangU = 2; if (F.gangB == null) F.gangB = 6; }
-    else if (isForkType(key)) { F.typeName = (BUILTIN_TYPES.find((x) => x.key === key) || {}).name || "지"; }
-    else if (key === "coal") { F.typeName = "석탄 복포"; if (!F.qty || F.qty < 2) F.qty = 10; }
-    else if (key === "roro") { F.typeName = "차배 RORO"; if (!F.qty || F.qty < 2) F.qty = 12; }
-    else if (key === "manual") { F.typeName = "육상·일용"; }
-    else {
+    const kind = kindOf({ type: key });
+    const d = typeDef(key);
+    F.typeName = d ? d.name : F.typeName;
+    if (kind === "gang") {
+      if (!d || key === "gang") F.typeName = "갱 작업";
+      if (!F.qty) F.qty = 1;
+      if (F.gangU == null) F.gangU = 2;
+      if (F.gangB == null) F.gangB = 6;
+    } else if (kind === "mid") {
+      F.typeName = "중기일용";
+      F.qty = 1;
+      if (!F.forkCombo) F.forkCombo = "1+1";
+    } else if (kind === "fork") {
+      F.qty = F.qty || 1;
+    } else if (kind === "coal") {
+      F.typeName = "석탄 복포";
+      if (!F.qty || F.qty < 2) F.qty = 10;
+    } else if (kind === "roro") {
+      F.typeName = "차배 RORO";
+      if (!F.qty || F.qty < 2) F.qty = 12;
+    } else if (kind === "manual") {
+      F.typeName = "육상·일용";
+    } else if (isCustom({ type: key })) {
       const t = (S.types || []).find((x) => "c:" + x.name === key);
       if (t) { F.typeName = t.name; F.unitU = t.u; F.unitB = t.b; F.qty = F.qty || 1; }
+    } else {
+      F.qty = 1;
+      F.unitU = d && d.u ? d.u : 0;
+      F.unitB = d && d.b ? d.b : 0;
     }
     renderTypeChips();
     renderTypeFields();
@@ -1284,9 +1592,14 @@
     S.editingId = id;
     F.id = id;
     F.time = o.time; F.pier = o.pier; F.berth = o.berth; F.ship = o.ship; F.cargo = o.cargo;
+    F.tonnage = o.tonnage || ""; F.stevedore = o.stevedore || "";
     F.type = o.type; F.typeName = o.typeName; F.qty = o.qty; F.withGp = o.withGp;
     F.gangU = o.gangU; F.gangB = o.gangB; F.unitU = o.unitU; F.unitB = o.unitB;
     F.mu = o.mu; F.mb = o.mb; F.roroSig = o.roroSig; F.roroU = o.roroU; F.roroB = o.roroB;
+    F.forkDetail = o.forkDetail || "";
+    F.forkCombo = o.forkCombo || "1+1";
+    F.bagItem = o.bagItem || "";
+    F.midCustom = !!(F.forkDetail && MID_DETAILS.indexOf(F.forkDetail) < 0);
     F.prev = o.prev; F.note = o.note;
     F.extras = (o.extras || []).map((x) => Object.assign({}, x));
     $("fTime").value = o.time;
@@ -1294,8 +1607,11 @@
     $("fBerth").value = o.berth;
     $("fShip").value = o.ship;
     $("fCargo").value = o.cargo;
+    $("fTonnage").value = o.tonnage || "";
+    $("fStevedore").value = o.stevedore || "";
     $("fNote").value = o.note;
     $("fPrev").checked = !!o.prev;
+    renderStevChips();
     renderFormTitle();
     renderTypeChips();
     renderTypeFields();
@@ -1315,6 +1631,8 @@
       berth: $("fBerth").value.trim(),
       ship: $("fShip").value.trim(),
       cargo: $("fCargo").value.trim(),
+      tonnage: $("fTonnage").value.trim(),
+      stevedore: $("fStevedore").value.trim(),
       type: F.type === "__new" ? "gang" : F.type,
       typeName: F.typeName,
       qty: Number(F.qty) || 0,
@@ -1328,6 +1646,9 @@
       roroSig: Number(F.roroSig),
       roroU: Number(F.roroU),
       roroB: Number(F.roroB),
+      forkDetail: String(F.forkDetail || "").trim(),
+      forkCombo: comboText(F),
+      bagItem: String(F.bagItem || "").trim(),
       prev: !!$("fPrev").checked,
       note: $("fNote").value.trim(),
       extras: (F.extras || []).map((x) => Object.assign({}, x))
@@ -1341,10 +1662,13 @@
   function submitOrder() {
     const o = collectForm();
     if (F.type === "__new") { toast("작업유형을 먼저 저장하거나 골라 주세요"); return; }
-    if (o.type === "manual" && !o.mu && !o.mb) { toast("우/반 인원을 적어 주세요"); return; }
-    if (o.type === "coal" && !o.qty) { toast("복포 인원을 적어 주세요"); return; }
-    if (o.type === "gang" && !o.qty) o.qty = 1;
-    if (o.type === "roro" && !o.qty) { toast("차배 총 인원을 적어 주세요"); return; }
+    const kind = kindOf(o);
+    if (kind === "manual" && !o.mu && !o.mb) { toast("우/반 인원을 적어 주세요"); return; }
+    if (kind === "unit" && !isCustom(o) && !o.unitU && !o.unitB) { toast("우/반 인원을 적어 주세요"); return; }
+    if (kind === "coal" && !o.qty) { toast("복포 인원을 적어 주세요"); return; }
+    if (kind === "gang" && !o.qty) o.qty = 1;
+    if (kind === "roro" && !o.qty) { toast("차배 총 인원을 적어 주세요"); return; }
+    if (kind !== "gang" && kind !== "coal" && kind !== "roro") o.qty = kind === "unit" && !isCustom(o) ? 1 : (o.qty || 1);
     if (S.editingId) {
       const i = S.orders.findIndex((x) => x.id === S.editingId);
       if (i >= 0) S.orders[i] = normalizeOrder(o);
@@ -1450,8 +1774,88 @@
           renderAll(); scheduleSave();
           return;
         }
+        if (key === "forkN" || key === "dailyN") {
+          const c = parseCombo(F.forkCombo);
+          if (key === "forkN") c.fork = v; else c.extra = v;
+          F.forkCombo = c.fork + "+" + c.extra;
+          renderTypeFields();
+          return;
+        }
         F[key] = v;
         renderTypeFields();
+        return;
+      }
+      const sv = ev.target.closest("[data-stev]");
+      if (sv) {
+        F.stevedore = F.stevedore === sv.dataset.stev ? "" : sv.dataset.stev;
+        const inp = $("fStevedore");
+        if (inp) inp.value = F.stevedore;
+        renderStevChips();
+        return;
+      }
+      if (ev.target.closest("#btnSaveStev")) {
+        const v = String($("fStevedore").value || "").trim();
+        if (!v) { toast("저장할 하역사 이름을 적어 주세요"); return; }
+        const list = (S.config.stevedores || []).slice();
+        if (list.indexOf(v) < 0) list.push(v);
+        S.config.stevedores = list;
+        F.stevedore = v;
+        HOST.saveConfig(S.config).then((c) => { if (c) S.config = c; renderStevChips(); })
+          .catch(() => toast("하역사 저장에 실패했습니다"));
+        renderStevChips();
+        toast("하역사 '" + v + "'을 저장했습니다");
+        return;
+      }
+      const md = ev.target.closest("[data-mid]");
+      if (md) {
+        const v = md.dataset.mid;
+        if (v === "__custom") {
+          F.midCustom = true;
+          if (MID_DETAILS.indexOf(F.forkDetail) >= 0) F.forkDetail = "";
+        } else {
+          F.midCustom = false;
+          F.forkDetail = F.forkDetail === v ? "" : v;
+          if (!/^BAG/i.test(F.forkDetail)) F.bagItem = "";
+        }
+        renderTypeFields();
+        return;
+      }
+      const cb = ev.target.closest("[data-combo]");
+      if (cb) { F.forkCombo = cb.dataset.combo; renderTypeFields(); return; }
+      const er = ev.target.closest("[data-exreason]");
+      if (er) { S.exReason = er.dataset.exreason; renderExclEditor(); return; }
+      const ek = ev.target.closest("[data-exkind]");
+      if (ek) { S.exKind = ek.dataset.exkind === "u" ? "u" : "b"; renderExclEditor(); return; }
+      const en = ev.target.closest("[data-exnum]");
+      if (en) { exToggle(S.exKind, Number(en.dataset.exnum)); return; }
+      const exd = ev.target.closest("[data-exdel]");
+      if (exd) {
+        const pp = exd.dataset.exdel.split(":");
+        exRemove(pp[0], Number(pp[1]));
+        renderAll(); scheduleSave();
+        toast("열외에서 뺐습니다 — 출근으로 처리됩니다");
+        return;
+      }
+      const eov = ev.target.closest("[data-exovr]");
+      if (eov) {
+        const pp = eov.dataset.exovr.split(":");
+        exRestore(pp[0], Number(pp[1]));
+        return;
+      }
+      if (ev.target.closest("#btnExclQuick")) {
+        const nums = parseNums($("exclQuick").value, S.exKind === "u" ? U_MAX : B_MAX);
+        if (!nums.length) { toast("번호를 적어 주세요"); return; }
+        nums.forEach((n) => exSet(S.exKind, n, S.exReason));
+        $("exclQuick").value = "";
+        renderAll(); scheduleSave();
+        toast(nums.length + "명을 '" + S.exReason + "' 열외로 지정했습니다");
+        return;
+      }
+      if (ev.target.closest("#btnExclReset")) {
+        if (!(S.settings.exclOverrides || []).length) { toast("직접 지정한 열외가 없습니다"); return; }
+        S.settings.exclOverrides = [];
+        renderAll(); scheduleSave();
+        toast("직접 지정을 모두 지웠습니다");
         return;
       }
       const pr = ev.target.closest("[data-pri]");
@@ -1546,25 +1950,53 @@
         const x = (F.extras || [])[Number(parts[0])];
         if (x) {
           const k = parts[1];
-          if (el.type === "checkbox") x[k] = el.checked;
+          const TK = { forkDetail: 1, forkCombo: 1, bagItem: 1 };
+          if (TK[k]) x[k] = String(el.value || "").slice(0, 30);
+          else if (el.type === "checkbox") x[k] = el.checked;
           else x[k] = clamp(Number(el.value) || 0, 0, 99);
           const n = document.getElementById("exnote-" + parts[0]);
           if (n) n.textContent = extraNote(x);
+          const row = el.closest(".xrow");
+          const nm = row ? row.querySelector(".xname") : null;
+          if (nm) nm.textContent = "＋ " + extraName(x);
         }
         return;
       }
       if (el.dataset && el.dataset.fkey) {
         const k = el.dataset.fkey;
         const v = el.value === "" ? 0 : Number(el.value);
+        if (k === "forkN" || k === "dailyN") {
+          const c = parseCombo(F.forkCombo);
+          if (k === "forkN") c.fork = clamp(v || 0, 0, 9); else c.extra = clamp(v || 0, 0, 30);
+          F.forkCombo = c.fork + "+" + c.extra;
+          const mnote = $("midNote");
+          if (mnote) mnote.textContent = midName(F) + " " + c.fork + "+" + c.extra + " → 지게차 " + c.fork + "대 + 추가일용 " + c.extra + "명 = 반 " + (c.fork + c.extra) + "명";
+          return;
+        }
         F[k] = isNaN(v) ? 0 : v;
         const note = document.querySelector("#typeFields .note-mini");
         if (note) {
           const t = F.type;
-          if (t === "gang") note.textContent = F.qty + "갱 = 우 " + (F.qty * F.gangU) + " · 반 " + (F.qty * F.gangB) + "명 (갱당 우" + F.gangU + "·반" + F.gangB + ")";
+          const kd = kindOf({ type: t });
+          if (kd === "gang") note.textContent = typeNameOf(t, F.typeName) + " " + F.qty + "갱 = 우 " + (F.qty * F.gangU) + " · 반 " + (F.qty * F.gangB) + "명 (갱당 우" + F.gangU + "·반" + F.gangB + ")";
           else if (isCustom({ type: t })) note.textContent = F.qty + "수 = 우 " + (F.qty * F.unitU) + " · 반 " + (F.qty * F.unitB) + "명";
+          else if (kd === "unit") note.textContent = typeNameOf(t, F.typeName) + " = 우 " + (Number(F.unitU) || 0) + " · 반 " + (Number(F.unitB) || 0) + "명";
         }
         return;
       }
+      if (el.id === "fBagItem") {
+        F.bagItem = String(el.value || "").slice(0, 20);
+        const mn = $("midNote");
+        if (mn) { const c = parseCombo(F.forkCombo); mn.textContent = midName(F) + " " + c.fork + "+" + c.extra + " → 지게차 " + c.fork + "대 + 추가일용 " + c.extra + "명 = 반 " + (c.fork + c.extra) + "명"; }
+        return;
+      }
+      if (el.id === "fForkDetail") {
+        F.forkDetail = String(el.value || "").slice(0, 20);
+        const mn = $("midNote");
+        if (mn) { const c = parseCombo(F.forkCombo); mn.textContent = midName(F) + " " + c.fork + "+" + c.extra + " → 지게차 " + c.fork + "대 + 추가일용 " + c.extra + "명 = 반 " + (c.fork + c.extra) + "명"; }
+        return;
+      }
+      if (el.id === "fStevedore") { F.stevedore = String(el.value || "").slice(0, 20); renderStevChips(); return; }
       if (el.id === "priU") { S.settings.priorityU = parseNums(el.value, U_MAX); renderAll(); scheduleSave(); }
       else if (el.id === "priB") { S.settings.priorityB = parseNums(el.value, B_MAX); renderAll(); scheduleSave(); }
       else if (el.id === "exU") { S.settings.extraExclU = parseNums(el.value, U_MAX); renderAll(); scheduleSave(); }
@@ -1604,8 +2036,8 @@
 
     $("btnSample").addEventListener("click", () => {
       S.orders = [
-        normalizeOrder({ time: "08:00", pier: "yyp", berth: "62P", ship: "한진부산", cargo: "PTA", type: "gang", qty: 1, prev: true }),
-        normalizeOrder({ time: "08:00", pier: "main", berth: "3P", ship: "", cargo: "야적", type: "fork11" }),
+        normalizeOrder({ time: "08:00", pier: "yyp", berth: "1선석", ship: "한진부산", cargo: "PTA", tonnage: "1500", stevedore: "세화", type: "discharge", qty: 1, prev: true }),
+        normalizeOrder({ time: "08:00", pier: "main", berth: "3P", ship: "", cargo: "야적", type: "mid", forkDetail: "야적중기", forkCombo: "1+2" }),
         normalizeOrder({ time: "13:00", pier: "roro", ship: "글로리스", cargo: "자동차", type: "roro", qty: 12 })
       ];
       renderAll(); scheduleSave(); toast("예시 오더 3건을 넣었습니다");
@@ -1700,7 +2132,11 @@
       } catch (e) { toast("넘기지 못했습니다"); }
     });
 
-    $("saveState").addEventListener("click", () => { if (S.saveState === "err") saveNow(); });
+    $("saveState").addEventListener("click", () => { if (S.saveState === "err") saveNow(true); });
+    ["btnSave", "btnSave2", "btnSave3"].forEach((id) => {
+      const b = $(id);
+      if (b) b.addEventListener("click", () => saveNow(true));
+    });
     const pullBtn = $("btnPullSheet");
     if (pullBtn) pullBtn.addEventListener("click", () => loadDate(S.date, S.mode, true));
 
@@ -1721,7 +2157,7 @@
     $("app").innerHTML = template();
     bindEvents();
     renderTypeChips();
-    selectType("gang");
+    selectType("discharge");
     renderBerthChips();
     renderTimeChips();
     renderFormTitle();
@@ -1756,6 +2192,7 @@
       <input type="date" id="dateInput" aria-label="작업 날짜" />
       <span class="top-badge" id="dbBadge">출결 확인 중</span>
       <span class="save-state" id="saveState"></span>
+      <button type="button" class="btn sm savebtn" id="btnSave">💾 저장</button>
     </div>
   </div>
 </header>
@@ -1827,15 +2264,29 @@
             오늘 열외 <span class="hint" id="exclCount"></span>
           </div>
           <div class="excl-groups" id="exclGroups"></div>
-          <div class="note-mini">산재·공상·질병·결근(비유급)은 배치 번호에서 완전히 빠집니다. 휴가·교육 등 유급 열외도 배치에서는 빠집니다.</div>
-          <details style="margin-top:8px">
-            <summary style="font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer">열외 직접 추가</summary>
-            <div class="grid2" style="margin-top:6px">
-              <input type="text" id="exU" placeholder="우 예: 7,19" inputmode="numeric" />
-              <input type="text" id="exB" placeholder="반 예: 34,61" inputmode="numeric" />
+          <div class="note-mini">산재·공상·질병·결근(비유급)은 배치 번호에서 완전히 빠집니다. 휴가·교육 등 유급 열외도 배치에서는 빠집니다. 번호 옆 ✕를 누르면 바로 뺍니다.</div>
+
+          <details class="excl-edit" id="exclEdit" open>
+            <summary>열외 번호 직접 지정·수정 <span class="hint2" id="exclEditCount"></span></summary>
+            <div class="note-mini" style="margin-top:6px">사유를 고르고 번호를 누르면 열외로 들어갑니다. 내일 날짜처럼 출근부에 없는 날도 여기서 지정하세요.</div>
+            <div class="seg reasons" id="exclReasons"></div>
+            <div class="seg" id="exclKindToggle" style="margin-top:7px"></div>
+            <div class="exgrid" id="exclGrid"></div>
+            <div class="row" style="margin-top:7px">
+              <input type="text" id="exclQuick" class="grow" placeholder="빠른 입력 예: 7,19,34" inputmode="numeric" />
+              <button type="button" class="btn sm" id="btnExclQuick">추가</button>
+            </div>
+            <div id="exclOverrideList" style="margin-top:7px"></div>
+            <div class="row" style="margin-top:8px">
+              <button type="button" class="btn sm ghost" id="btnExclReset">직접 지정 모두 지우기</button>
             </div>
           </details>
         </div>
+
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="btn primary grow" id="btnSave2">💾 저장하고 확인</button>
+        </div>
+        <div class="note-mini" id="saveHint">저장하면 폰(미니앱)과 웹이 같은 내용을 씁니다. 상단 <b>✔ 저장 완료</b> 표시로 확인하세요.</div>
       </div>
 
       <div class="card">
@@ -1878,16 +2329,30 @@
         </div>
 
         <div class="field">
+          <label class="lbl" for="fShip">모선명</label>
+          <input type="text" id="fShip" placeholder="예: 한진부산" />
+        </div>
+
+        <div class="field">
           <div class="grid2">
-            <div>
-              <label class="lbl" for="fShip">모선명</label>
-              <input type="text" id="fShip" placeholder="예: 한진부산" />
-            </div>
             <div>
               <label class="lbl" for="fCargo">화물명</label>
               <input type="text" id="fCargo" placeholder="예: PTA" />
             </div>
+            <div>
+              <label class="lbl" for="fTonnage">톤수</label>
+              <input type="text" id="fTonnage" placeholder="예: 1,500" inputmode="numeric" />
+            </div>
           </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="fStevedore">하역사 <span class="hint2">칩을 누르거나 직접 입력해 저장</span></label>
+          <div class="pri-input">
+            <input type="text" id="fStevedore" placeholder="예: 세화" maxlength="20" />
+            <button type="button" class="btn sm" id="btnSaveStev">＋ 저장</button>
+          </div>
+          <div class="seg" id="stevChips" style="margin-top:6px"></div>
         </div>
 
         <div class="field">
@@ -1913,7 +2378,7 @@
 
         <div class="field">
           <label class="lbl" for="fNote">비고 (선택)</label>
-          <input type="text" id="fNote" placeholder="하역사·특이사항" />
+          <input type="text" id="fNote" placeholder="특이사항" />
         </div>
 
         <div class="row" style="margin-top:4px">
@@ -1972,6 +2437,7 @@
         <div class="notice-actions">
           <button class="btn sm primary" id="btnCopy">📋 공지 복사</button>
           <button class="btn sm" id="btnPrint">🖨️ 인쇄 / PDF</button>
+          <button class="btn sm" id="btnSave3">💾 저장</button>
           <button class="btn sm ghost" id="btnNextDay">익일 우선권으로 넘기기</button>
         </div>
         <div class="note-mini">미배치 번호를 다음 날 ‘전일 미근무자’ 순위로 올려 둡니다.</div>
@@ -2276,6 +2742,26 @@
   .unit.extra .un{color:var(--blue)}
   .notefield{margin-bottom:10px}
   #workerNote{min-height:74px;resize:vertical;line-height:1.5;font-size:13px}
+  .savebtn{white-space:nowrap;font-size:12px;padding:6px 11px;border-radius:9px;background:#fff;color:#1E3A5F;border-color:rgba(255,255,255,.55)}
+  .excl-edit{margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
+  .excl-edit summary{font-size:11.5px;font-weight:800;color:var(--muted);cursor:pointer}
+  .seg.reasons{margin-top:6px}
+  .seg.reasons button{font-size:11px;padding:5px 8px}
+  .exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:3px;margin-top:7px;max-height:208px;overflow:auto;padding:2px}
+  .exgrid .exnum{font-family:inherit;font-size:11.5px;font-weight:800;padding:6px 0;border-radius:7px;
+    border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}
+  .exgrid .exnum.on{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+  .exgrid .exnum.on.paid{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+  .exgrid .exnum.on.other{background:var(--surface-2);border-color:var(--muted);color:var(--text)}
+  .exdel{border:none;background:transparent;color:inherit;font-size:9px;font-weight:800;margin-left:3px;
+    padding:0 1px;cursor:pointer;opacity:.72;font-family:inherit;line-height:1}
+  .ovr-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px}
+  .ovr-k{font-size:10.5px;font-weight:800;color:var(--muted);min-width:44px}
+  .pri-chip.ovr .st{font-style:normal;font-size:10px;font-weight:700;color:var(--muted)}
+  .pri-chip.ovr.cleared{background:var(--green-bg);border-color:var(--green)}
+  .pri-chip.ovr.cleared .st{color:var(--green)}
+  .chip-type.stev{color:var(--yyp);background:var(--yyp-bg);border-color:var(--yyp-bg);font-weight:800}
+  .oitem .l2 .stev{font-weight:800;color:var(--yyp)}
   #printArea{display:none}
   @media print{
     @page{size:A4;margin:12mm}
