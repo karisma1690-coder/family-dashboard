@@ -424,6 +424,7 @@
       row.b = row.b.concat(res.b);
     } else {
       row.units = res.units; row.u = res.u; row.b = res.b; row.gp = res.gp;
+      row.mainU = res.u.slice(); row.mainB = res.b.slice();
     }
   }
 
@@ -483,6 +484,7 @@
     row.drvU = du; row.drvB = db;
     row.u = du.slice();      // 신호수는 sig 에 따로 표시
     row.b = db.slice();
+    row.mainU = du.slice(); row.mainB = db.slice();
     row.total = total;
     if (left > 0) {
       if (shrink) row.cutB = left; else row.shortB = left;
@@ -587,15 +589,16 @@
           L.push("  " + u.no + "# " + (bits.join(" / ") || "-") + (o.withGp && isFork(o) ? " + GP" : ""));
         });
       } else if (o.type === "coal") {
-        L.push("  석탄 복포 - " + (dot(row.b) || "-"));
+        L.push("  석탄 복포 - " + (dot(row.mainB || row.b) || "-"));
       } else if (o.type === "roro") {
         const drv = [];
         if (row.drvU.length) drv.push("우 " + dot(row.drvU));
         if (row.drvB.length) drv.push("반 " + dot(row.drvB));
         L.push("  신호수 " + (dot(row.sig) || "-") + " / 이송기사 " + (drv.length ? drv.join(" ") : "-"));
       } else {
-        if (row.u.length) L.push("  우 " + dot(row.u));
-        if (row.b.length) L.push("  반 " + dot(row.b));
+        const mu = row.mainU || row.u, mb = row.mainB || row.b;
+        if (mu.length) L.push("  우 " + dot(mu));
+        if (mb.length) L.push("  반 " + dot(mb));
       }
 
       // 갰과 함께 동시 배치한 추가 유형
@@ -1018,10 +1021,11 @@
           (row.drvB.length ? '<span class="sep">반</span>' + numsHtml(row.drvB, "b") : "") +
           (!row.drvU.length && !row.drvB.length ? '<span class="num dim">없음</span>' : "") + "</div></div>";
     } else {
-      const showU = row.u.length > 0 || (row.need && row.need.u > 0);
-      const showB = row.b.length > 0 || (row.need && row.need.b > 0);
-      body = (showU ? '<div class="gline"><span class="k">우</span><div class="v nums">' + numsHtml(row.u, "u") + "</div></div>" : "") +
-        (showB ? '<div class="gline"><span class="k">반</span><div class="v nums">' + numsHtml(row.b, "b") + "</div></div>" : "");
+      const mU = row.mainU || row.u, mB = row.mainB || row.b;
+      const showU = mU.length > 0 || (row.need && row.need.u > 0);
+      const showB = mB.length > 0 || (row.need && row.need.b > 0);
+      body = (showU ? '<div class="gline"><span class="k">우</span><div class="v nums">' + numsHtml(mU, "u") + "</div></div>" : "") +
+        (showB ? '<div class="gline"><span class="k">반</span><div class="v nums">' + numsHtml(mB, "b") + "</div></div>" : "");
     }
 
     if (row.extras && row.extras.length) body += '<div class="units extras">' + extrasUnitsHtml(row.extras) + "</div>";
@@ -1057,7 +1061,8 @@
       const o = row.o, p = pierOf(o);
       const placed = (o.type === "roro")
         ? "신호수 " + (dot(row.sig) || "-") + (row.drvU.length ? " / 우 " + dot(row.drvU) : "") + (row.drvB.length ? " / 반 " + dot(row.drvB) : "")
-        : (row.u.length ? "우 " + dot(row.u) : "") + (row.b.length ? (row.u.length ? " / 반 " : "반 ") + dot(row.b) : "");
+        : (row.mainU || row.u).length ? "우 " + dot(row.mainU || row.u) + (((row.mainB || row.b).length) ? " / 반 " + dot(row.mainB || row.b) : "")
+          : (((row.mainB || row.b).length) ? "반 " + dot(row.mainB || row.b) : "");
       const exTxt = (row.extras || []).map((ex) => {
         const bits = [];
         if (ex.u.length) bits.push("우 " + dot(ex.u));
