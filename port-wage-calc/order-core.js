@@ -525,6 +525,7 @@
     if (isExtra) {
       row.extras.push({
         name: extraName(extra), type: extra.type, typeName: extra.typeName || "",
+        forkDetail: extra.forkDetail || "", forkCombo: extra.forkCombo || "1+1", bagItem: extra.bagItem || "",
         u: res.u, b: res.b, units: res.units, gp: res.gp,
         need: { u: spec.u * spec.count, b: spec.b * spec.count },
         cutU: res.cutU, cutB: res.cutB, shortU: res.shortU, shortB: res.shortB
@@ -2029,6 +2030,8 @@
         const x = (F.extras || [])[Number(parts[0])];
         if (x) { x[parts[1]] = el.checked; const n = document.getElementById("exnote-" + parts[0]); if (n) n.textContent = extraNote(x); }
       }
+      else if (el.id === "fForkDetail") { renderTypeFields(); }
+      else if (el.dataset && el.dataset.exf && el.dataset.exf.split(":")[1] === "forkDetail") { renderExtras(); }
     });
 
     $("btnAdd").addEventListener("click", submitOrder);
