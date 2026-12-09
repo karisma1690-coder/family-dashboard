@@ -39,13 +39,14 @@
     orders: [], settings: { startU: 1, startB: 1, priorityU: [], priorityB: [], extraExclU: [], extraExclB: [], shrink: false },
     config: { roroSigU: [], roroSigB: [] }, types: [],
     editingId: null, result: null, saveTimer: null, saveState: "idle", loaded: false,
-    hidePri: false, _timeWinch: {}
+    hidePri: false, _timeWinch: {}, workerNote: ""
   };
 
   const F = {
     id: null, time: "08:00", pier: "yyp", berth: "", ship: "", cargo: "",
     type: "gang", typeName: "갱 작업", qty: 1, withGp: true, gangU: 2, gangB: 6,
-    unitU: 0, unitB: 0, mu: 0, mb: 0, roroSig: -1, roroU: -1, roroB: -1, prev: false, note: ""
+    unitU: 0, unitB: 0, mu: 0, mb: 0, roroSig: -1, roroU: -1, roroB: -1, prev: false, note: "",
+    extras: []
   };
 
   // ── 도우미 ─────────────────────────────────────────────────
@@ -174,20 +175,64 @@
     return { u: s.u * s.count, b: s.b * s.count, count: s.count };
   }
 
-  function needText(o) {
-    if (o.type === "roro") {
-      const sg = o.roroSig >= 0 ? "신호수 " + o.roroSig : "신호수 자동";
-      return sg + " · 총 " + (Number(o.qty) || 0) + "명";
-    }
-    const s = specOf(o);
-    const bits = [];
-    if (s.u) bits.push("우 " + s.u * s.count);
-    if (s.b) bits.push("반 " + s.b * s.count);
-    if (s.count > 1) bits.unshift(s.count + s.unit);
-    return bits.length ? bits.join(" · ") : "인원 미지정";
+  // ── 동시 배치(추가 유형) ──────────────────────────────────
+  // 부모 오더(시간·부두·모선을 함께 씀) + 추가 유형의 인원 설정을 합친 가상 오더
+  function mergeExtra(parent, ex) {
+    return Object.assign({}, parent, {
+      type: ex.type,
+      typeName: ex.typeName || "",
+      qty: Number(ex.qty) || 1,
+      gangU: ex.gangU == null ? 2 : Number(ex.gangU),
+      gangB: ex.gangB == null ? 6 : Number(ex.gangB),
+      unitU: Number(ex.unitU) || 0,
+      unitB: Number(ex.unitB) || 0,
+      withGp: ex.withGp !== false,
+      mu: Number(ex.mu) || 0,
+      mb: Number(ex.mb) || 0,
+      extras: []
+    });
+  }
+  function extraName(ex) {
+    const t = (S.types || []).find((x) => ("c:" + x.name) === ex.type);
+    const nm = t ? t.name : (ex.typeName || String(ex.type || "").replace(/^c:/, ""));
+    const q = Number(ex.qty) || 1;
+    const unit = ex.type === "gang" ? "갱" : (isForkType(ex.type) ? "대" : "");
+    return nm + (q > 1 ? (unit ? "×" + q : " ×" + q) : "");
+  }
+  function extraTypesList(curKey) {
+    const out = BUILTIN_TYPES.filter((t) => t.kind !== "roro" && t.key !== curKey)
+      .map((t) => ({ key: t.key, name: t.name, kind: t.kind }));
+    (S.types || []).forEach((t) => {
+      if (("c:" + t.name) !== curKey) out.push({ key: "c:" + t.name, name: t.name, kind: "custom" });
+    });
+    return out;
   }
 
-  function typeLabel(o) {
+  function needText(o) {
+    let base;
+    if (o.type === "roro") {
+      const sg = o.roroSig >= 0 ? "신호수 " + o.roroSig : "신호수 자동";
+      base = sg + " · 총 " + (Number(o.qty) || 0) + "명";
+    } else {
+      const s = specOf(o);
+      const bits = [];
+      if (s.u) bits.push("우 " + s.u * s.count);
+      if (s.b) bits.push("반 " + s.b * s.count);
+      if (s.count > 1) bits.unshift(s.count + s.unit);
+      base = bits.length ? bits.join(" · ") : "인원 미지정";
+    }
+    const ex = (o.extras || []).map((x) => {
+      const so = mergeExtra(o, x);
+      const s = specOf(so);
+      const bits = [];
+      if (s.u) bits.push("우 " + s.u * s.count);
+      if (s.b) bits.push("반 " + s.b * s.count);
+      return extraName(x) + (bits.length ? " " + bits.join("·") : "");
+    });
+    return base + (ex.length ? " + " + ex.join(" · ") : "");
+  }
+
+  function typeBaseLabel(o) {
     if (o.type === "gang") return "갱" + (o.qty > 1 ? o.qty : 1);
     if (o.type === "coal") return "석탄복포 " + (o.qty || 10) + "명";
     if (o.type === "roro") return "차배 " + (o.qty || 0) + "명";
@@ -199,6 +244,41 @@
     const t = S.types.find((x) => ("c:" + x.name) === o.type);
     const nm = t ? t.name : (o.typeName || String(o.type).replace(/^c:/, ""));
     return nm + (o.qty > 1 ? "×" + o.qty : "");
+  }
+
+  function typeLabel(o) {
+    const ex = (o.extras || []).map(extraName);
+    return typeBaseLabel(o) + (ex.length ? " + " + ex.join(" + ") : "");
+  }
+
+  // 추가 유형의 배치 줄 (공지문)
+  function extraNoticeLines(ex) {
+    const out = [];
+    const nm = extraName(ex);
+    if (ex.type === "coal") { out.push("＋ " + nm + " - " + (dot(ex.b) || "-")); return out; }
+    if (ex.type === "gang") {
+      ex.units.forEach((u) => {
+        const w = dot(u.u), c = dot(u.b);
+        const line = w && c ? w + " ~ " + c : (w ? "우 " + w : (c ? "~ " + c : "-"));
+        const suffix = u.bNeed > 1 ? " (아래 " + (u.bNeed - 1) + "명)" : "";
+        out.push("＋ " + nm + " " + (ex.units.length > 1 ? u.no + "# " : "") + line + suffix);
+      });
+      return out;
+    }
+    if (ex.units.length > 1) {
+      ex.units.forEach((u) => {
+        const bits = [];
+        if (u.u.length) bits.push("우 " + dot(u.u));
+        if (u.b.length) bits.push("반 " + dot(u.b));
+        out.push("＋ " + nm + " " + u.no + "# " + (bits.join(" / ") || "-") + (ex.gp ? " + GP" : ""));
+      });
+      return out;
+    }
+    const bits = [];
+    if (ex.u.length) bits.push("우 " + dot(ex.u));
+    if (ex.b.length) bits.push("반 " + dot(ex.b));
+    out.push("＋ " + nm + " " + (bits.join(" / ") || "-") + (ex.gp ? " + GP" : ""));
+    return out;
   }
   function orderTitle(o) {
     const p = pierOf(o);
@@ -282,8 +362,8 @@
 
   function newRow(o, rank) {
     return {
-      id: o.id, o: o, rank: rank, u: [], b: [], units: [], sig: [], drvU: [], drvB: [],
-      gp: 0, shortU: 0, shortB: 0, cutU: 0, cutB: 0, need: needOf(o), sigGreen: 0
+      id: o.id, o: o, rank: rank, u: [], b: [], units: [], sig: [], sigU: [], sigB: [], drvU: [], drvB: [],
+      extras: [], gp: 0, shortU: 0, shortB: 0, cutU: 0, cutB: 0, need: needOf(o), sigGreen: 0
     };
   }
 
@@ -293,37 +373,58 @@
 
     if (o.type === "roro") { allocRoro(o, row, qU, qB, shrink); return row; }
 
-    const spec = specOf(o);
-    if (!spec.count) return row;
+    allocSpecInto(row, o, o, qU, qB, shrink);
+    (o.extras || []).forEach((ex) => allocSpecInto(row, o, mergeExtra(o, ex), qU, qB, shrink, ex));
+    return row;
+  }
+
+  // 한 오더(기본 유형 + 추가 유형들)의 인원을 차례로 배정한다.
+  function allocSpecInto(row, parent, so, qU, qB, shrink, extra) {
+    const isExtra = !!extra;
+    const spec = specOf(so);
+    if (!spec.count) return;
+    const res = { units: [], u: [], b: [], cutU: 0, cutB: 0, shortU: 0, shortB: 0, gp: (isFork(so) && so.withGp) ? 1 : 0 };
 
     if (!spec.hard) {
       // 석탄 복포·육상 — 여러 명을 부분 충원해도 됨
       const wu = Math.min(spec.u, qU.avail()), wb = Math.min(spec.b, qB.avail());
       const gu = qU.take(wu), gb = qB.take(wb);
-      row.u = gu; row.b = gb;
-      row.cutU = spec.u - gu.length; row.cutB = spec.b - gb.length;
-      if (!shrink) { row.shortU = row.cutU; row.shortB = row.cutB; row.cutU = 0; row.cutB = 0; }
-      row.units.push({ no: 1, u: gu, b: gb, uNeed: spec.u, bNeed: spec.b });
-      return row;
+      res.u = gu; res.b = gb;
+      res.cutU = spec.u - gu.length; res.cutB = spec.b - gb.length;
+      if (!shrink) { res.shortU = res.cutU; res.shortB = res.cutB; res.cutU = 0; res.cutB = 0; }
+      res.units.push({ no: 1, u: gu, b: gb, uNeed: spec.u, bNeed: spec.b });
+    } else {
+      for (let i = 0; i < spec.count; i++) {
+        const left = spec.count - i;
+        const cu = Math.min(spec.u, qU.avail()), cb = Math.min(spec.b, qB.avail());
+        if (shrink && (cu < spec.u || cb < spec.b)) {
+          res.cutU += spec.u * left;
+          res.cutB += spec.b * left;
+          break;
+        }
+        const w = qU.take(cu), c = qB.take(cb);
+        if (cu < spec.u) res.shortU += spec.u - cu;
+        if (cb < spec.b) res.shortB += spec.b - cb;
+        res.units.push({ no: i + 1, u: w, b: c, uNeed: spec.u, bNeed: spec.b });
+        res.u = res.u.concat(w);
+        res.b = res.b.concat(c);
+      }
     }
 
-    for (let i = 0; i < spec.count; i++) {
-      const left = spec.count - i;
-      const cu = Math.min(spec.u, qU.avail()), cb = Math.min(spec.b, qB.avail());
-      if (shrink && (cu < spec.u || cb < spec.b)) {
-        row.cutU += spec.u * left;
-        row.cutB += spec.b * left;
-        break;
-      }
-      const w = qU.take(cu), c = qB.take(cb);
-      if (cu < spec.u) row.shortU += spec.u - cu;
-      if (cb < spec.b) row.shortB += spec.b - cb;
-      row.units.push({ no: i + 1, u: w, b: c, uNeed: spec.u, bNeed: spec.b });
-      row.u = row.u.concat(w);
-      row.b = row.b.concat(c);
+    row.cutU += res.cutU; row.cutB += res.cutB;
+    row.shortU += res.shortU; row.shortB += res.shortB;
+    if (isExtra) {
+      row.extras.push({
+        name: extraName(extra), type: extra.type, typeName: extra.typeName || "",
+        u: res.u, b: res.b, units: res.units, gp: res.gp,
+        need: { u: spec.u * spec.count, b: spec.b * spec.count },
+        cutU: res.cutU, cutB: res.cutB, shortU: res.shortU, shortB: res.shortB
+      });
+      row.u = row.u.concat(res.u);
+      row.b = row.b.concat(res.b);
+    } else {
+      row.units = res.units; row.u = res.u; row.b = res.b; row.gp = res.gp;
     }
-    if (isFork(o)) row.gp = o.withGp ? 1 : 0;
-    return row;
   }
 
   function greenList() {
@@ -348,6 +449,7 @@
       if (qmap[g.k].has(g.n)) {
         qmap[g.k].takeOne(g.n);
         row.sig.push(g.n);
+        (g.k === "u" ? row.sigU : row.sigB).push(g.n);
         row.greenSet[g.n] = true;
         row.sigGreen++;
       }
@@ -355,9 +457,12 @@
     // ② 신호수 자리가 남으면 남은 인원에서 (윈치 우선, 없으면 반원)
     if (sigCap > 0) {
       while (row.sig.length < sigCap) {
-        let n = qU.avail() ? qU.take(1)[0] : (qB.avail() ? qB.take(1)[0] : null);
+        let n = null, k = "u";
+        if (qU.avail()) n = qU.take(1)[0];
+        else if (qB.avail()) { n = qB.take(1)[0]; k = "b"; }
         if (n == null) break;
         row.sig.push(n);
+        (k === "u" ? row.sigU : row.sigB).push(n);
       }
     }
 
@@ -385,27 +490,75 @@
   }
 
   // ── 공지문 ────────────────────────────────────────────────
-  function buildNotice() {
-    const r = S.result;
-    if (!r) return "";
-    const L = [];
-    L.push("【일반연락소 " + (S.mode === "night" ? "철야" : "주간") + " 작업 오더】 " + fmtKo(S.date));
-    L.push("");
+  // 그날 배치가 실제로 지나간 번호 구간 (시작번호 → 마지막 배치번호, 순환 포함)
+  //  - 전일 미근무 우선 배정 번호는 순번 순환과 무관하므로 구간 계산에서 뺀다.
+  //  - 마지막 배치번호 바로 다음이 열외(미근무)면 그 번호까지만 덧붙인다(번호가 왜 건너뛰는지 보이도록).
+  function reachRange(assigned, start, max, pri, excl) {
+    const out = new Set();
+    if (!assigned || !assigned.length) return out;
+    const pos = {};
+    for (let i = 0; i < max; i++) pos[((start - 1 + i) % max) + 1] = i;
+    const priSet = new Set(pri || []);
+    let last = -1;
+    assigned.forEach((n) => { if (priSet.has(n)) return; const p = pos[n]; if (p != null && p > last) last = p; });
+    if (last < 0) assigned.forEach((n) => { const p = pos[n]; if (p != null && p > last) last = p; });
+    if (last < 0) return out;
+    if (excl && excl.size) {
+      let i = last + 1;
+      while (i < max && excl.has(((start - 1 + i) % max) + 1)) { last = i; i++; }
+    }
+    for (let i = 0; i <= last; i++) out.add(((start - 1 + i) % max) + 1);
+    return out;
+  }
+
+  // 공지문·인쇄물의 미근무자(열외) 줄 — 그날 배치가 지나간 번호만
+  function noticeExcl(r) {
+    const usedU = [], usedB = [];
+    r.rows.forEach((row) => {
+      (row.u || []).forEach((n) => usedU.push(n));
+      (row.b || []).forEach((n) => usedB.push(n));
+      (row.drvU || []).forEach((n) => usedU.push(n));
+      (row.drvB || []).forEach((n) => usedB.push(n));
+      (row.sigU || []).forEach((n) => usedU.push(n));
+      (row.sigB || []).forEach((n) => usedB.push(n));
+    });
+    const exSetU = new Set((S.att.excluded || []).filter((e) => e.kind === "u").map((e) => e.num).concat(S.settings.extraExclU || []));
+    const exSetB = new Set((S.att.excluded || []).filter((e) => e.kind === "b").map((e) => e.num).concat(S.settings.extraExclB || []));
+    const reachU = reachRange(usedU, S.settings.startU, U_MAX, S.settings.priorityU, exSetU);
+    const reachB = reachRange(usedB, S.settings.startB, B_MAX, S.settings.priorityB, exSetB);
     const groups = exclGroups();
     const keys = Object.keys(groups).sort((a, b) => {
       const ia = EXCL_ORDER.indexOf(a), ib = EXCL_ORDER.indexOf(b);
       return (ia < 0 ? 90 : ia) - (ib < 0 ? 90 : ib) || a.localeCompare(b);
     });
     const exU = [], exB = [];
-    keys.forEach((k) => { groups[k].u.forEach((n) => exU.push(n)); groups[k].b.forEach((n) => exB.push(n)); });
+    keys.forEach((k) => {
+      groups[k].u.forEach((n) => { if (reachU.has(n)) exU.push(n); });
+      groups[k].b.forEach((n) => { if (reachB.has(n)) exB.push(n); });
+    });
     exU.sort((a, b) => a - b); exB.sort((a, b) => a - b);
+    return { keys, groups, exU, exB, reachU, reachB };
+  }
+
+  function buildNotice() {
+    const r = S.result;
+    if (!r) return "";
+    const L = [];
+    L.push("【일반연락소 " + (S.mode === "night" ? "철야" : "주간") + " 작업 오더】 " + fmtKo(S.date));
+    L.push("");
+
+    const nx = noticeExcl(r);
+    const keys = nx.keys, groups = nx.groups, reachU = nx.reachU, reachB = nx.reachB;
+    const exU = nx.exU, exB = nx.exB;
     L.push("우: (" + (dot(exU) || "없음") + ")." + S.settings.startU + " ~");
     L.push("반: (" + (dot(exB) || "없음") + ")." + S.settings.startB + " ~");
     keys.forEach((k) => {
       const g = groups[k];
+      const gu = g.u.filter((n) => reachU.has(n));
+      const gb = g.b.filter((n) => reachB.has(n));
       const bits = [];
-      if (g.b.length) bits.push(dot(g.b));
-      if (g.u.length) bits.push("(우 " + dot(g.u) + ")");
+      if (gb.length) bits.push(dot(gb));
+      if (gu.length) bits.push("(우 " + dot(gu) + ")");
       if (bits.length) L.push(k + (g.cls === "paid" ? "(유급)" : "") + ": " + bits.join(" "));
     });
     L.push("");
@@ -444,21 +597,31 @@
         if (row.u.length) L.push("  우 " + dot(row.u));
         if (row.b.length) L.push("  반 " + dot(row.b));
       }
-      if (row.cutU || row.cutB) {
-        L.push("  ↳ 축소 배치 " + (row.cutU ? "우 " + row.cutU + "명 " : "") + (row.cutB ? "반 " + row.cutB + "명" : "") + " 줄임 (가용인원 기준)");
-      }
-      if (row.shortU || row.shortB) {
-        L.push("  ⚠ 부족 " + (row.shortU ? "우 " + row.shortU + "명 " : "") + (row.shortB ? "반 " + row.shortB + "명" : ""));
-      }
+
+      // 갰과 함께 동시 배치한 추가 유형
+      (row.extras || []).forEach((ex) => { extraNoticeLines(ex).forEach((ln) => L.push("  " + ln)); });
+
+      if (row.cutU || row.cutB) L.push("  ↳ 축소 배치 (가용인원 기준)");
+      if (row.shortU || row.shortB) L.push("  ⚠ 인원 부족");
       if (o.note) L.push("  ※ " + o.note);
       L.push("");
     });
 
-    L.push("총 투입 " + r.assigned + "명 (가용 우 " + r.availU.length + " · 반 " + r.availB.length + ")");
-    if (r.cutU || r.cutB) L.push("↳ 가용인원에 맞춰 축소 — 우 " + r.cutU + "명 · 반 " + r.cutB + "명 줄여 배치");
-    if (r.shortage) L.push("⚠ 인원 부족 — 우 " + r.shortU + "명 · 반 " + r.shortB + "명 모자람");
-    L.push("미배치 — 우 " + r.unU.length + "명 / 반 " + r.unB.length + "명 (익일 우선권)");
-    L.push("익일 인계 시작 순번 — 우 " + (r.nextU || "-") + " / 반 " + (r.nextB || "-"));
+    // 하단 요약줄(총 투입·미배치·익일 인계)은 넣지 않는다 — 부족할 때만 한 줄
+    if (r.shortage) {
+      const bits = [];
+      if (r.shortU) bits.push("우 " + r.shortU);
+      if (r.shortB) bits.push("반 " + r.shortB);
+      L.push("⚠ 인원 부족 — " + bits.join(" · ") + "명");
+    }
+    while (L.length && L[L.length - 1] === "") L.pop();
+
+    const note = String(S.workerNote || "").trim();
+    if (note) {
+      L.push("");
+      L.push("※ 작업자 전달사항");
+      note.split(/\r?\n/).forEach((ln) => L.push(ln));
+    }
     return L.join("\n");
   }
 
@@ -641,6 +804,73 @@
     return b ? b.crew : 1;
   }
 
+  // ── 추가 유형 동시 배치 (폼) ───────────────────────────────
+  function renderExtras() {
+    const chips = $("extraChips"), rows = $("extraRows");
+    if (!chips || !rows) return;
+    const used = (F.extras || []).map((x) => x.type);
+    const list = extraTypesList(F.type).filter((t) => used.indexOf(t.key) < 0);
+    chips.innerHTML = list.length
+      ? list.map((t) => '<button type="button" data-extadd="' + esc(t.key) + '">＋ ' + esc(t.name) + "</button>").join("")
+      : '<span class="note-mini" style="margin:0">더 넣을 유형이 없습니다</span>';
+    rows.innerHTML = (F.extras || []).map((x, i) => extraRowHtml(x, i)).join("");
+  }
+
+  function extraRowHtml(x, i) {
+    const num = (k, label, val, min, max, unit) =>
+      '<label class="exf"><span>' + esc(label) + "</span>" +
+      '<input type="number" inputmode="numeric" data-exf="' + i + ":" + k + '" value="' + (val == null ? 0 : val) +
+      '" min="' + min + '" max="' + max + '">' + (unit ? "<em>" + unit + "</em>" : "") + "</label>";
+    let fields = "";
+    if (x.type === "gang") {
+      fields = num("qty", "갱 수", x.qty, 1, 6, "갱") + num("gangU", "갱당 윈치", x.gangU, 0, 6, "우") + num("gangB", "갱당 반원", x.gangB, 0, 20, "반");
+    } else if (isForkType(x.type)) {
+      fields = num("qty", "대수", x.qty, 1, 9, "대") +
+        '<label class="exf chk"><input type="checkbox" data-exf="' + i + ':withGp"' + (x.withGp !== false ? " checked" : "") + "><span>GP 포함</span></label>";
+    } else if (x.type === "coal") {
+      fields = num("qty", "인원", x.qty, 1, 40, "명");
+    } else if (x.type === "manual") {
+      fields = num("mu", "우", x.mu, 0, 21, "명") + num("mb", "반", x.mb, 0, 89, "명");
+    } else {
+      fields = num("qty", "수량", x.qty, 1, 9, "수") + num("unitU", "1수 윈치", x.unitU, 0, 10, "우") + num("unitB", "1수 반원", x.unitB, 0, 30, "반");
+    }
+    return '<div class="xrow" data-exrow="' + i + '">' +
+      '<div class="xh"><span class="xname">＋ ' + esc(extraName(x)) + "</span>" +
+        '<button type="button" class="xdel" data-extdel="' + i + '" aria-label="빼기">✕</button></div>' +
+      '<div class="xf">' + fields + "</div>" +
+      '<div class="xnote" id="exnote-' + i + '">' + esc(extraNote(x)) + "</div></div>";
+  }
+
+  function extraNote(x) {
+    if (x.type === "coal") return "석탄 복포 — 반원으로 " + (Number(x.qty) || 0) + "명 충원 (가용 한도까지)";
+    const s = specOf(mergeExtra({ time: "08:00" }, x));
+    const bits = [];
+    if (s.u) bits.push("우 " + s.u * s.count);
+    if (s.b) bits.push("반 " + s.b * s.count);
+    return extraName(x) + " = " + (bits.length ? bits.join(" · ") : "인원 미지정");
+  }
+
+  function addExtra(key) {
+    const t = (S.types || []).find((x) => "c:" + x.name === key);
+    const b = BUILTIN_TYPES.find((x) => x.key === key);
+    const ex = {
+      type: key,
+      typeName: t ? t.name : (b ? b.name : String(key).replace(/^c:/, "")),
+      qty: 1, gangU: 2, gangB: 6,
+      unitU: t ? Number(t.u) || 0 : 0, unitB: t ? Number(t.b) || 0 : 0,
+      withGp: true, mu: 0, mb: 0
+    };
+    if (key === "coal") ex.qty = 10;
+    if (key === "manual") { ex.mu = 0; ex.mb = 4; }
+    F.extras = (F.extras || []).concat([ex]);
+    renderExtras();
+  }
+
+  function delExtra(i) {
+    F.extras = (F.extras || []).filter((x, k) => k !== i);
+    renderExtras();
+  }
+
   function renderBerthChips() {
     const p = PIER[F.pier] || PIER.custom;
     const box = $("berthChips");
@@ -742,6 +972,24 @@
       "</div>";
   }
 
+  function extrasUnitsHtml(list) {
+    return list.map((ex) => {
+      const line = (u, prefix) => {
+        const bits = [];
+        if (u.uNeed) bits.push('<span class="sep">우</span>' + (u.u.length ? numsHtml(u.u, "u") : '<span class="num dim">없음</span>'));
+        if (u.bNeed) bits.push('<span class="sep">반</span>' + (u.b.length ? numsHtml(u.b, "b") : '<span class="num dim">없음</span>'));
+        const miss = (u.uNeed - u.u.length) + (u.bNeed - u.b.length);
+        return '<div class="unit extra"><span class="un">＋' + prefix + "</span>" + bits.join("") +
+          (ex.gp && u.no === 1 ? '<span class="chip-type">+ GP</span>' : "") +
+          (miss > 0 ? '<span class="miss">' + miss + "명 모자람</span>" : "") + "</div>";
+      };
+      if (ex.type === "gang" || ex.units.length > 1) {
+        return ex.units.map((u) => line(u, esc(ex.name) + (ex.units.length > 1 ? " " + u.no + "#" : ""))).join("");
+      }
+      return line({ no: 1, u: ex.u, b: ex.b, uNeed: ex.need.u, bNeed: ex.need.b }, esc(ex.name));
+    }).join("");
+  }
+
   function resultCard(row) {
     const o = row.o, p = pierOf(o);
     const bad = row.shortU || row.shortB;
@@ -776,6 +1024,8 @@
         (showB ? '<div class="gline"><span class="k">반</span><div class="v nums">' + numsHtml(row.b, "b") + "</div></div>" : "");
     }
 
+    if (row.extras && row.extras.length) body += '<div class="units extras">' + extrasUnitsHtml(row.extras) + "</div>";
+
     const foot = "필요 " + needText(o) + " · 배치 " + (row.u.length + row.b.length + (o.type === "roro" ? row.sig.length : 0)) + "명" +
       (o.note ? " · " + esc(o.note) : "");
 
@@ -794,6 +1044,10 @@
   function renderNotice() {
     const t = buildNotice();
     $("noticeText").textContent = t || "오더를 추가하면 공지문이 만들어집니다.";
+    const ta = $("workerNote");
+    if (ta && document.activeElement !== ta && ta.value !== (S.workerNote || "")) ta.value = S.workerNote || "";
+    const cnt = $("workerNoteState");
+    if (cnt) cnt.textContent = (S.workerNote || "").trim() ? "공지문에 포함됨" : "";
   }
 
   function renderPrint() {
@@ -804,21 +1058,23 @@
       const placed = (o.type === "roro")
         ? "신호수 " + (dot(row.sig) || "-") + (row.drvU.length ? " / 우 " + dot(row.drvU) : "") + (row.drvB.length ? " / 반 " + dot(row.drvB) : "")
         : (row.u.length ? "우 " + dot(row.u) : "") + (row.b.length ? (row.u.length ? " / 반 " : "반 ") + dot(row.b) : "");
+      const exTxt = (row.extras || []).map((ex) => {
+        const bits = [];
+        if (ex.u.length) bits.push("우 " + dot(ex.u));
+        if (ex.b.length) bits.push("반 " + dot(ex.b));
+        return "＋" + ex.name + " " + (bits.join(" / ") || "-");
+      }).join(" / ");
+      const placedAll = placed + (exTxt ? " / " + exTxt : "");
       return "<tr><td>" + esc(o.time) + "</td><td>" + esc(p.label + (o.berth ? " " + o.berth : "")) + "</td><td>" +
         esc([o.ship, o.cargo].filter(Boolean).join(" ")) + "</td><td>" + esc(typeLabel(o)) + "</td><td>" +
-        esc(placed + (row.cutU || row.cutB ? " (축소)" : "") + (row.shortU || row.shortB ? " ⚠부족" : "")) +
+        esc(placedAll + (row.cutU || row.cutB ? " (축소)" : "") + (row.shortU || row.shortB ? " ⚠부족" : "")) +
         "</td></tr>";
     }).join("");
-    const groups = exclGroups();
-    const exU = [], exB = [];
-    Object.keys(groups).forEach((k) => { groups[k].u.forEach((n) => exU.push(n)); groups[k].b.forEach((n) => exB.push(n)); });
+    const nx = noticeExcl(r);
     $("printArea").innerHTML =
       "<h2>일반연락소 " + (S.mode === "night" ? "철야" : "주간") + " 작업 오더 — " + esc(fmtKo(S.date)) + "</h2>" +
-      '<div class="p-head">우: (' + (dot(exU.sort((a, b) => a - b)) || "없음") + ")." + S.settings.startU +
-      " ~ &nbsp;&nbsp;&nbsp; 반: (" + (dot(exB.sort((a, b) => a - b)) || "없음") + ")." + S.settings.startB + " ~</div>" +
-      '<div class="p-sub">총 투입 ' + r.assigned + "명 · 가용 우 " + r.availU.length + " / 반 " + r.availB.length +
-      (r.cutU || r.cutB ? " · 축소 우 " + r.cutU + " / 반 " + r.cutB : "") +
-      (r.shortage ? " · 부족 우 " + r.shortU + " / 반 " + r.shortB : "") + "</div>" +
+      '<div class="p-head">우: (' + (dot(nx.exU) || "없음") + ")." + S.settings.startU +
+      " ~ &nbsp;&nbsp;&nbsp; 반: (" + (dot(nx.exB) || "없음") + ")." + S.settings.startB + " ~</div>" +
       '<h3>배치표</h3><table><colgroup><col style="width:9%"><col style="width:15%"><col style="width:18%"><col style="width:12%"><col style="width:46%"></colgroup>' +
       "<thead><tr><th>시간</th><th>부두·선석</th><th>모선·화물</th><th>작업</th><th>배치 번호</th></tr></thead><tbody>" + rows + "</tbody></table>" +
       "<h3>공지문</h3><pre>" + esc(buildNotice()) + "</pre>" +
@@ -870,7 +1126,7 @@
     clearTimeout(S.saveTimer);
     S.saveTimer = null;
     try {
-      const res = await HOST.savePlan(S.date, S.mode, S.orders, S.settings);
+      const res = await HOST.savePlan(S.date, S.mode, S.orders, S.settings, S.workerNote);
       if (res === false) throw new Error("save");
       const t = new Date();
       setSaveState("ok", "저장됨 " + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0"));
@@ -888,6 +1144,7 @@
     const plan = payload.plan || { orders: [], settings: {} };
     S.orders = (plan.orders || []).map(normalizeOrder);
     S.settings = Object.assign({}, defaultSettings(), plan.settings || {});
+    S.workerNote = String(plan.worker_note || "").slice(0, 2000);
     if (payload.meta) {
       if (payload.meta.config) S.config = payload.meta.config;
       if (payload.meta.types) S.types = payload.meta.types;
@@ -897,6 +1154,7 @@
     if (di) di.value = S.date;
     renderTypeChips();
     if (F.type !== "__new") renderTypeFields();
+    renderExtras();
     $("startU").value = S.settings.startU;
     $("startB").value = S.settings.startB;
     $("exU").value = dot(S.settings.extraExclU || []);
@@ -921,6 +1179,18 @@
 
   function normalizeOrder(o) {
     const t = String(o.type || "gang");
+    const extras = (Array.isArray(o.extras) ? o.extras : []).slice(0, 6).map((x) => ({
+      type: String((x && x.type) || ""),
+      typeName: (x && x.typeName) || "",
+      qty: Number(x && x.qty) || 1,
+      gangU: x && x.gangU != null ? Number(x.gangU) : 2,
+      gangB: x && x.gangB != null ? Number(x.gangB) : 6,
+      unitU: Number(x && x.unitU) || 0,
+      unitB: Number(x && x.unitB) || 0,
+      withGp: !x || x.withGp !== false,
+      mu: Number(x && x.mu) || 0,
+      mb: Number(x && x.mb) || 0
+    })).filter((x) => x.type && x.type !== "roro");
     return {
       id: o.id || uid(),
       time: o.time || "08:00",
@@ -942,7 +1212,8 @@
       roroU: o.roroU == null ? -1 : Number(o.roroU),
       roroB: o.roroB == null ? -1 : Number(o.roroB),
       prev: !!o.prev,
-      note: o.note || ""
+      note: o.note || "",
+      extras: extras
     };
   }
 
@@ -973,11 +1244,13 @@
     F.prev = false;
     F.qty = 1; F.withGp = true; F.gangU = 2; F.gangB = 6;
     F.mu = 0; F.mb = 0; F.roroSig = -1; F.roroU = -1; F.roroB = -1;
+    F.extras = [];
     if (!keepType) selectType(F.type);
     $("fBerth").value = ""; $("fShip").value = ""; $("fCargo").value = ""; $("fNote").value = "";
     $("fPrev").checked = false;
     renderFormTitle();
     renderTypeFields();
+    renderExtras();
     renderBerthChips();
   }
 
@@ -995,6 +1268,7 @@
     }
     renderTypeChips();
     renderTypeFields();
+    renderExtras();
   }
 
   function renderTypeChips() { $("typeChips").innerHTML = typeChipsHtml(); }
@@ -1009,6 +1283,7 @@
     F.gangU = o.gangU; F.gangB = o.gangB; F.unitU = o.unitU; F.unitB = o.unitB;
     F.mu = o.mu; F.mb = o.mb; F.roroSig = o.roroSig; F.roroU = o.roroU; F.roroB = o.roroB;
     F.prev = o.prev; F.note = o.note;
+    F.extras = (o.extras || []).map((x) => Object.assign({}, x));
     $("fTime").value = o.time;
     $("fPier").value = o.pier;
     $("fBerth").value = o.berth;
@@ -1019,6 +1294,7 @@
     renderFormTitle();
     renderTypeChips();
     renderTypeFields();
+    renderExtras();
     renderBerthChips();
     renderTimeChips();
     const panel = $("panel-order");
@@ -1048,7 +1324,8 @@
       roroU: Number(F.roroU),
       roroB: Number(F.roroB),
       prev: !!$("fPrev").checked,
-      note: $("fNote").value.trim()
+      note: $("fNote").value.trim(),
+      extras: (F.extras || []).map((x) => Object.assign({}, x))
     };
     if (isNaN(o.roroSig)) o.roroSig = -1;
     if (isNaN(o.roroU)) o.roroU = -1;
@@ -1185,6 +1462,11 @@
       const tc = ev.target.closest("[data-type]");
       if (tc) { selectType(tc.dataset.type); return; }
 
+      const ea = ev.target.closest("[data-extadd]");
+      if (ea) { addExtra(ea.dataset.extadd); return; }
+      const ed = ev.target.closest("[data-extdel]");
+      if (ed) { delExtra(Number(ed.dataset.extdel)); return; }
+
       const cfgd = ev.target.closest("[data-cfgdel]");
       if (cfgd) {
         const [k, ns] = cfgd.dataset.cfgdel.split(":");
@@ -1254,6 +1536,18 @@
 
     document.addEventListener("input", (ev) => {
       const el = ev.target;
+      if (el.dataset && el.dataset.exf) {
+        const parts = el.dataset.exf.split(":");
+        const x = (F.extras || [])[Number(parts[0])];
+        if (x) {
+          const k = parts[1];
+          if (el.type === "checkbox") x[k] = el.checked;
+          else x[k] = clamp(Number(el.value) || 0, 0, 99);
+          const n = document.getElementById("exnote-" + parts[0]);
+          if (n) n.textContent = extraNote(x);
+        }
+        return;
+      }
       if (el.dataset && el.dataset.fkey) {
         const k = el.dataset.fkey;
         const v = el.value === "" ? 0 : Number(el.value);
@@ -1275,6 +1569,10 @@
         S.settings[el.id] = clamp(Number(el.value) || 1, 1, max);
         renderAll(); scheduleSave();
       }
+      else if (el.id === "workerNote") {
+        S.workerNote = String(el.value || "").slice(0, 2000);
+        renderNotice(); renderPrint(); scheduleSave();
+      }
     });
 
     document.addEventListener("change", (ev) => {
@@ -1289,6 +1587,11 @@
       }
       else if (el.id === "fTime") { F.time = el.value; renderTimeChips(); }
       else if (el.id === "shrinkToggle") { S.settings.shrink = el.checked; renderAll(); scheduleSave(); toast(el.checked ? "부족하면 가용인원에 맞춰 축소 배치합니다" : "축소 없이 부족 경고만 표시합니다"); }
+      else if (el.dataset && el.dataset.exf && el.type === "checkbox") {
+        const parts = el.dataset.exf.split(":");
+        const x = (F.extras || [])[Number(parts[0])];
+        if (x) { x[parts[1]] = el.checked; const n = document.getElementById("exnote-" + parts[0]); if (n) n.textContent = extraNote(x); }
+      }
     });
 
     $("btnAdd").addEventListener("click", submitOrder);
@@ -1387,7 +1690,7 @@
           priorityU: (r.unUOrder || r.unU).slice(0, 21),
           priorityB: (r.unBOrder || r.unB).slice(0, 89)
         });
-        await HOST.savePlan(nd, "day", plan.orders || [], settings);
+        await HOST.savePlan(nd, "day", plan.orders || [], settings, plan.worker_note || "");
         toast(fmtKo(nd) + " 우선권으로 넘겼습니다");
       } catch (e) { toast("넘기지 못했습니다"); }
     });
@@ -1589,6 +1892,13 @@
         </div>
 
         <div class="field">
+          <label class="lbl">＋ 추가 유형 동시 배치 <span class="hint2">같은 시간·모선에 다른 작업도 함께</span></label>
+          <div class="seg typechips" id="extraChips"></div>
+          <div class="extra-rows" id="extraRows"></div>
+          <div class="note-mini" id="extraHint">예: 갱 작업에 <b>입고</b>를 더하면 같은 모선·시간으로 한 번에 배치됩니다.</div>
+        </div>
+
+        <div class="field">
           <label class="lbl" style="display:flex;align-items:center;gap:8px;font-weight:800;color:var(--text)">
             <input type="checkbox" id="fPrev" style="width:18px;height:18px;accent-color:#3B6EA5">
             전일 작업 모선 (이 모선 인원 먼저 배치)
@@ -1646,6 +1956,11 @@
     <section class="panel" id="panel-notice">
       <div class="card">
         <div class="card-title">공지문 <span class="hint">점(.) 구분 · 복사/인쇄</span></div>
+        <div class="notefield">
+          <label class="lbl" for="workerNote">작업자 전달사항 <span class="hint2" id="workerNoteState"></span></label>
+          <textarea id="workerNote" rows="3" placeholder="현장 전달사항이나 주의사항을 입력하세요"></textarea>
+          <div class="note-mini">여기 쓴 내용은 공지문 맨 아래에 붙어 복사·인쇄(PDF)에 함께 들어갑니다.</div>
+        </div>
         <div class="notice-wrap">
           <pre class="notice-text" id="noticeText">오더를 추가하면 공지문이 만들어집니다.</pre>
         </div>
@@ -1935,6 +2250,27 @@
   .switch input{width:20px;height:20px;accent-color:#3B6EA5}
   .cfglabel{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
   .cfglabel b{color:var(--text)}
+  .extra-rows{display:flex;flex-direction:column;gap:6px;margin-top:7px}
+  .extra-rows:empty{display:none}
+  .xrow{border:1px dashed var(--border);border-radius:10px;padding:8px 9px;background:var(--surface-2);min-width:0}
+  .xh{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .xname{font-size:12.5px;font-weight:800;color:var(--blue)}
+  .xdel{width:24px;height:24px;border-radius:7px;border:1px solid var(--line);background:var(--card);
+    color:var(--muted);font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;flex:0 0 auto}
+  .xf{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+  .exf{display:flex;align-items:center;gap:4px;border:1px solid var(--border);background:var(--card);
+    border-radius:8px;padding:3px 6px;min-width:0}
+  .exf>span{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .exf>input[type=number]{width:42px;padding:2px 1px;border:none;background:transparent;font-size:13px;text-align:center;min-width:0}
+  .exf>input[type=number]:focus{outline:none}
+  .exf>input[type=checkbox]{width:16px;height:16px;accent-color:#3B6EA5;flex:0 0 auto}
+  .exf>em{font-style:normal;font-size:10px;font-weight:700;color:var(--muted)}
+  .exf.chk>span{color:var(--text);font-size:11.5px;font-weight:700}
+  .xnote{font-size:10.5px;font-weight:600;color:var(--muted);margin-top:5px}
+  .unit.extra{background:var(--blue-bg);border-color:var(--blue)}
+  .unit.extra .un{color:var(--blue)}
+  .notefield{margin-bottom:10px}
+  #workerNote{min-height:74px;resize:vertical;line-height:1.5;font-size:13px}
   #printArea{display:none}
   @media print{
     @page{size:A4;margin:12mm}

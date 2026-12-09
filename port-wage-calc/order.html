@@ -138,7 +138,7 @@ window.ORDER_HOST = (function () {
                 " " + p2(t.getHours()) + ":" + p2(t.getMinutes()) + ":" + p2(t.getSeconds());
             }
             return {
-              orders: d.orders || [], settings: d.settings || {}, saved: true,
+              orders: d.orders || [], settings: d.settings || {}, worker_note: d.worker_note || "", saved: true,
               at: at, updated_at: shown
             };
           }
@@ -149,10 +149,10 @@ window.ORDER_HOST = (function () {
   }
   function _q() { return "?_=" + Date.now(); }
 
-  function sheetPush(date, mode, orders, settings) {
+  function sheetPush(date, mode, orders, settings, workerNote) {
     var body = {
       work_date: date, ban: mode, kind: "order_plan",
-      data: { orders: orders, settings: settings, at: new Date().toISOString() }
+      data: { orders: orders, settings: settings, worker_note: workerNote || "", at: new Date().toISOString() }
     };
     return fetch(SHEET_URL, {
       method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -176,7 +176,7 @@ window.ORDER_HOST = (function () {
           if (plan) lsSet(planKey(date, mode), plan);
           return {
             ok: true, date: date, mode: mode, attendance: att,
-            plan: plan || { orders: [], settings: {}, saved: false },
+            plan: plan || { orders: [], settings: {}, worker_note: "", saved: false },
             meta: { types: ls(K_TYPES, []), config: ls(K_CFG, { roroSigU: [], roroSigB: [] }) },
             synced_from_sheet: synced
           };
@@ -184,9 +184,9 @@ window.ORDER_HOST = (function () {
       });
     },
 
-    savePlan: function (date, mode, orders, settings) {
-      lsSet(planKey(date, mode), { orders: orders, settings: settings, at: Date.now(), saved: true });
-      return sheetPush(date, mode, orders, settings).then(function (ok) {
+    savePlan: function (date, mode, orders, settings, workerNote) {
+      lsSet(planKey(date, mode), { orders: orders, settings: settings, worker_note: workerNote || "", at: Date.now(), saved: true });
+      return sheetPush(date, mode, orders, settings, workerNote).then(function (ok) {
         if (!ok) warn("이 브라우저에는 저장됐습니다 · 구글 시트 동기화는 실패");
         return true;
       });
@@ -262,9 +262,14 @@ window.ORDER_HOST = (function () {
   function afterUnlock() {
     $("lock").hidden = true;
     document.body.classList.remove("locked");
+    bootApp();
+  }
+  /* lock 은 order-core.js 보다 먼저 돌기 때문에, 앱이 아직 없으면 로드 뒤(맨 아래 스크립트)에서 띄운다. */
+  function bootApp() {
     if (booted) return;
     booted = true;
     if (window.ORDER_BOOT) window.ORDER_BOOT();
+    else window.__orderPendingBoot = true;
   }
   function unlock(e) {
     if (e) e.preventDefault();
@@ -326,5 +331,9 @@ window.ORDER_HOST = (function () {
 })();
 </script>
 <script src="order-core.js"></script>
+<script>
+  /* 잠금이 이미 풀린 상태(새로고침·같은 탭)로 열렸으면 여기서 앱을 띄운다. */
+  if (window.__orderPendingBoot && window.ORDER_BOOT) { window.__orderPendingBoot = false; window.ORDER_BOOT(); }
+</script>
 </body>
 </html>
