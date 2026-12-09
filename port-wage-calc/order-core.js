@@ -2006,6 +2006,7 @@
   }
 
   function selectType(key) {
+    const prevType = F.type;
     F.type = key;
     if (key === "__new") { renderTypeFields(); renderTypeChips(); return; }
     const kind = kindOf({ type: key });
@@ -2027,6 +2028,7 @@
       if (!F.qty || F.qty < 2) F.qty = 10;
     } else if (kind === "roro") {
       F.typeName = "차배 RORO";
+      if (prevType !== key) { F.roroJobs = 1; F.roroSig = -1; F.roroDrv = 0; F.qty = roroDefaultQty(F.roroMode); }
       if (!F.qty || F.qty < 2) F.qty = roroDefaultQty(F.roroMode);
     } else if (kind === "manual") {
       F.typeName = "육상·일용";
