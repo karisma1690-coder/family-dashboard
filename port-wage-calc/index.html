@@ -240,6 +240,10 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
 @media(max-width:360px){ .seg.seg5{grid-template-columns:repeat(3,1fr)} }
 .subNote{font-size:11.5px;color:#94a3b8;line-height:1.5;margin:6px 0 0;word-break:keep-all}
 .roBox{background:#f6f9fd;border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:right;font-weight:800;color:#475569;font-variant-numeric:tabular-nums}
+.pipegrp{border:1.5px solid var(--line);border-radius:14px;padding:10px 10px 4px;margin:10px 0;background:#f8fafd}
+.pipegrph{font-size:12px;font-weight:800;color:#1f3a5f;letter-spacing:.3px;margin-bottom:8px}
+.pipelegacy{margin:4px 0 12px;font-size:12px;color:#64748b}
+.pipelegacy summary{font-weight:700;cursor:pointer;padding:4px 0}
 .xrow{display:grid;grid-template-columns:1.5fr .8fr 1.1fr 32px;gap:6px;margin-bottom:6px}
 .xrow input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px;font-size:14px;font-weight:600;background:#fff;min-height:40px}
 .xrow .delx{border:1.5px solid var(--line);background:#fff;color:#94a3b8;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer}
@@ -564,14 +568,41 @@ details.help .body{margin-top:8px;line-height:1.65;background:#f8fafd;border-rad
         <label class="f" for="pipeName">작업 내용</label>
         <input class="txt" id="pipeName" placeholder="예) 파이프 하역(선내·육상)" autocomplete="off">
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <div><label class="f" for="pipeShipRate">선내 단가 (원/톤)</label><input class="txt" id="pipeShipRate" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800"></div>
-          <div><label class="f">육상 단가 <span id="pipeShoreNote" style="font-weight:600;color:#94a3b8">선내의 90%</span></label><div class="roBox" id="pipeShoreRate">0</div></div>
+        <div class="pipegrp">
+          <div class="pipegrph">밴들 (BD)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div><label class="f" for="pipeBdShipRate">선내 단가 (원/BD)</label><input class="txt" id="pipeBdShipRate" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800"></div>
+            <div><label class="f">육상 단가 <span id="pipeBdShoreNote" style="font-weight:600;color:#94a3b8">선내의 90%</span></label><div class="roBox" id="pipeBdShoreRate">0</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+            <div><label class="f" for="pipeBdShipQty">선내 물량 (BD)</label><input class="txt" id="pipeBdShipQty" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800"></div>
+            <div><label class="f" for="pipeBdShoreQty">육상 물량 (BD)</label><input class="txt" id="pipeBdShoreQty" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800"></div>
+          </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-          <div><label class="f" for="pipeShipTon">선내 물량 (톤)</label><input class="txt" id="pipeShipTon" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800"></div>
-          <div><label class="f" for="pipeShoreTon">육상 물량 (톤)</label><input class="txt" id="pipeShoreTon" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800"></div>
+
+        <div class="pipegrp">
+          <div class="pipegrph">피스 (PCS)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div><label class="f" for="pipePcsShipRate">선내 단가 (원/PCS)</label><input class="txt" id="pipePcsShipRate" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800"></div>
+            <div><label class="f">육상 단가 <span id="pipePcsShoreNote" style="font-weight:600;color:#94a3b8">선내의 90%</span></label><div class="roBox" id="pipePcsShoreRate">0</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+            <div><label class="f" for="pipePcsShipQty">선내 물량 (PCS)</label><input class="txt" id="pipePcsShipQty" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800"></div>
+            <div><label class="f" for="pipePcsShoreQty">육상 물량 (PCS)</label><input class="txt" id="pipePcsShoreQty" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800"></div>
+          </div>
         </div>
+
+        <details class="pipelegacy">
+          <summary>톤 단위 입력 (예전 방식 · 쓰지 않으면 비워 두세요)</summary>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+            <div><label class="f" for="pipeShipRate">선내 단가 (원/톤)</label><input class="txt" id="pipeShipRate" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800"></div>
+            <div><label class="f">육상 단가 <span id="pipeShoreNote" style="font-weight:600;color:#94a3b8">선내의 90%</span></label><div class="roBox" id="pipeShoreRate">0</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+            <div><label class="f" for="pipeShipTon">선내 물량 (톤)</label><input class="txt" id="pipeShipTon" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800"></div>
+            <div><label class="f" for="pipeShoreTon">육상 물량 (톤)</label><input class="txt" id="pipeShoreTon" inputmode="decimal" placeholder="0" style="text-align:right;font-weight:800"></div>
+          </div>
+        </details>
 
         <label class="f">선내 중량할증 <span style="font-weight:600;color:#94a3b8">선내에만 · 육상은 0%</span></label>
         <div class="chips" id="pipeWeightChips">
@@ -1448,6 +1479,70 @@ function fmtWage(n){ return Number(n).toLocaleString('ko-KR'); }
 
 /* ══════════ 파이프 ══════════ */
 function pipeShoreRatio(){ return Number(pipeSettings.shoreRatio) || 90; }
+/* 파이프 금액 분해 — 미니앱 pipeParts()/app.py pipe_amount() 와 같은 산식.
+   밴들(BD)·피스(PCS)·예전 톤 단가를 각각 계산해 합산하고,
+   중량할증·선적할증은 선내 기본금액에만, 육상은 종류별 선내단가의 90%(중량할증 없음). */
+function pipeDetailParts(d){
+  d = d || {};
+  const ratio = +d.shoreRatio || pipeShoreRatio();
+  const bdRate = +d.bdShipRate || 0, bdShipQ = +d.bdShipQty || 0, bdShoreQ = +d.bdShoreQty || 0;
+  const pcsRate = +d.pcsShipRate || 0, pcsShipQ = +d.pcsShipQty || 0, pcsShoreQ = +d.pcsShoreQty || 0;
+  const tonRate = +d.shipRate || 0, tonShipQ = +d.shipTon || 0, tonShoreQ = +d.shoreTon || 0;
+  const bdShoreRate = bdRate * ratio / 100, pcsShoreRate = pcsRate * ratio / 100, tonShoreRate = tonRate * ratio / 100;
+  const bdShip = bdShipQ * bdRate, bdShore = bdShoreQ * bdShoreRate;
+  const pcsShip = pcsShipQ * pcsRate, pcsShore = pcsShoreQ * pcsShoreRate;
+  const tonShip = tonShipQ * tonRate, tonShore = tonShoreQ * tonShoreRate;
+  const shipBase = bdShip + pcsShip + tonShip;
+  const shore = bdShore + pcsShore + tonShore;
+  const weightPct = +d.weightPct || 0, loadingPct = +d.loadingPct || 0;
+  const weight = shipBase * weightPct / 100, loading = shipBase * loadingPct / 100;
+  const pair = shipBase + shore;
+  const wx = d.weather || {};
+  let wxAmt = 0;
+  PIPE_WX.forEach(([k,,pct])=>{ wxAmt += pair * (+wx[k] || 0) / 100; });
+  const holidayPct = +d.holidayPct || 0;
+  const hol = pair * holidayPct / 100;
+  const midi = (Array.isArray(d.midi) ? d.midi : []).reduce((s,r)=> s + (+r.cnt || 0) * (+r.rate || 0), 0);
+  return {ratio, bdRate, bdShipQ, bdShoreQ, bdShoreRate, bdShip, bdShore,
+    pcsRate, pcsShipQ, pcsShoreQ, pcsShoreRate, pcsShip, pcsShore,
+    tonRate, tonShipQ, tonShoreQ, tonShoreRate, tonShip, tonShore,
+    shipBase, shore, weightPct, loadingPct, weight, loading, pair, wxAmt, holidayPct, hol, midi,
+    amount: shipBase + weight + loading + shore + wxAmt + hol + midi};
+}
+/* 물량 요약 — 예) 밴들 선내 12 BD / 육상 4 BD · 피스 선내 30 PCS / 육상 8 PCS */
+function pipeQtyText(d){
+  const p = pipeDetailParts(d);
+  const seg = [];
+  if(p.bdShipQ || p.bdShoreQ){
+    const s = [];
+    if(p.bdShipQ) s.push('선내 ' + nf(p.bdShipQ) + ' BD');
+    if(p.bdShoreQ) s.push('육상 ' + nf(p.bdShoreQ) + ' BD');
+    seg.push('밴들 ' + s.join(' / '));
+  }
+  if(p.pcsShipQ || p.pcsShoreQ){
+    const s = [];
+    if(p.pcsShipQ) s.push('선내 ' + nf(p.pcsShipQ) + ' PCS');
+    if(p.pcsShoreQ) s.push('육상 ' + nf(p.pcsShoreQ) + ' PCS');
+    seg.push('피스 ' + s.join(' / '));
+  }
+  if(p.tonShipQ || p.tonShoreQ){
+    const s = [];
+    if(p.tonShipQ) s.push('선내 ' + nf(p.tonShipQ) + '톤');
+    if(p.tonShoreQ) s.push('육상 ' + nf(p.tonShoreQ) + '톤');
+    seg.push('톤 ' + s.join(' / '));
+  }
+  return seg.join(' · ');
+}
+/* 단가 요약 — 예) 밴들 선내 1,200원/BD · 육상 1,080원/BD */
+function pipeRateText(d){
+  const p = pipeDetailParts(d);
+  const won = v => (Math.round(v*100)/100).toLocaleString('ko-KR');
+  const seg = [];
+  if(p.bdRate) seg.push('밴들 선내 ' + nf(p.bdRate) + '원/BD · 육상 ' + won(p.bdShoreRate) + '원/BD');
+  if(p.pcsRate) seg.push('피스 선내 ' + nf(p.pcsRate) + '원/PCS · 육상 ' + won(p.pcsShoreRate) + '원/PCS');
+  if(p.tonRate) seg.push('톤 선내 ' + nf(p.tonRate) + '원/톤 · 육상 ' + won(p.tonShoreRate) + '원/톤');
+  return seg.join(' · ');
+}
 function readPipeMidiRows(root){
   const box = root || $('pipeMidiRows');
   const rows = [];
@@ -1502,49 +1597,50 @@ function addPipeMidiPreset(name){
   addPipeMidiRow(name);
 }
 function calcPipe(){
-  const shipRate = parseNum($('pipeShipRate').value);
-  const ratio = pipeShoreRatio();
-  const shoreRate = shipRate * ratio / 100;
-  const shipTon = parseNum($('pipeShipTon').value);
-  const shoreTon = parseNum($('pipeShoreTon').value);
-  const weightPct = Number(pipeState.weight) || 0;
-  const loadPct = parseNum($('pipeLoadPct').value);
-  const shipBase = shipTon * shipRate;
-  const weightAmt = shipBase * weightPct / 100;
-  const loadAmt = shipBase * loadPct / 100;
-  const shoreAmt = shoreTon * shoreRate;
-  const pair = shipBase + shoreAmt;
-  let wxAmt = 0;
-  const wxLines = [];
-  PIPE_WX.forEach(([k, label, pct])=>{
-    if(pipeState.wx[k]){
-      const a = pair * pct / 100;
-      wxAmt += a;
-      wxLines.push({k, label, pct, amt:a});
-    }
+  const d = {
+    bdShipRate: parseNum($('pipeBdShipRate').value), bdShipQty: parseNum($('pipeBdShipQty').value), bdShoreQty: parseNum($('pipeBdShoreQty').value),
+    pcsShipRate: parseNum($('pipePcsShipRate').value), pcsShipQty: parseNum($('pipePcsShipQty').value), pcsShoreQty: parseNum($('pipePcsShoreQty').value),
+    shipRate: parseNum($('pipeShipRate').value), shipTon: parseNum($('pipeShipTon').value), shoreTon: parseNum($('pipeShoreTon').value),
+    shoreRatio: pipeShoreRatio(), weightPct: Number(pipeState.weight) || 0, loadingPct: parseNum($('pipeLoadPct').value),
+    weather: {rain: pipeState.wx.rain?50:0, heatwave: pipeState.wx.heatwave?50:0, searing: pipeState.wx.searing?10:0, cold: pipeState.wx.cold?10:0},
+    holidayPct: pipeState.holiday?50:0,
+    midi: readPipeMidiRows()
+  };
+  const c = pipeDetailParts(d);
+  c.detail = d;
+  c.wxLines = [];
+  PIPE_WX.forEach(([k,label,pct])=>{
+    if(d.weather[k]) c.wxLines.push({k, label, pct, amt: c.pair * pct / 100});
   });
-  const holAmt = pipeState.holiday ? pair * 0.5 : 0;
-  const midi = readPipeMidiRows();
-  const midiAmt = midi.reduce((s, r)=> s + r.cnt * r.rate, 0);
-  return {shipRate, shoreRate, ratio, shipTon, shoreTon, weightPct, loadPct,
-          shipBase, weightAmt, loadAmt, shoreAmt, pair, wxAmt, wxLines, holAmt, midi, midiAmt,
-          amount: shipBase + weightAmt + loadAmt + shoreAmt + wxAmt + holAmt + midiAmt};
+  c.holAmt = c.hol;
+  return c;
 }
 function updatePipePreview(){
   const c = calcPipe();
-  $('pipeShoreRate').textContent = c.shoreRate ? nf(Math.round(c.shoreRate*100)/100)+'원/톤' : '0';
+  const won = v => v ? (Math.round(v*100)/100).toLocaleString('ko-KR')+'원' : '0';
+  $('pipeBdShoreRate').textContent = won(c.bdShoreRate);
+  $('pipePcsShoreRate').textContent = won(c.pcsShoreRate);
+  $('pipeShoreRate').textContent = won(c.tonShoreRate);
+  $('pipeBdShoreNote').textContent = '선내의 '+(c.ratio||90)+'%';
+  $('pipePcsShoreNote').textContent = '선내의 '+(c.ratio||90)+'%';
   $('pipeShoreNote').textContent = '선내의 '+(c.ratio||90)+'%';
   const rows = [];
-  if(c.shipTon) rows.push(`<div class="row"><span>선내 ${nf(c.shipTon)}톤 × ${nf(c.shipRate)}원</span><b>${nf(c.shipBase)}원</b></div>`);
-  if(c.weightAmt) rows.push(`<div class="row"><span>중량할증 ${c.weightPct}% (선내만)</span><b>${nf(c.weightAmt)}원</b></div>`);
-  if(c.loadAmt) rows.push(`<div class="row"><span>선적할증 ${c.loadPct}%</span><b>${nf(c.loadAmt)}원</b></div>`);
-  if(c.shoreTon) rows.push(`<div class="row"><span>육상 ${nf(c.shoreTon)}톤 × ${nf(c.shoreRate)}원 (선내의 ${c.ratio}%)</span><b>${nf(c.shoreAmt)}원</b></div>`);
-  c.wxLines.forEach(l=> rows.push(`<div class="row"><span>${l.label} +${l.pct}% (선내·육상)</span><b>${nf(l.amt)}원</b></div>`));
-  if(c.holAmt) rows.push(`<div class="row"><span>주말·휴일 +50% (선내·육상)</span><b>${nf(c.holAmt)}원</b></div>`);
-  c.midi.forEach(m=> rows.push(`<div class="row"><span>중기일용 · ${escapeHtml(m.name)} ${nf(m.cnt)} × ${nf(m.rate)}원</span><b>${nf(m.cnt*m.rate)}원</b></div>`));
+  const line = (label, amt)=> rows.push(`<div class="row"><span>${label}</span><b>${nf(amt)}원</b></div>`);
+  const w2 = v => (Math.round(v*100)/100).toLocaleString('ko-KR');
+  if(c.bdShip) line(`밴들 선내 ${nf(c.bdShipQ)} BD × ${nf(c.bdRate)}원`, c.bdShip);
+  if(c.bdShore) line(`밴들 육상 ${nf(c.bdShoreQ)} BD × ${w2(c.bdShoreRate)}원 (선내의 ${c.ratio}%)`, c.bdShore);
+  if(c.pcsShip) line(`피스 선내 ${nf(c.pcsShipQ)} PCS × ${nf(c.pcsRate)}원`, c.pcsShip);
+  if(c.pcsShore) line(`피스 육상 ${nf(c.pcsShoreQ)} PCS × ${w2(c.pcsShoreRate)}원 (선내의 ${c.ratio}%)`, c.pcsShore);
+  if(c.tonShip) line(`톤 선내 ${nf(c.tonShipQ)}톤 × ${nf(c.tonRate)}원`, c.tonShip);
+  if(c.tonShore) line(`톤 육상 ${nf(c.tonShoreQ)}톤 × ${w2(c.tonShoreRate)}원 (선내의 ${c.ratio}%)`, c.tonShore);
+  if(c.weight) line(`중량할증 ${c.weightPct}% (선내만 · 육상 0%)`, c.weight);
+  if(c.loading) line(`선적할증 ${c.loadingPct}% (선내 기본금액)`, c.loading);
+  c.wxLines.forEach(l=> line(`${l.label} +${l.pct}% (선내·육상)`, l.amt));
+  if(c.holAmt) line('주말·휴일 +50% (선내·육상)', c.holAmt);
+  c.detail.midi.forEach(m=> line(`중기일용 · ${escapeHtml(m.name)} ${nf(m.cnt)} × ${nf(m.rate)}원`, m.cnt*m.rate));
   $('pipePreview').innerHTML = rows.join('') + `<div class="total"><span>합계</span><b>${nf(c.amount)}원</b></div>`;
 }
-['pipeShipRate','pipeShipTon','pipeShoreTon','pipeLoadPct'].forEach(id=>{
+['pipeBdShipRate','pipeBdShipQty','pipeBdShoreQty','pipePcsShipRate','pipePcsShipQty','pipePcsShoreQty','pipeShipRate','pipeShipTon','pipeShoreTon','pipeLoadPct'].forEach(id=>{
   $(id).addEventListener('input', ()=>updatePipePreview());
   $(id).addEventListener('blur', ()=>fmtInp($(id)));
 });
@@ -1579,13 +1675,13 @@ $('addPipe').onclick = ()=>{
   const vessel = ($('vesselInput').value || '').trim();
   const nm = $('pipeName').value.trim() || '파이프 작업';
   const bits = [];
-  if(c.shipTon) bits.push('선내 '+nf(c.shipTon)+'톤');
-  if(c.shoreTon) bits.push('육상 '+nf(c.shoreTon)+'톤');
-  if(c.weightPct) bits.push('중량 +'+c.weightPct+'%');
-  if(c.loadPct) bits.push('선적 +'+c.loadPct+'%');
+  const qtxt = pipeQtyText(c.detail);
+  if(qtxt) bits.push(qtxt);
+  if(c.weightPct) bits.push('중량 +'+c.weightPct+'%(선내)');
+  if(c.loadingPct) bits.push('선적 +'+c.loadingPct+'%');
   c.wxLines.forEach(l=> bits.push(l.label+' +'+l.pct+'%'));
   if(c.holAmt) bits.push('주말·휴일 +50%');
-  c.midi.forEach(m=> bits.push('중기 '+m.name+' '+nf(m.cnt)+'×'+nf(m.rate)));
+  c.detail.midi.forEach(m=> bits.push('중기 '+m.name+' '+nf(m.cnt)+'×'+nf(m.rate)));
   entries.push({
     id: 'e'+Date.now()+Math.random().toString(36).slice(2,6),
     date: currentDate,
@@ -1594,18 +1690,12 @@ $('addPipe').onclick = ()=>{
     vendor: vendor, place: place, vessel: vessel,
     desc: '파이프 · '+bits.join(' · '),
     amount: Math.round(c.amount),
-    detail: {
-      shipRate: c.shipRate, shoreRatio: c.ratio, shipTon: c.shipTon, shoreTon: c.shoreTon,
-      weightPct: c.weightPct, loadingPct: c.loadPct,
-      weather: {rain: pipeState.wx.rain?50:0, heatwave: pipeState.wx.heatwave?50:0, searing: pipeState.wx.searing?10:0, cold: pipeState.wx.cold?10:0},
-      holidayPct: pipeState.holiday?50:0,
-      midi: c.midi
-    }
+    detail: c.detail
   });
   saveEntries();
   rememberPreset('vendor', vendor); rememberPreset('place', place); rememberVessel(vessel);
   toast(nf(c.amount)+'원 추가했습니다');
-  $('pipeShipTon').value=''; $('pipeShoreTon').value='';
+  ['pipeBdShipQty','pipeBdShoreQty','pipePcsShipQty','pipePcsShoreQty','pipeShipTon','pipeShoreTon'].forEach(id=>{ if($(id)) $(id).value=''; });
   $('pipeMidiRows').innerHTML='';
   pipeState = {weight:0, wx:{}, holiday:false};
   document.querySelectorAll('#pipeWeightChips button').forEach(b=>b.classList.toggle('on', Number(b.dataset.w)===0));
@@ -1845,10 +1935,7 @@ function entryQtyText(e){
   }
   if(e.kind==='midi')  return (d.qty!=null) ? nf(d.qty)+(d.unit||'대')+' × '+nf(d.rate)+'원' : '';
   if(e.kind==='pipe'){
-    const p = [];
-    if(+d.shipTon) p.push('선내 '+nf(d.shipTon)+'톤');
-    if(+d.shoreTon) p.push('육상 '+nf(d.shoreTon)+'톤');
-    return p.join(' · ');
+    return pipeQtyText(d);
   }
   if(e.kind==='vehicle' || e.kind==='equip') return (d.qty!=null) ? nf(d.qty)+' RT × '+nf(d.rate)+'원' : '';
   if(e.kind==='grade') return (d.qty!=null) ? nf(d.qty)+(GRADE_UNIT[d.gradeKind]||'')+' × '+nf(d.rate)+'원' : '';
@@ -1908,9 +1995,8 @@ function entryRateText(e){
   if(e.kind==='bulk' && d.rate!=null) return nf(d.rate)+'원/톤';
   if(e.kind==='labor' && d.wage!=null) return '일당 '+nf(d.wage)+'원';
   if(e.kind==='midi' && d.rate!=null) return nf(d.rate)+'원/'+(d.unit||'대');
-  if(e.kind==='pipe' && d.shipRate!=null){
-    const ratio = +d.shoreRatio || 90;
-    return '선내 '+nf(d.shipRate)+'원/톤 · 육상 '+nf(Math.round(d.shipRate*ratio)/100)+'원/톤';
+  if(e.kind==='pipe'){
+    return pipeRateText(d);
   }
   if((e.kind==='vehicle' || e.kind==='equip') && d.rate!=null) return nf(d.rate)+'원/RT';
   if(e.kind==='grade' && d.rate!=null) return '단가 '+nf(d.rate)+'원';
@@ -2009,7 +2095,7 @@ function hasDetailFields(e){
   const d = e.detail || {};
   if(e.kind === 'labor') return d.people!=null && d.wage!=null;
   if(e.kind === 'midi')  return d.qty!=null && d.rate!=null;
-  if(e.kind === 'pipe')  return d.shipRate!=null;
+  if(e.kind === 'pipe')  return d.shipRate!=null || d.bdShipRate!=null || d.pcsShipRate!=null;
   if(e.kind === 'vehicle' || e.kind === 'equip') return d.qty!=null && d.rate!=null;
   if(e.kind === 'grade') return d.qty!=null && d.rate!=null;
   return d.rate!=null;
@@ -2095,32 +2181,22 @@ function calcEditMidi(box){
   return {qty, rate, unit, rain, base, amount: base * (rain ? 1.5 : 1)};
 }
 function calcEditPipe(box){
-  const shipRate = panelNum(box,'shipRate');
-  const ratio = pipeShoreRatio();
-  const shoreRate = shipRate * ratio / 100;
-  const shipTon = panelNum(box,'shipTon');
-  const shoreTon = panelNum(box,'shoreTon');
-  const weightPct = panelNum(box,'weightPct');
-  const loadingPct = panelNum(box,'loadingPct');
-  const shipBase = shipTon * shipRate;
-  const weightAmt = shipBase * weightPct / 100;
-  const loadAmt = shipBase * loadingPct / 100;
-  const shoreAmt = shoreTon * shoreRate;
-  const pair = shipBase + shoreAmt;
-  const wx = {}; let wxAmt = 0; const wxLines = [];
-  PIPE_WX.forEach(([k,label,pct])=>{
-    const on = panelChk(box,'wx_'+k);
-    wx[k] = on ? pct : 0;
-    if(on){ const a = pair*pct/100; wxAmt += a; wxLines.push({label, pct, amt:a}); }
-  });
-  const holidayPct = panelChk(box,'holiday') ? 50 : 0;
-  const holAmt = pair * holidayPct / 100;
-  const midiBox = box.querySelector('[data-midirows]');
-  const midi = readPipeMidiRows(midiBox);
-  const midiAmt = midi.reduce((s,r)=>s+r.cnt*r.rate, 0);
-  return {shipRate, shoreRate, ratio, shipTon, shoreTon, weightPct, loadingPct, shipBase, weightAmt,
-          loadAmt, shoreAmt, pair, wx, wxAmt, wxLines, holidayPct, holAmt, midi, midiAmt,
-          amount: shipBase + weightAmt + loadAmt + shoreAmt + wxAmt + holAmt + midiAmt};
+  const wx = {};
+  PIPE_WX.forEach(([k,label,pct])=>{ wx[k] = panelChk(box,'wx_'+k) ? pct : 0; });
+  const d = {
+    bdShipRate: panelNum(box,'bdShipRate'), bdShipQty: panelNum(box,'bdShipQty'), bdShoreQty: panelNum(box,'bdShoreQty'),
+    pcsShipRate: panelNum(box,'pcsShipRate'), pcsShipQty: panelNum(box,'pcsShipQty'), pcsShoreQty: panelNum(box,'pcsShoreQty'),
+    shipRate: panelNum(box,'shipRate'), shipTon: panelNum(box,'shipTon'), shoreTon: panelNum(box,'shoreTon'),
+    shoreRatio: pipeShoreRatio(), weightPct: panelNum(box,'weightPct'), loadingPct: panelNum(box,'loadingPct'),
+    weather: wx, holidayPct: panelChk(box,'holiday') ? 50 : 0,
+    midi: readPipeMidiRows(box.querySelector('[data-midirows]'))
+  };
+  const c = pipeDetailParts(d);
+  c.detail = d;
+  c.wxLines = [];
+  PIPE_WX.forEach(([k,label,pct])=>{ if(wx[k]) c.wxLines.push({label, pct, amt: c.pair * pct / 100}); });
+  c.holAmt = c.hol;
+  return c;
 }
 function calcEditVeh(box){
   const qty = panelNum(box,'qty');
@@ -2172,13 +2248,22 @@ function updateEditCalc(box, e){
   }
   if(kind === 'pipe'){
     const c = calcEditPipe(box);
-    if(c.shipTon) rows.push(`<div class="r"><span>선내 ${nf(c.shipTon)}톤 × ${nf(c.shipRate)}원</span><b>${nf(c.shipBase)}원</b></div>`);
-    if(c.weightAmt) rows.push(`<div class="r"><span>중량할증 ${nf(c.weightPct)}%</span><b>${nf(c.weightAmt)}원</b></div>`);
-    if(c.loadAmt) rows.push(`<div class="r"><span>선적할증 ${nf(c.loadingPct)}%</span><b>${nf(c.loadAmt)}원</b></div>`);
-    if(c.shoreTon) rows.push(`<div class="r"><span>육상 ${nf(c.shoreTon)}톤 × ${nf(c.shoreRate)}원</span><b>${nf(c.shoreAmt)}원</b></div>`);
+    const w2 = v => (Math.round(v*100)/100).toLocaleString('ko-KR');
+    if(c.bdShip) rows.push(`<div class="r"><span>밴들 선내 ${nf(c.bdShipQ)} BD × ${nf(c.bdRate)}원</span><b>${nf(c.bdShip)}원</b></div>`);
+    if(c.bdShore) rows.push(`<div class="r"><span>밴들 육상 ${nf(c.bdShoreQ)} BD × ${w2(c.bdShoreRate)}원</span><b>${nf(c.bdShore)}원</b></div>`);
+    if(c.pcsShip) rows.push(`<div class="r"><span>피스 선내 ${nf(c.pcsShipQ)} PCS × ${nf(c.pcsRate)}원</span><b>${nf(c.pcsShip)}원</b></div>`);
+    if(c.pcsShore) rows.push(`<div class="r"><span>피스 육상 ${nf(c.pcsShoreQ)} PCS × ${w2(c.pcsShoreRate)}원</span><b>${nf(c.pcsShore)}원</b></div>`);
+    if(c.tonShip) rows.push(`<div class="r"><span>톤 선내 ${nf(c.tonShipQ)}톤 × ${nf(c.tonRate)}원</span><b>${nf(c.tonShip)}원</b></div>`);
+    if(c.tonShore) rows.push(`<div class="r"><span>톤 육상 ${nf(c.tonShoreQ)}톤 × ${w2(c.tonShoreRate)}원</span><b>${nf(c.tonShore)}원</b></div>`);
+    if(c.weight) rows.push(`<div class="r"><span>중량할증 ${nf(c.weightPct)}% (선내만)</span><b>${nf(c.weight)}원</b></div>`);
+    if(c.loading) rows.push(`<div class="r"><span>선적할증 ${nf(c.loadingPct)}%</span><b>${nf(c.loading)}원</b></div>`);
     c.wxLines.forEach(l=> rows.push(`<div class="r"><span>${l.label} +${l.pct}%</span><b>${nf(l.amt)}원</b></div>`));
     if(c.holAmt) rows.push(`<div class="r"><span>주말·휴일 +50%</span><b>${nf(c.holAmt)}원</b></div>`);
-    if(c.midiAmt) rows.push(`<div class="r"><span>중기일용</span><b>${nf(c.midiAmt)}원</b></div>`);
+    if(c.midi) rows.push(`<div class="r"><span>중기일용</span><b>${nf(c.midi)}원</b></div>`);
+    const setRo = (k, v) => { const el = box.querySelector(`[data-ro="${k}"]`); if(el) el.value = v ? w2(v) : ''; };
+    setRo('bdShore', c.bdShoreRate);
+    setRo('pcsShore', c.pcsShoreRate);
+    setRo('tonShore', c.tonShoreRate);
     out.innerHTML = rows.join('') + `<div class="t"><span>수정 금액 · 파이프</span><b>${nf(c.amount)}원</b></div>`;
     return;
   }
@@ -2230,11 +2315,32 @@ function editRowHtml(e){
         <div><label>우천 할증</label><label class="chk"><input type="checkbox" data-f="rain"${d.rain?' checked':''}> +50%</label></div>
       </div>`;
   }else if(kind === 'pipe'){
-    body = `<div class="g2">
-        <div><label>선내 단가 (원/톤)</label><input data-f="shipRate" inputmode="decimal" value="${fmtNumField(d.shipRate)}"></div>
-        <div><label>선내 물량 (톤)</label><input data-f="shipTon" inputmode="decimal" value="${fmtNumField(d.shipTon)}"></div>
-        <div><label>육상 물량 (톤)</label><input data-f="shoreTon" inputmode="decimal" value="${fmtNumField(d.shoreTon)}"></div>
-        <div><label>중량할증 (%)</label><input data-f="weightPct" inputmode="decimal" value="${fmtNumField(d.weightPct)}"></div>
+    const r0 = pipeShoreRatio();
+    const w2 = v => v ? fmtNumField(Math.round(v*100)/100) : '';
+    body = `<div class="pipegrp"><div class="pipegrph">밴들 (BD)</div>
+      <div class="g2">
+        <div><label>선내 단가 (원/BD)</label><input data-f="bdShipRate" inputmode="decimal" value="${fmtNumField(d.bdShipRate)}"></div>
+        <div><label>육상 단가 (선내의 ${r0}%)</label><input data-ro="bdShore" readonly value="${w2((+d.bdShipRate||0)*r0/100)}"></div>
+        <div><label>선내 물량 (BD)</label><input data-f="bdShipQty" inputmode="decimal" value="${fmtNumField(d.bdShipQty)}"></div>
+        <div><label>육상 물량 (BD)</label><input data-f="bdShoreQty" inputmode="decimal" value="${fmtNumField(d.bdShoreQty)}"></div>
+      </div></div>
+      <div class="pipegrp"><div class="pipegrph">피스 (PCS)</div>
+      <div class="g2">
+        <div><label>선내 단가 (원/PCS)</label><input data-f="pcsShipRate" inputmode="decimal" value="${fmtNumField(d.pcsShipRate)}"></div>
+        <div><label>육상 단가 (선내의 ${r0}%)</label><input data-ro="pcsShore" readonly value="${w2((+d.pcsShipRate||0)*r0/100)}"></div>
+        <div><label>선내 물량 (PCS)</label><input data-f="pcsShipQty" inputmode="decimal" value="${fmtNumField(d.pcsShipQty)}"></div>
+        <div><label>육상 물량 (PCS)</label><input data-f="pcsShoreQty" inputmode="decimal" value="${fmtNumField(d.pcsShoreQty)}"></div>
+      </div></div>
+      <details class="pipelegacy"><summary>톤 단위 (예전 방식 · 쓰지 않으면 비워 두세요)</summary>
+        <div class="g2" style="margin-top:6px">
+          <div><label>선내 단가 (원/톤)</label><input data-f="shipRate" inputmode="decimal" value="${fmtNumField(d.shipRate)}"></div>
+          <div><label>육상 단가 (선내의 ${r0}%)</label><input data-ro="tonShore" readonly value="${w2((+d.shipRate||0)*r0/100)}"></div>
+          <div><label>선내 물량 (톤)</label><input data-f="shipTon" inputmode="decimal" value="${fmtNumField(d.shipTon)}"></div>
+          <div><label>육상 물량 (톤)</label><input data-f="shoreTon" inputmode="decimal" value="${fmtNumField(d.shoreTon)}"></div>
+        </div>
+      </details>
+      <div class="g2">
+        <div><label>중량할증 (%) · 선내만</label><input data-f="weightPct" inputmode="decimal" value="${fmtNumField(d.weightPct)}"></div>
         <div><label>선적할증 (%)</label><input data-f="loadingPct" inputmode="decimal" value="${fmtNumField(d.loadingPct)}"></div>
         <div><label>주말·휴일</label><label class="chk"><input type="checkbox" data-f="holiday"${+d.holidayPct?' checked':''}> +50%</label></div>
       </div>
@@ -2393,19 +2499,14 @@ function bindEntryActions(){
       }else if(kind === 'pipe'){
         const c = calcEditPipe(box);
         if(!c.amount || c.amount<=0){ toast('파이프 단가와 물량을 확인해 주세요'); return; }
-        if(c.shipTon) bits.push('선내 '+nf(c.shipTon)+'톤');
-        if(c.shoreTon) bits.push('육상 '+nf(c.shoreTon)+'톤');
-        if(c.weightPct) bits.push('중량 +'+c.weightPct+'%');
+        const qtxt = pipeQtyText(c.detail);
+        if(qtxt) bits.push(qtxt);
+        if(c.weightPct) bits.push('중량 +'+c.weightPct+'%(선내)');
         if(c.loadingPct) bits.push('선적 +'+c.loadingPct+'%');
         c.wxLines.forEach(l=> bits.push(l.label+' +'+l.pct+'%'));
         if(c.holAmt) bits.push('주말·휴일 +50%');
-        c.midi.forEach(m=> bits.push('중기 '+m.name+' '+nf(m.cnt)+'×'+nf(m.rate)));
-        en.detail = {
-          shipRate: c.shipRate, shoreRatio: c.ratio, shipTon: c.shipTon, shoreTon: c.shoreTon,
-          weightPct: c.weightPct, loadingPct: c.loadingPct,
-          weather: {rain:c.wx.rain||0, heatwave:c.wx.heatwave||0, searing:c.wx.searing||0, cold:c.wx.cold||0},
-          holidayPct: c.holidayPct, midi: c.midi
-        };
+        c.detail.midi.forEach(m=> bits.push('중기 '+m.name+' '+nf(m.cnt)+'×'+nf(m.rate)));
+        en.detail = c.detail;
         en.amount = Math.round(c.amount);
         en.desc = '파이프'+(bits.length ? ' · '+bits.join(' · ') : '');
       }else if(kind === 'vehicle' || kind === 'equip'){
@@ -2771,7 +2872,11 @@ $('exportCsv').onclick = ()=>{
     }else if(k === 'midi'){
       row[8] = nz(d.rate); row[9] = nz(d.qty); row[10] = d.unit || '대';
     }else if(k === 'pipe'){
-      row[8] = nz(d.shipRate); row[9] = nz(d.shipTon); row[10] = '톤'; row[11] = nz(d.shipTon);
+      const p = pipeDetailParts(d);
+      row[8] = nz(p.bdRate || p.pcsRate || p.tonRate);
+      row[9] = pipeQtyText(d);
+      row[10] = (p.bdShipQ || p.bdShoreQ) ? 'BD' : ((p.pcsShipQ || p.pcsShoreQ) ? 'PCS' : '톤');
+      row[11] = nz(p.bdShipQ + p.bdShoreQ + p.pcsShipQ + p.pcsShoreQ + p.tonShipQ + p.tonShoreQ);
     }else if(k === 'vehicle' || k === 'equip'){
       row[8] = nz(d.rate); row[9] = nz(d.qty); row[10] = 'RT';
     }else if(k === 'grade'){
@@ -3243,6 +3348,8 @@ function itemToEntry(it){
     e.detail = d;
   }else if(mode === 'pipe'){
     e.detail = { shipRate: parseNum(m.ship_rate), shoreRatio: parseNum(m.shore_ratio) || 90,
+      bdShipRate: parseNum(m.bd_ship_rate), bdShipQty: parseNum(m.bd_ship_qty), bdShoreQty: parseNum(m.bd_shore_qty),
+      pcsShipRate: parseNum(m.pcs_ship_rate), pcsShipQty: parseNum(m.pcs_ship_qty), pcsShoreQty: parseNum(m.pcs_shore_qty),
       shipTon: parseNum(m.ship_ton), shoreTon: parseNum(m.shore_ton), weightPct: parseNum(m.weight_pct),
       loadingPct: parseNum(m.loading_pct), weather: (m.weather && typeof m.weather === 'object') ? m.weather : {},
       holidayPct: parseNum(m.holiday_pct), midi: Array.isArray(m.midi) ? m.midi : [] };
@@ -3277,7 +3384,9 @@ function entryToItem(e){
     it.hours = { day: parseNum(d.hd), night: parseNum(d.hn), deep: parseNum(d.hp), hol: parseNum(d.hh) };
   }else if(mode === 'pipe'){
     const wx = d.weather || {};
-    it.meta = { ship_rate: parseNum(d.shipRate), ship_ton: parseNum(d.shipTon), shore_ton: parseNum(d.shoreTon),
+    it.meta = { bd_ship_rate: parseNum(d.bdShipRate), bd_ship_qty: parseNum(d.bdShipQty), bd_shore_qty: parseNum(d.bdShoreQty),
+      pcs_ship_rate: parseNum(d.pcsShipRate), pcs_ship_qty: parseNum(d.pcsShipQty), pcs_shore_qty: parseNum(d.pcsShoreQty),
+      ship_rate: parseNum(d.shipRate), ship_ton: parseNum(d.shipTon), shore_ton: parseNum(d.shoreTon),
       weight_pct: parseNum(d.weightPct), loading_pct: parseNum(d.loadingPct), shore_ratio: parseNum(d.shoreRatio) || 90,
       holiday_pct: parseNum(d.holidayPct),
       weather: { rain: parseNum(wx.rain), heatwave: parseNum(wx.heatwave), searing: parseNum(wx.searing), cold: parseNum(wx.cold) },
@@ -3650,11 +3759,13 @@ function sumQty(e){
   const k = e.kind;
   if(k === 'labor') return {n: +d.people || 0, u: '명', t: nf1(+d.people || 0) + '명 × ' + nf1(+d.hours || 0) + 'h'};
   if(k === 'pipe'){
-    const n = (+d.shipTon || 0) + (+d.shoreTon || 0);
-    const p = [];
-    if(+d.shipTon) p.push('선내 ' + nf(d.shipTon) + '톤');
-    if(+d.shoreTon) p.push('육상 ' + nf(d.shoreTon) + '톤');
-    return {n: n, u: '톤', t: p.join(' · ') || '0톤'};
+    const p = pipeDetailParts(d);
+    const units = [];
+    if(p.bdShipQ || p.bdShoreQ) units.push([p.bdShipQ + p.bdShoreQ, 'BD']);
+    if(p.pcsShipQ || p.pcsShoreQ) units.push([p.pcsShipQ + p.pcsShoreQ, 'PCS']);
+    if(p.tonShipQ || p.tonShoreQ) units.push([p.tonShipQ + p.tonShoreQ, '톤']);
+    const one = units.length === 1 ? units[0] : null;
+    return one ? {n: one[0], u: one[1], t: pipeQtyText(d)} : {n: 0, u: '', t: pipeQtyText(d) || '0'};
   }
   if(k === 'vehicle' || k === 'equip') return {n: +d.qty || 0, u: 'RT', t: nf(+d.qty || 0) + ' RT'};
   if(k === 'midi') return {n: +d.qty || 0, u: (d.unit || '대'), t: nf(+d.qty || 0) + (d.unit || '대')};
