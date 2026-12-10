@@ -256,7 +256,7 @@
     if (ln.needU || (ln.u || []).length) bits.push("우 " + (dot(ln.u) || "-"));
     if (ln.need || (ln.b || []).length) bits.push("반 " + (dot(ln.b) || "-"));
     const nums = bits.join(" / ") + (ln.miss > 0 ? " (" + ln.miss + "명 모자람)" : "");
-    return (showName ? ln.name + " " : "") + nums;
+    return (showName ? (ln.notice || ln.name) + " " : "") + nums;
   }
   // 공지문 머리줄의 중기일용 표기 — '중기일용' 글자 대신 세부+'지1+1' (예: 펄프상차지1+1, 본선중기지2+1)
   function midNoticeText(r) {
@@ -756,7 +756,7 @@
         if (shrink) { cutU += missU; cutB += missB; }
         else { shortU += missU; shortB += missB; }
       }
-      lines.push({ name: midRowLabel(r), need: nb, needU: nu, b: numsB, u: numsU, miss: missU + missB, missU: missU, missB: missB });
+      lines.push({ name: midRowLabel(r), notice: midNoticeText(r), need: nb, needU: nu, b: numsB, u: numsU, miss: missU + missB, missU: missU, missB: missB });
     });
     row.cutU += cutU; row.cutB += cutB; row.shortU += shortU; row.shortB += shortB;
     if (isExtra) {
