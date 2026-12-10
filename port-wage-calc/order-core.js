@@ -688,14 +688,16 @@
     const availUSet = new Set(availU), availBSet = new Set(availB);
     const leftExU = Array.from(exS.u).filter((n) => availUSet.has(n) && !usedU.has(n)).sort((a, b) => a - b);
     const leftExB = Array.from(exS.b).filter((n) => availBSet.has(n) && !usedB.has(n)).sort((a, b) => a - b);
-    rows.forEach((r, idx) => {
-      if (r.o.type !== "roro" || !r.sigJob) return;
-      if (!leftExU.length && !leftExB.length) return;
+    //  같은 사람들을 여러 줄에 되풀이하지 않도록, 차배 선적·양하 중 마지막 줄에만 적는다.
+    let lastSigIdx = -1;
+    rows.forEach((r, idx) => { if (r.o.type === "roro" && r.sigJob) lastSigIdx = idx; });
+    if (lastSigIdx >= 0 && (leftExU.length || leftExB.length)) {
+      const r = rows[lastSigIdx];
       // 뒤에 라이싱(차배 라이싱·소상·장비 라이싱) 작업이 없으면 이 사람들은 철야·익일 선번으로 넘긴다.
-      const laterLash = rows.slice(idx + 1).some((x) => x.o.type === "roro" && !x.sigJob);
+      const laterLash = rows.slice(lastSigIdx + 1).some((x) => x.o.type === "roro" && !x.sigJob);
       r.exclU = leftExU.slice(); r.exclB = leftExB.slice();
       r.exclCarry = !laterLash;
-    });
+    }
 
     let cutU = 0, cutB = 0, shortU = 0, shortB = 0, assigned = 0;
     rows.forEach((r) => {
