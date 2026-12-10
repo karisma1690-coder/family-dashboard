@@ -1513,11 +1513,9 @@
         size += '<label class="lbl">라이싱 인원 (2명 단위)</label><div class="seg evenchips">' +
           [2, 4, 6, 8, 10].map((n) => '<button type="button" data-roroqty="' + n + '" class="' + (lashVal === n ? "on" : "") + '">' + n + "명</button>").join("") + "</div>";
       }
-      size += '<div class="grid2" style="margin-top:8px">' +
-          stepperHtml("roroSigU", "신호수 우(원치)", sigUVal, 0, 20, 1, "명") +
-          stepperHtml("roroSigB", "신호수 반(반원)", sigBVal, 0, 40, 1, "명") +
-        "</div>" +
-        '<div class="grid2" style="margin-top:6px">' +
+      size += '<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">' +
+          stepperHtml("roroSigU", "신호수 우", sigUVal, 0, 20, 1, "명") +
+          stepperHtml("roroSigB", "신호수 반", sigBVal, 0, 40, 1, "명") +
           stepperHtml("roroDrv", "이송기사", drvVal, 0, 40, 1, "명") +
           stepperHtml("roroLash", "라이싱", lashVal, 0, 60, (m && m.even ? 2 : 1), "명") +
         "</div>" +
