@@ -2121,8 +2121,12 @@
     if (plan.draft) {
       S.draftSavedAt = plan.at ? (function () { const t = new Date(plan.at); return String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0"); })() : "";
       setSaveState("draft", "임시저장 " + (S.draftSavedAt || "") + " · 이 브라우저");
-    } else if (plan.updated_at && !plan.updated_atAlt) setSaveState("ok", (DRAFT ? "최종저장본 " : "저장본 ") + String(plan.updated_at).slice(11, 16));
-    else setSaveState("idle", "");
+    } else {
+      // 최종저장본(또는 시트에서 불러온 것)으로 바뀌었으면 남아 있던 임시저장 시각을 지운다
+      S.draftSavedAt = "";
+      if (plan.updated_at && !plan.updated_atAlt) setSaveState("ok", (DRAFT ? "최종저장본 " : "저장본 ") + String(plan.updated_at).slice(11, 16));
+      else setSaveState("idle", "");
+    }
     renderDraftBar();
     return true;
   }

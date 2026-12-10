@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#1E3A5F" />
 <title>일반연락소 작업 오더</title>
-<!-- build 2026-12-10 r10 (임시오더·임시저장→✅ 최종저장 / 공지문: 모선 톤수까지만·중기일용 지1+1·배치번호 아랫줄 / 차배 신호수 우·반 따로·차배열외자) -->
+<!-- build 2026-12-10 r11 (임시오더·임시저장→✅ 최종저장 / 공지문: 모선 톤수까지만·중기일용 지1+1·배치번호 아랫줄 / 차배 신호수 우·반 따로·차배열외자 / 시트에서 불러온 뒤 임시오더 표시 정리) -->
 <style>
   :root{ --brand:#1653A5; --brand2:#2F6096; --danger:#B4232F; --ok:#0F7A4D; --line:#DBE3EC;
          --muted:#6C7E91; --sh:0 10px 30px rgba(18,44,71,.12); }
@@ -349,7 +349,7 @@ window.ORDER_HOST = (function () {
   })();
 })();
 </script>
-<script src="order-core.js?v=r10b"></script>
+<script src="order-core.js?v=r11"></script>
 <script>
   /* 잠금이 이미 풀린 상태(새로고침·같은 탭)로 열렸으면 여기서 앱을 띄운다. */
   if (window.__orderPendingBoot && window.ORDER_BOOT) { window.__orderPendingBoot = false; window.ORDER_BOOT(); }
