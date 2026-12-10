@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#1E3A5F" />
 <title>일반연락소 작업 오더</title>
-<!-- build 2026-12-10 r9 (중기일용 줄마다 윈치(우)·반원(반) 직접 선택 / 오더별 🔥 미근무자 우선배치 지정 / 배지·공지문·A4 반영) -->
+<!-- build 2026-12-10 r10 (임시오더·임시저장→✅ 최종저장 / 공지문: 모선 톤수까지만·중기일용 지1+1·배치번호 아랫줄 / 차배 신호수 우·반 따로·차배열외자) -->
 <style>
   :root{ --brand:#1653A5; --brand2:#2F6096; --danger:#B4232F; --ok:#0F7A4D; --line:#DBE3EC;
          --muted:#6C7E91; --sh:0 10px 30px rgba(18,44,71,.12); }
@@ -167,25 +167,42 @@ window.ORDER_HOST = (function () {
       return loadAttendance(date).then(function (att) {
         var local = ls(planKey(date, mode), null);
         return sheetPull(date, mode).then(function (sp) {
-          var plan = local;
-          var synced = false;
-          if (sp && (force || !local || (sp.at || 0) >= (local.at || 0))) {
-            plan = sp;
+          var sheetAt = sp ? (sp.at || 0) : 0;
+          // 내 임시저장이 남아 있으면 그 화면을 그대로 열고, 시트가 더 최근이면 conflict로 알린다.
+          var conflict = !!(local && local.draft && sp && sheetAt > (local.baseAt || 0));
+          var plan = local, synced = false;
+          if (sp && (force || !local || !local.draft)) {
+            plan = { orders: sp.orders || [], settings: sp.settings || {}, worker_note: sp.worker_note || "",
+                     saved: true, at: sheetAt, baseAt: sheetAt, draft: false, updated_at: sp.updated_at };
             synced = !!(sp.orders && sp.orders.length) && (force || !local);
           }
           if (plan) lsSet(planKey(date, mode), plan);
           return {
             ok: true, date: date, mode: mode, attendance: att,
             plan: plan || { orders: [], settings: {}, worker_note: "", saved: false },
-            meta: { types: ls(K_TYPES, []), config: ls(K_CFG, { roroSigU: [], roroSigB: [] }) },
-            synced_from_sheet: synced
+            meta: { types: ls(K_TYPES, []), config: ls(K_CFG, { roroSigU: [], roroSigB: [], roroExclU: [], roroExclB: [] }) },
+            synced_from_sheet: synced,
+            conflict: conflict
           };
         });
       });
     },
 
+    /* 💾 임시저장 — 이 브라우저에만. 여러 사람이 같이 열어도 시트를 건드리지 않는다. */
+    savePlanDraft: function (date, mode, orders, settings, workerNote) {
+      var prev = ls(planKey(date, mode), null) || {};
+      lsSet(planKey(date, mode), {
+        orders: orders, settings: settings, worker_note: workerNote || "",
+        at: Date.now(), draft: true, saved: false,
+        baseAt: prev.baseAt || (prev.draft ? 0 : (prev.at || 0))
+      });
+      return Promise.resolve(true);
+    },
+
+    /* ✅ 최종저장 — 구글 시트로 보내 모두가 같은 오더를 본다. */
     savePlan: function (date, mode, orders, settings, workerNote) {
-      lsSet(planKey(date, mode), { orders: orders, settings: settings, worker_note: workerNote || "", at: Date.now(), saved: true });
+      var at = Date.now();
+      lsSet(planKey(date, mode), { orders: orders, settings: settings, worker_note: workerNote || "", at: at, draft: false, saved: true, baseAt: at });
       return sheetPush(date, mode, orders, settings, workerNote).then(function (ok) {
         if (!ok) warn("이 브라우저에는 저장됐습니다 · 구글 시트 동기화는 실패");
         return true;

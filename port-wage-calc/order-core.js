@@ -58,17 +58,17 @@
   ];
   function roroModeOf(key) { return RORO_MODES.find((x) => x.key === key) || null; }
   function roroJobsOf(o) { return Math.max(1, Number(o.roroJobs) || 1); }
-  // 세부 작업별 '기본' 인원 — 신호수·이송기사·라이싱을 따로 둔다. 화면에서 각각 0 이상으로 직접 고친다.
-  //  선적 15 = 신호수 3 + 이송기사 12 / 양하 14 = 3 + 11 / 라이싱·소상은 배 안 고박만이라 신호수 0
+  // 세부 작업별 '기본' 인원 — 신호수(우/반)·이송기사·라이싱을 따로 둔다. 화면에서 각각 0 이상으로 직접 고친다.
+  //  선적 15 = 신호수 우1·반2 + 이송기사 12 / 양하 14 = 우1·반2 + 11 / 라이싱·소상은 배 안 고박만이라 신호수 0
   function roroDefaults(modeKey, jobs) {
     const m = roroModeOf(modeKey);
     const n = Math.max(1, Number(jobs) || 1);
-    if (!m) return { sig: 3, drv: 9, lash: 0 };
-    if (m.key === "load") return { sig: 3 * n, drv: 12 * n, lash: 0 };
-    if (m.key === "unload") return { sig: 3 * n, drv: 11 * n, lash: 0 };
-    if (m.key === "lashing") return { sig: 0, drv: 0, lash: 12 * n };
-    if (m.key === "sosang") return { sig: 0, drv: 0, lash: 16 };
-    return { sig: 0, drv: 0, lash: 2 };            // 장비 라이싱
+    if (!m) return { sig: 3, sigU: 1, sigB: 2, drv: 9, lash: 0 };
+    if (m.key === "load") return { sig: 3 * n, sigU: 1 * n, sigB: 2 * n, drv: 12 * n, lash: 0 };
+    if (m.key === "unload") return { sig: 3 * n, sigU: 1 * n, sigB: 2 * n, drv: 11 * n, lash: 0 };
+    if (m.key === "lashing") return { sig: 0, sigU: 0, sigB: 0, drv: 0, lash: 12 * n };
+    if (m.key === "sosang") return { sig: 0, sigU: 0, sigB: 0, drv: 0, lash: 16 };
+    return { sig: 0, sigU: 0, sigB: 0, drv: 0, lash: 2 };            // 장비 라이싱
   }
   // 예전 오더(라이싱 인원을 따로 저장하지 않던 형식)의 신호수 자동값 — 선적·양하만 3×조수
   function roroAutoSig(o) {
@@ -81,24 +81,40 @@
   function roroSigCount(o) {
     return o.roroSig >= 0 ? Math.max(0, Number(o.roroSig) || 0) : roroAutoSig(o);
   }
-  // 사람 구성 — { sig 신호수, drv 이송기사, lash 라이싱 }. 셋을 각각 넣은 값 그대로 쓴다.
+  // 신호수 구성 — { u 우(윈치) 신호수, b 반(반원) 신호수, total }
+  //  새 오더는 우/반을 각각 저장하고, 예전 오더(총 신호수만)는 초록 명단 순서(우 먼저)로 나눈다.
+  function roroSigSplit(o) {
+    const hasU = o.roroSigU != null && o.roroSigU !== "" && Number(o.roroSigU) >= 0;
+    const hasB = o.roroSigB != null && o.roroSigB !== "" && Number(o.roroSigB) >= 0;
+    const total = roroSigCount(o);
+    if (hasU || hasB) {
+      const u = hasU ? Math.max(0, Number(o.roroSigU) || 0) : 0;
+      const b = hasB ? Math.max(0, Number(o.roroSigB) || 0) : Math.max(0, total - u);
+      return { u: u, b: b, total: u + b };
+    }
+    const u = Math.min(total, (S.config.roroSigU || []).length ? 1 : 0);
+    return { u: u, b: total - u, total: total };
+  }
+  // 사람 구성 — { sig 총 신호수, sigU, sigB, drv 이송기사, lash 라이싱 }. 넣은 값 그대로 쓴다.
   function roroParts(o) {
     const q = Math.max(0, Number(o.qty) || 0);
     const m = roroModeOf(o.roroMode);
+    const sp = roroSigSplit(o);
     if (o.roroLash != null) {
       return {
-        sig: Math.max(0, Number(o.roroSig) || 0),
+        sig: sp.total, sigU: sp.u, sigB: sp.b,
         drv: Math.max(0, Number(o.roroDrv) || 0),
         lash: Math.max(0, Number(o.roroLash) || 0)
       };
     }
     // 예전 형식 — 총 인원(qty) 하나로 저장돼 있던 오더를 세 값으로 환산한다.
-    if (m && m.key === "equip") return { sig: roroSigCount(o), drv: Math.max(0, Number(o.roroDrv) || 0), lash: q };
+    if (m && m.key === "equip") return { sig: sp.total, sigU: sp.u, sigB: sp.b, drv: Math.max(0, Number(o.roroDrv) || 0), lash: q };
     if (!m || m.key === "load" || m.key === "unload") {
-      const sig = Math.min(roroSigCount(o), q);
-      return { sig: sig, drv: q - sig, lash: 0 };
+      const sig = Math.min(sp.total, q);
+      const sigU = Math.min(sp.u, sig);
+      return { sig: sig, sigU: sigU, sigB: Math.max(0, Math.min(sp.b, sig - sigU)), drv: q - sig, lash: 0 };
     }
-    return { sig: roroSigCount(o), drv: 0, lash: q };
+    return { sig: sp.total, sigU: sp.u, sigB: sp.b, drv: 0, lash: q };
   }
 
   const EXCL_ORDER = ["산재", "공상", "질병", "결근", "징계", "무단결근",
@@ -110,8 +126,8 @@
     date: "", mode: "day",
     att: { ok: false, available_u: [], available_b: [], excluded: [] },
     orders: [], settings: { startU: 1, startB: 1, priorityU: [], priorityB: [], extraExclU: [], extraExclB: [], exclOverrides: [], shrink: false },
-    config: { roroSigU: [], roroSigB: [], stevedores: [] }, types: [],
-    editingId: null, result: null, saveTimer: null, saveState: "idle", loaded: false,
+    config: { roroSigU: [], roroSigB: [], roroExclU: [], roroExclB: [], stevedores: [] }, types: [],
+    editingId: null, result: null, saveTimer: null, saveState: "idle", loaded: false, draftSavedAt: "", hasConflict: false,
     hidePri: false, _timeWinch: {}, workerNote: "",
     exReason: "산재", exKind: "b"
   };
@@ -119,7 +135,7 @@
   const F = {
     id: null, time: "08:00", pier: "yyp", berth: "", ship: "", cargo: "", tonnage: "", stevedore: "",
     type: "discharge", typeName: "양하", qty: 1, withGp: true, gangU: 2, gangB: 6,
-    unitU: 0, unitB: 0, mu: 0, mb: 0, roroSig: 3, roroU: -1, roroB: -1, roroDrv: 9, roroLash: 0, roroMode: "", roroJobs: 1, prev: false, priFirst: false, note: "",
+    unitU: 0, unitB: 0, mu: 0, mb: 0, roroSig: 3, roroSigU: 1, roroSigB: 2, roroU: -1, roroB: -1, roroDrv: 9, roroLash: 0, roroMode: "", roroJobs: 1, prev: false, priFirst: false, note: "",
     forkDetail: "", forkCombo: "1+1", bagItem: "",
     extras: []
   };
@@ -235,11 +251,24 @@
   }
 
   // 중기일용 한 줄 표기 — 윈치(우)·반원(반) 번호를 따로 보여 준다
-  function midLineText(ln) {
+  function midLineText(ln, showName) {
     const bits = [];
     if (ln.needU || (ln.u || []).length) bits.push("우 " + (dot(ln.u) || "-"));
     if (ln.need || (ln.b || []).length) bits.push("반 " + (dot(ln.b) || "-"));
-    return ln.name + " " + bits.join(" / ") + (ln.miss > 0 ? " (" + ln.miss + "명 모자람)" : "");
+    const nums = bits.join(" / ") + (ln.miss > 0 ? " (" + ln.miss + "명 모자람)" : "");
+    return (showName ? ln.name + " " : "") + nums;
+  }
+  // 공지문 머리줄의 중기일용 표기 — '중기일용' 글자 대신 세부+'지1+1' (예: 펄프상차지1+1, 본선중기지2+1)
+  function midNoticeText(r) {
+    const f = Math.max(0, Number(r && r.fork) || 0);
+    const e = Math.max(0, Number(r && r.extra) || 0);
+    const combo = e > 0 ? (f + "+" + e) : (f ? (f + "대") : "");
+    return midDetailLabel(r) + (combo ? "지" + combo : "");
+  }
+  function midNoticeLabel(o) {
+    const rows = midRowsOf(o).filter((r) => midCrewOfRow(r) > 0);
+    const use = rows.length ? rows : midRowsOf(o).slice(0, 1);
+    return use.map(midNoticeText).join(" + ") || "중기일용";
   }
   function midLineHtml(ln, prefix) {
     return '<div class="unit mid"><span class="un">' + esc(prefix || "") + esc(ln.name) + "</span>" +
@@ -324,6 +353,19 @@
   };
   Queue.prototype.rest = function () { return this.seq.slice(this.i); };
   Queue.prototype.peek = function () { return this.seq[this.i]; };
+  // 조건에 맞는 번호 하나를 큐 순서대로 꺼낸다(맞지 않는 번호는 큐에 그대로 둔다).
+  Queue.prototype.takeFirst = function (pred) {
+    for (let i = this.i; i < this.seq.length; i++) {
+      if (!pred || pred(this.seq[i])) { const n = this.seq[i]; this.seq.splice(i, 1); return n; }
+    }
+    return null;
+  };
+  Queue.prototype.takeWhere = function (k, pred) {
+    const out = [];
+    const want = Math.max(0, Number(k) || 0);
+    while (out.length < want) { const n = this.takeFirst(pred); if (n == null) break; out.push(n); }
+    return out;
+  };
 
   function buildQueue(avail, pri, start, max) {
     const A = new Set(avail);
@@ -628,6 +670,33 @@
     // 화면·공지문 순서는 거리순 그대로 두고, 배정은 위 순서대로 끝낸다.
     const rows = seq.map(({ o }, i) => { const row = byId[o.id]; row.rank = i + 1; return row; });
 
+    // 차배열외자 — 선적·양하에 서지 못해 남은 사람을 그 차배 줄에 남긴다(그날 철야·익일 선번 대상).
+    const exS = { u: new Set((S.config.roroExclU || []).map(Number)), b: new Set((S.config.roroExclB || []).map(Number)) };
+    const usedU = new Set(), usedB = new Set();
+    rows.forEach((r) => {
+      (r.u || []).forEach((n) => usedU.add(n));
+      (r.b || []).forEach((n) => usedB.add(n));
+      (r.sigU || []).forEach((n) => usedU.add(n));
+      (r.sigB || []).forEach((n) => usedB.add(n));
+      (r.drvU || []).forEach((n) => usedU.add(n));
+      (r.drvB || []).forEach((n) => usedB.add(n));
+      (r.lashU || []).forEach((n) => usedU.add(n));
+      (r.lashB || []).forEach((n) => usedB.add(n));
+      (r.units || []).forEach((u) => { (u.u || []).forEach((n) => usedU.add(n)); (u.b || []).forEach((n) => usedB.add(n)); });
+      (r.extras || []).forEach((x) => { (x.u || []).forEach((n) => usedU.add(n)); (x.b || []).forEach((n) => usedB.add(n)); });
+    });
+    const availUSet = new Set(availU), availBSet = new Set(availB);
+    const leftExU = Array.from(exS.u).filter((n) => availUSet.has(n) && !usedU.has(n)).sort((a, b) => a - b);
+    const leftExB = Array.from(exS.b).filter((n) => availBSet.has(n) && !usedB.has(n)).sort((a, b) => a - b);
+    rows.forEach((r, idx) => {
+      if (r.o.type !== "roro" || !r.sigJob) return;
+      if (!leftExU.length && !leftExB.length) return;
+      // 뒤에 라이싱(차배 라이싱·소상·장비 라이싱) 작업이 없으면 이 사람들은 철야·익일 선번으로 넘긴다.
+      const laterLash = rows.slice(idx + 1).some((x) => x.o.type === "roro" && !x.sigJob);
+      r.exclU = leftExU.slice(); r.exclB = leftExB.slice();
+      r.exclCarry = !laterLash;
+    });
+
     let cutU = 0, cutB = 0, shortU = 0, shortB = 0, assigned = 0;
     rows.forEach((r) => {
       cutU += r.cutU; cutB += r.cutB; shortU += r.shortU; shortB += r.shortB;
@@ -769,44 +838,55 @@
     return U.concat(B);
   }
 
+  // 차배열외자 — 차배 선적·양하에는 서지 않고 차배 라이싱·소상·장비 라이싱에만 선다.
+  function roroExclSets() {
+    const nums = (v) => (Array.isArray(v) ? v.map(Number).filter((n) => n > 0) : []);
+    return { u: new Set(nums(S.config.roroExclU)), b: new Set(nums(S.config.roroExclB)) };
+  }
+  // 차를 싣고 내리는 작업(선적·양하)인지 — 세부 작업을 고르지 않은 예전 오더도 여기에 든다.
+  function roroSigJob(m) { return !m || m.key === "load" || m.key === "unload"; }
+
   function allocRoro(o, row, qU, qB, shrink) {
     const parts = roroParts(o);
     row.parts = parts;
     const qmap = { u: qU, b: qB };
 
-    // ① 신호수 — 초록색 차배 신호수(가용자) 먼저
-    const greens = greenList();
+    // 차배열외자 — 차배 선적·양하에는 서지 않고 라이싱(차배 라이싱·소상·장비 라이싱)에만 선다.
+    const ex = roroExclSets();
+    const m = roroModeOf(o.roroMode);
+    const sigJob = roroSigJob(m);
+    const skip = sigJob ? ex : { u: new Set(), b: new Set() };
+    const Green = { u: new Set(S.config.roroSigU || []), b: new Set(S.config.roroSigB || []) };
+    row.sigJob = sigJob;
+
+    // ① 신호수 — 오더 순위에서 마지막으로 배치된 번호의 '다음 번호'부터 차례로, 지정 신호수(초록)를 먼저.
+    //    예) 우 8번까지 배치됐으면 그 뒤 번호(우 9번~)의 신호수를 신호수로 세운다.
     row.greenSet = {};
-    for (let i = 0; i < greens.length && row.sig.length < parts.sig; i++) {
-      const g = greens[i];
-      if (qmap[g.k].has(g.n)) {
-        qmap[g.k].takeOne(g.n);
-        row.sig.push(g.n);
-        (g.k === "u" ? row.sigU : row.sigB).push(g.n);
-        row.greenSet[g.n] = true;
-        row.sigGreen++;
-      }
-    }
-    while (row.sig.length < parts.sig) {
-      let n = null, k = "u";
-      if (qU.avail()) n = qU.take(1)[0];
-      else if (qB.avail()) { n = qB.take(1)[0]; k = "b"; }
-      if (n == null) break;
-      row.sig.push(n);
-      (k === "u" ? row.sigU : row.sigB).push(n);
-    }
+    row.sig = []; row.sigU = []; row.sigB = []; row.sigGreen = 0;
+    [['u', parts.sigU], ['b', parts.sigB]].forEach((pair) => {
+      const k = pair[0], want = Math.max(0, Number(pair[1]) || 0);
+      if (!want) return;
+      const q = qmap[k];
+      const got = q.takeWhere(want, (n) => Green[k].has(n) && !skip[k].has(n));
+      if (got.length < want) got.push.apply(got, q.takeWhere(want - got.length, (n) => !skip[k].has(n)));
+      got.forEach((n) => {
+        row.sig.push(n);
+        (k === 'u' ? row.sigU : row.sigB).push(n);
+        if (Green[k].has(n)) { row.greenSet[n] = true; row.sigGreen++; }
+      });
+    });
 
     // ② 이송기사 — 윈치 수·반원 수 지정(기본: 윈치 0, 반원 먼저 — 갱 작업 윈치 우선권 보호)
     const rest = parts.drv;
     const wantU = o.roroU >= 0 ? Math.min(o.roroU, rest) : 0;
     const wantB = o.roroB >= 0 ? Math.min(o.roroB, rest - wantU) : (rest - wantU);
-    let du = qU.take(Math.min(wantU, qU.avail()));
-    let db = qB.take(Math.min(wantB, qB.avail()));
+    let du = qU.takeWhere(Math.min(wantU, qU.avail()), (n) => !skip.u.has(n));
+    let db = qB.takeWhere(Math.min(wantB, qB.avail()), (n) => !skip.b.has(n));
     let left = rest - du.length - db.length;
     if (left > 0) {
-      const more = qB.take(Math.min(left, qB.avail()));
+      const more = qB.takeWhere(Math.min(left, qB.avail()), (n) => !skip.b.has(n));
       db = db.concat(more); left -= more.length;
-      if (left > 0) { const m2 = qU.take(Math.min(left, qU.avail())); du = du.concat(m2); left -= m2.length; }
+      if (left > 0) { const m2 = qU.takeWhere(Math.min(left, qU.avail()), (n) => !skip.u.has(n)); du = du.concat(m2); left -= m2.length; }
     }
     row.drvU = du; row.drvB = db;
 
@@ -934,7 +1014,10 @@
       if (o.ship) head.push(o.ship);
       const cg = cargoText(o);
       if (cg) head.push(cg);
-      head.push(kindOf(o) === "mid" ? "중기일용" : typeLabel(o));
+      // 머리줄은 작업량(톤수)까지만 — 모선(갱)은 작업유형을 붙이지 않고, 중기일용은 '중기일용' 대신 세부+'지1+1'.
+      const kd = kindOf(o);
+      if (kd === "mid") head.push(midNoticeLabel(o));
+      else if (kd !== "gang") head.push(typeLabel(o));
       if (o.prev) head.push("(전일 연속)");
       if (o.priFirst) head.push("(미근무자 우선)");
       L.push(head.join(" · "));
@@ -953,12 +1036,18 @@
           L.push("  " + u.no + "# " + (bits.join(" / ") || "-") + (o.withGp && isFork(o) ? " + GP" : ""));
         });
       } else if (kindOf(o) === "mid") {
-        (row.midLines || []).forEach((ln) => L.push("  " + midLineText(ln)));
+        const multi = (row.midLines || []).length > 1;
+        (row.midLines || []).forEach((ln) => L.push("  " + midLineText(ln, multi)));
       } else if (o.type === "coal") {
         L.push("  석탄 복포 - " + (dot(row.mainB || row.b) || "-"));
       } else if (o.type === "roro") {
         const segs = [];
-        if (row.sig.length) segs.push("신호수 " + dot(row.sig));
+        if (row.sig.length) {
+          const sg = [];
+          if (row.sigU.length) sg.push("우 " + dot(row.sigU));
+          if (row.sigB.length) sg.push("반 " + dot(row.sigB));
+          segs.push("신호수 " + sg.join(" "));
+        }
         const drv = [];
         if (row.drvU.length) drv.push("우 " + dot(row.drvU));
         if (row.drvB.length) drv.push("반 " + dot(row.drvB));
@@ -968,6 +1057,13 @@
         if (row.lashB.length) lash.push("반 " + dot(row.lashB));
         if (lash.length) segs.push("라이싱 " + lash.join(" "));
         L.push("  " + (segs.join(" / ") || "-"));
+        if ((row.exclU && row.exclU.length) || (row.exclB && row.exclB.length)) {
+          const bits = [];
+          if (row.exclB && row.exclB.length) bits.push("반 " + dot(row.exclB));
+          if (row.exclU && row.exclU.length) bits.push("우 " + dot(row.exclU));
+          L.push("  차배열외자 " + bits.join(" · ") + " — 선적·양하 제외");
+          if (row.exclCarry) L.push("  ↳ 철야·익일 선번 작업");
+        }
       } else {
         const mu = row.mainU || row.u, mb = row.mainB || row.b;
         if (mu.length) L.push("  우 " + dot(mu));
@@ -1162,18 +1258,25 @@
     });
   }
 
+  // 번호판 종류 — 설정 탭의 차배 신호수·차배열외자, 오더 탭의 전일 미근무자 순위
+  const PICK_CFG = {
+    cfgu: { key: "roroSigU", max: U_MAX }, cfgb: { key: "roroSigB", max: B_MAX },
+    exu: { key: "roroExclU", max: U_MAX }, exb: { key: "roroExclB", max: B_MAX }
+  };
+
   function renderPicker(kind) {
     const grid = document.querySelector('.pgrid[data-grid="' + kind + '"]');
     if (!grid) return;
-    const isCfgU = kind === "cfgu", isCfgB = kind === "cfgb";
-    const max = (kind === "u" || isCfgU) ? U_MAX : B_MAX;
-    const sel = isCfgU ? (S.config.roroSigU || []) : isCfgB ? (S.config.roroSigB || []) : (kind === "u" ? S.settings.priorityU : S.settings.priorityB);
+    const c = PICK_CFG[kind];
+    const isU = kind === "u" || kind === "cfgu" || kind === "exu";
+    const max = c ? c.max : (isU ? U_MAX : B_MAX);
+    const sel = c ? (S.config[c.key] || []) : (kind === "u" ? S.settings.priorityU : S.settings.priorityB);
     const { exU, exB } = exclSets();
-    const exNums = (kind === "u" || isCfgU) ? exU : exB;
+    const exNums = isU ? exU : exB;
     let html = "";
     for (let n = 1; n <= max; n++) {
       const on = sel.indexOf(n) >= 0;
-      const dis = !isCfgU && !isCfgB && exNums.has(n);
+      const dis = !c && exNums.has(n);   // 오늘 열외 번호는 우선권에서 고를 수 없다
       html += '<button type="button" data-n="' + n + '" class="' + (on ? "on" : "") + '"' + (dis ? " disabled" : "") + ">" + n + "</button>";
     }
     grid.innerHTML = html;
@@ -1392,7 +1495,9 @@
       const m = roroModeOf(F.roroMode);
       const jobs = Math.max(1, Number(F.roroJobs) || 1);
       const dflt = roroDefaults(F.roroMode, jobs);
-      const sigVal = numOr(F.roroSig, dflt.sig);
+      const sigUVal = numOr(F.roroSigU, dflt.sigU);
+      const sigBVal = numOr(F.roroSigB, dflt.sigB);
+      const sigVal = sigUVal + sigBVal;
       const drvVal = numOr(F.roroDrv, dflt.drv);
       const lashVal = numOr(F.roroLash, dflt.lash);
       const modeChips = RORO_MODES.map((x) =>
@@ -1406,21 +1511,24 @@
         size += '<label class="lbl">라이싱 인원 (2명 단위)</label><div class="seg evenchips">' +
           [2, 4, 6, 8, 10].map((n) => '<button type="button" data-roroqty="' + n + '" class="' + (lashVal === n ? "on" : "") + '">' + n + "명</button>").join("") + "</div>";
       }
-      size += '<div class="grid3" style="margin-top:8px">' +
-          stepperHtml("roroSig", "신호수 (초록)", sigVal, 0, 40, 1, "명") +
+      size += '<div class="grid2" style="margin-top:8px">' +
+          stepperHtml("roroSigU", "신호수 우(원치)", sigUVal, 0, 20, 1, "명") +
+          stepperHtml("roroSigB", "신호수 반(반원)", sigBVal, 0, 40, 1, "명") +
+        "</div>" +
+        '<div class="grid2" style="margin-top:6px">' +
           stepperHtml("roroDrv", "이송기사", drvVal, 0, 40, 1, "명") +
           stepperHtml("roroLash", "라이싱", lashVal, 0, 60, (m && m.even ? 2 : 1), "명") +
         "</div>" +
-        '<div class="note-mini" style="margin-top:2px">기본값 — ' + esc(roroDefaultText(m, jobs)) + " · 세 값을 각각 0 이상으로 직접 고를 수 있습니다</div>";
-      html = '<label class="lbl">차배 작업 <span class="hint2">선적 15 · 양하 14 · 라이싱 12 · 소상 16 (1개조) · 신호수·기사·라이싱 따로 입력</span></label>' +
+        '<div class="note-mini" style="margin-top:2px">기본값 — ' + esc(roroDefaultText(m, jobs)) + " · 각 값을 0 이상으로 직접 고를 수 있습니다</div>";
+      html = '<label class="lbl">차배 작업 <span class="hint2">선적 15 · 양하 14 · 라이싱 12 · 소상 16 (1개조) · 신호수 우·반·기사·라이싱 따로 입력</span></label>' +
         '<div class="seg roromodes">' + modeChips + "</div>" +
         '<div style="margin-top:9px">' + size + '</div>' +
         '<div class="note-mini" id="roroNote">' + esc(roroNoteText()) + "</div>" +
         '<div class="grid2" style="margin-top:8px">' +
-          '<div><label class="lbl">투입 윈치(우)</label><input type="number" data-fkey="roroU" value="' + F.roroU + '" min="-1" max="21" placeholder="-1=자동"></div>' +
+          '<div><label class="lbl">투입 원치(우)</label><input type="number" data-fkey="roroU" value="' + F.roroU + '" min="-1" max="21" placeholder="-1=자동"></div>' +
           '<div><label class="lbl">투입 반원(반)</label><input type="number" data-fkey="roroB" value="' + F.roroB + '" min="-1" max="89" placeholder="-1=자동"></div>' +
         "</div>" +
-        '<div class="note-mini"><b>신호수</b>는 <b>초록색 신호수</b>(저장 ' + greens + '명)가 먼저 서고, 남은 이송기사·라이싱은 반원에서 차례로 채웁니다(모자라면 윈치). 신호수를 0으로 두면 이송기사·라이싱만 섭니다. 윈치는 갱 작업에 먼저 배치됩니다.</div>';
+        '<div class="note-mini"><b>신호수</b>는 <b>오더 순위에서 마지막으로 배치된 번호의 다음 번호부터</b> 차례로, 저장한 <b>차배 신호수(초록 ' + greens + '명)</b>를 먼저 세웁니다(우/반 따로). 남은 이송기사·라이싱은 반원에서 차례로 채우고, 모자라면 원치에서 뺍니다. <b>차배열외자</b>(설정 탭)는 선적·양하에는 서지 않고 라이싱에만 섭니다.</div>';
     } else if (kind === "manual") {
       html = '<div class="grid2">' +
         '<div><label class="lbl">우 인원</label><input type="number" data-fkey="mu" value="' + F.mu + '" min="0" max="21"></div>' +
@@ -1449,18 +1557,20 @@
     const d = roroDefaults(m ? m.key : "", jobs);
     const nm = m ? m.name : "차배";
     const jt = (m && m.jobs) ? " " + Math.max(1, Number(jobs) || 1) + "개조" : "";
-    return nm + jt + " 신호수 " + d.sig + " + 이송기사 " + d.drv + " + 라이싱 " + d.lash;
+    return nm + jt + " 신호수 우" + d.sigU + "·반" + d.sigB + " + 이송기사 " + d.drv + " + 라이싱 " + d.lash;
   }
 
   function roroNoteText() {
     const m = roroModeOf(F.roroMode);
     const jobs = Math.max(1, Number(F.roroJobs) || 1);
     const d = roroDefaults(F.roroMode, jobs);
-    const sig = numOr(F.roroSig, d.sig), drv = numOr(F.roroDrv, d.drv), lash = numOr(F.roroLash, d.lash);
+    const sigU = numOr(F.roroSigU, d.sigU), sigB = numOr(F.roroSigB, d.sigB);
+    const sig = sigU + sigB;
+    const drv = numOr(F.roroDrv, d.drv), lash = numOr(F.roroLash, d.lash);
     const total = sig + drv + lash;
     const nm = !m ? "차배" : (m.jobs ? m.name + " " + jobs + "개조" : m.name);
     if (!sig && !drv && !lash) return nm + " — 인원이 비어 있습니다(신호수·이송기사·라이싱 중 하나 이상 넣어 주세요)";
-    return nm + " — 신호수 " + sig + " + 이송기사 " + drv + " + 라이싱 " + lash + " = 총 " + total + "명";
+    return nm + " — 신호수 우 " + sigU + "·반 " + sigB + " + 이송기사 " + drv + " + 라이싱 " + lash + " = 총 " + total + "명";
   }
 
   function isForkType(t) { return t === "fork1" || t === "fork11" || t === "fork22"; }
@@ -1772,6 +1882,13 @@
       }
       body = row.sig.length || row.drvU.length || row.drvB.length || row.lashU.length || row.lashB.length
         ? body2 : '<div class="gline"><span class="k">인원</span><div class="v nums"><span class="num dim">없음</span></div></div>';
+      if ((row.exclU && row.exclU.length) || (row.exclB && row.exclB.length)) {
+        body += '<div class="gline"><span class="k">차배열외자</span><div class="v nums">' +
+          (row.exclU && row.exclU.length ? '<span class="sep">우</span>' + numsHtml(row.exclU, "u") : "") +
+          (row.exclB && row.exclB.length ? '<span class="sep">반</span>' + numsHtml(row.exclB, "b") : "") +
+          (row.exclCarry ? '<span class="chip-type">철야·익일 선번</span>' : '<span class="chip-type">라이싱에서</span>') +
+          "</div></div>";
+      }
     } else {
       const mU = row.mainU || row.u, mB = row.mainB || row.b;
       const showU = mU.length > 0 || (row.need && row.need.u > 0);
@@ -1814,9 +1931,10 @@
     const rows = r.rows.map((row) => {
       const o = row.o, p = pierOf(o);
       const placed = (o.type === "roro")
-        ? "신호수 " + (dot(row.sig) || "-") + (row.drvU.length ? " / 우 " + dot(row.drvU) : "") + (row.drvB.length ? " / 반 " + dot(row.drvB) : "")
+        ? "신호수" + (row.sigU.length ? " 우 " + dot(row.sigU) : "") + (row.sigB.length ? " 반 " + dot(row.sigB) : "") +
+          (row.drvU.length ? " / 이송 우 " + dot(row.drvU) : "") + (row.drvB.length ? " / 반 " + dot(row.drvB) : "")
         : kindOf(o) === "mid"
-          ? (row.midLines || []).map(midLineText).join(" / ")
+          ? (row.midLines || []).map((ln) => midLineText(ln)).join(" / ")
           : (row.mainU || row.u).length ? "우 " + dot(row.mainU || row.u) + (((row.mainB || row.b).length) ? " / 반 " + dot(row.mainB || row.b) : "")
             : (((row.mainB || row.b).length) ? "반 " + dot(row.mainB || row.b) : "");
       const exTxt = (row.extras || []).map((ex) => {
@@ -1832,7 +1950,7 @@
       return "<tr><td>" + esc(o.time) + "</td><td>" + esc(o.stevedore || "") + "</td><td>" +
         esc(p.label + (o.berth ? " " + o.berth : "")) + "</td><td>" +
         esc([o.ship, cargoText(o)].filter(Boolean).join(" ")) + "</td><td>" +
-        esc(kindOf(o) === "mid" ? "중기일용" : typeLabel(o)) + (o.priFirst ? " · 미근무자 우선" : "") + "</td><td>" +
+        esc(kindOf(o) === "mid" ? midNoticeLabel(o) : typeLabel(o)) + (o.priFirst ? " · 미근무자 우선" : "") + "</td><td>" +
         esc(placedAll + (row.cutU || row.cutB ? " (축소)" : "") + (row.shortU || row.shortB ? " ⚠부족" : "")) +
         "</td></tr>";
     }).join("");
@@ -1851,14 +1969,23 @@
     const cfg = S.config || { roroSigU: [], roroSigB: [] };
     const box = $("roroCfg");
     if (!box) return;
-    const chip = (k, n) => '<span class="pri-chip ' + k + '"><span class="nn">' + (k === "u" ? "우" : "반") + n + "</span>" +
-      '<button type="button" data-cfgdel="' + k + ":" + n + '" aria-label="빼기">✕</button></span>';
+    const chip = (k, n, del) => '<span class="pri-chip ' + k + '"><span class="nn">' + (k === "u" ? "우" : "반") + n + "</span>" +
+      '<button type="button" data-' + (del || "cfgdel") + '="' + k + ":" + n + '" aria-label="빼기">✕</button></span>';
     const listU = (cfg.roroSigU || []).map((n) => chip("u", n)).join("");
     const listB = (cfg.roroSigB || []).map((n) => chip("b", n)).join("");
     box.innerHTML = '<div class="cfglabel">우(윈치) 신호수 <b>' + (cfg.roroSigU || []).length + "</b>명</div>" +
       '<div class="nums" id="roroCfgU">' + (listU || '<span class="note-mini" style="margin:0">없음</span>') + "</div>" +
       '<div class="cfglabel" style="margin-top:8px">반(반원) 신호수 <b>' + (cfg.roroSigB || []).length + "</b>명</div>" +
       '<div class="nums" id="roroCfgB">' + (listB || '<span class="note-mini" style="margin:0">없음</span>') + "</div>";
+    const exBox = $("roroExCfg");
+    if (exBox) {
+      const eU = (cfg.roroExclU || []).map((n) => chip("u", n, "roroexdel")).join("");
+      const eB = (cfg.roroExclB || []).map((n) => chip("b", n, "roroexdel")).join("");
+      exBox.innerHTML = '<div class="cfglabel">차배열외자 우(원치) <b>' + (cfg.roroExclU || []).length + "</b>명</div>" +
+        '<div class="nums" id="roroExCfgU">' + (eU || '<span class="note-mini" style="margin:0">없음</span>') + "</div>" +
+        '<div class="cfglabel" style="margin-top:8px">차배열외자 반(반원) <b>' + (cfg.roroExclB || []).length + "</b>명</div>" +
+        '<div class="nums" id="roroExCfgB">' + (eB || '<span class="note-mini" style="margin:0">없음</span>') + "</div>";
+    }
     const chk = $("shrinkToggle");
     if (chk) chk.checked = !!S.settings.shrink;
   }
@@ -1878,17 +2005,44 @@
   }
 
   // ── 저장 ──────────────────────────────────────────────────
+  // 웹 버전은 '임시저장(이 브라우저) → ✅ 최종저장(구글 시트로 공유)' 두 단계다.
+  //  여러 사람이 같은 오더판을 열어도 서로 덮어쓰지 않고, 최종저장을 누른 사람의 내용만 시트로 간다.
+  const DRAFT = typeof HOST.savePlanDraft === "function";
+  function hmNow() {
+    const t = new Date();
+    return String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+  }
   function setSaveState(kind, text) {
     S.saveState = kind;
     const el = $("saveState");
     if (!el) return;
     el.textContent = text;
-    el.className = "save-state" + (kind === "err" ? " err" : "");
+    el.className = "save-state" + (kind === "err" ? " err" : kind === "draft" ? " draft" : "");
   }
   function scheduleSave() {
     clearTimeout(S.saveTimer);
-    setSaveState("saving", "저장 중…");
-    S.saveTimer = setTimeout(saveNow, 700);
+    setSaveState("saving", DRAFT ? "임시저장 중…" : "저장 중…");
+    S.saveTimer = setTimeout(() => { S.saveTimer = null; if (DRAFT) saveDraft(false); else saveNow(); }, 700);
+  }
+  // 화면을 닫기 전·날짜/모드를 바꾸기 전 — 웹은 임시저장, 미니앱은 지금처럼 저장
+  function persistLocal() { return DRAFT ? saveDraft(false) : saveNow(); }
+  async function saveDraft(explicit) {
+    if (!DRAFT) return saveNow(explicit);
+    clearTimeout(S.saveTimer);
+    S.saveTimer = null;
+    try {
+      const res = await HOST.savePlanDraft(S.date, S.mode, S.orders, S.settings, S.workerNote);
+      if (res === false) throw new Error("draft");
+      S.draftSavedAt = hmNow();
+      setSaveState("draft", (explicit ? "💾 임시저장 " : "임시저장 ") + S.draftSavedAt + " · 이 브라우저");
+      renderDraftBar();
+      if (explicit) toast("💾 임시저장 " + S.draftSavedAt + " — 이 브라우저에만 남습니다 (✅ 최종저장 전)");
+      return true;
+    } catch (e) {
+      setSaveState("err", "임시저장 안 됨 · 다시 시도");
+      toast("임시저장하지 못했습니다 — 다시 눌러 주세요");
+      return false;
+    }
   }
   async function saveNow(explicit) {
     clearTimeout(S.saveTimer);
@@ -1896,16 +2050,31 @@
     try {
       const res = await HOST.savePlan(S.date, S.mode, S.orders, S.settings, S.workerNote);
       if (res === false) throw new Error("save");
-      const t = new Date();
-      const hm = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
-      setSaveState("ok", (explicit ? "✔ 저장 완료 " : "저장됨 ") + hm);
-      if (explicit) toast("✔ 저장 완료 " + hm + " — 폰·웹에 저장했습니다");
+      const hm = hmNow();
+      S.draftSavedAt = "";
+      S.hasConflict = false;
+      setSaveState("ok", (DRAFT ? (explicit ? "✅ 최종저장 " : "최종저장 ") : (explicit ? "✔ 저장 완료 " : "저장됨 ")) + hm);
+      if (explicit) toast(DRAFT ? ("✅ 최종저장 " + hm + " — 오더판을 함께 쓰는 모두에게 공유됩니다") : ("✔ 저장 완료 " + hm + " — 폰·웹에 저장했습니다"));
+      renderDraftBar();
       return true;
     } catch (e) {
       setSaveState("err", "저장 안 됨 · 다시 시도");
       toast("저장하지 못했습니다 — 다시 눌러 주세요");
       return false;
     }
+  }
+  function renderDraftBar() {
+    const box = $("draftInfo");
+    if (!box) return;
+    const bits = ["오더 " + S.orders.length + "건"];
+    if (S.hasConflict) {
+      box.innerHTML = '<span class="draft-warn">⚠ 다른 사람이 최종저장한 오더가 더 최근입니다 — 아래 <b>시트에서 불러오기</b>를 누르면 그 내용으로 바뀝니다.</span>';
+      return;
+    }
+    if (S.draftSavedAt) bits.push("임시저장 " + S.draftSavedAt + " · 이 브라우저에만");
+    else bits.push("아직 임시저장 전");
+    box.innerHTML = '<span class="draft-ok">' + esc(bits.join(" · ")) + "</span>" +
+      '<span class="draft-sub">✅ 최종저장을 눌러야 시트로 가서 함께 보입니다.</span>';
   }
 
   // ── 서버/시트 → 화면 ───────────────────────────────────────
@@ -1943,8 +2112,18 @@
       badge.className = "top-badge warn";
     }
     renderAll();
-    if (plan.updated_at && !plan.updated_atAlt) setSaveState("ok", "저장본 " + String(plan.updated_at).slice(11, 16));
+    if (payload.conflict) {
+      S.hasConflict = true;
+      toast("다른 사람이 최종저장한 오더가 더 최근입니다 — [시트에서 불러오기]로 받아 주세요");
+    } else {
+      S.hasConflict = false;
+    }
+    if (plan.draft) {
+      S.draftSavedAt = plan.at ? (function () { const t = new Date(plan.at); return String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0"); })() : "";
+      setSaveState("draft", "임시저장 " + (S.draftSavedAt || "") + " · 이 브라우저");
+    } else if (plan.updated_at && !plan.updated_atAlt) setSaveState("ok", (DRAFT ? "최종저장본 " : "저장본 ") + String(plan.updated_at).slice(11, 16));
     else setSaveState("idle", "");
+    renderDraftBar();
     return true;
   }
 
@@ -2012,6 +2191,8 @@
       roroDrv: Math.max(0, Number(o.roroDrv) || 0),
       roroLash: o.roroLash == null ? null : Math.max(0, Number(o.roroLash) || 0),
       roroSig: o.roroSig == null ? -1 : Number(o.roroSig),
+      roroSigU: o.roroSigU == null ? -1 : Number(o.roroSigU),
+      roroSigB: o.roroSigB == null ? -1 : Number(o.roroSigB),
       roroU: o.roroU == null ? -1 : Number(o.roroU),
       roroB: o.roroB == null ? -1 : Number(o.roroB),
       forkDetail: mid0 ? mid0.detail : String(o.forkDetail == null ? "" : o.forkDetail).slice(0, 20),
@@ -2048,7 +2229,8 @@
   // 차배 세 값을 세부 작업 기본값으로 채운다(세부 작업·조 수를 바꿀 때)
   function fillRoroDefaults() {
     const d = roroDefaults(F.roroMode, F.roroJobs);
-    F.roroSig = d.sig; F.roroDrv = d.drv; F.roroLash = d.lash;
+    F.roroSigU = d.sigU; F.roroSigB = d.sigB; F.roroSig = d.sig;
+    F.roroDrv = d.drv; F.roroLash = d.lash;
     F.qty = d.sig + d.drv + d.lash;
   }
 
@@ -2059,7 +2241,7 @@
     F.prev = false;
     F.priFirst = false;
     F.qty = 1; F.withGp = true; F.gangU = 2; F.gangB = 6;
-    F.mu = 0; F.mb = 0; F.roroSig = 3; F.roroU = -1; F.roroB = -1;
+    F.mu = 0; F.mb = 0; F.roroSig = 3; F.roroSigU = 1; F.roroSigB = 2; F.roroU = -1; F.roroB = -1;
     if (kindOf({ type: F.type }) === "roro") { F.roroJobs = 1; fillRoroDefaults(); }
     F.extras = [];
     F.midRows = (kindOf({ type: F.type }) === "mid") ? [midDefaultFor("본선중기")] : [];
@@ -2130,11 +2312,12 @@
     F.mu = o.mu; F.mb = o.mb; F.roroU = o.roroU; F.roroB = o.roroB;
     F.roroMode = o.roroMode || ""; F.roroJobs = Math.max(1, Number(o.roroJobs) || 1);
     if (kindOf(o) === "roro") {
-      const rp = roroParts(o);   // 예전 형식(qty 하나)도 세 값으로 펼쳐서 연다
-      F.roroSig = rp.sig; F.roroDrv = rp.drv; F.roroLash = rp.lash;
+      const rp = roroParts(o);   // 예전 형식(qty·총 신호수 하나)도 우/반으로 펼쳐서 연다
+      F.roroSigU = rp.sigU; F.roroSigB = rp.sigB; F.roroSig = rp.sig;
+      F.roroDrv = rp.drv; F.roroLash = rp.lash;
       F.qty = rp.sig + rp.drv + rp.lash;
     } else {
-      F.roroSig = 3; F.roroDrv = 9; F.roroLash = 0;
+      F.roroSigU = 1; F.roroSigB = 2; F.roroSig = 3; F.roroDrv = 9; F.roroLash = 0;
     }
     F.forkDetail = o.forkDetail || "";
     F.forkCombo = o.forkCombo || "1+1";
@@ -2172,7 +2355,9 @@
     const mid0 = midRows[0] || null;
     const isRoroK = kindOf({ type: F.type }) === "roro";
     const rd = roroDefaults(F.roroMode, F.roroJobs);
-    const rSig = isRoroK ? numOr(F.roroSig, rd.sig) : 0;
+    const rSigU = isRoroK ? numOr(F.roroSigU, rd.sigU) : 0;
+    const rSigB = isRoroK ? numOr(F.roroSigB, rd.sigB) : 0;
+    const rSig = rSigU + rSigB;
     const rDrv = isRoroK ? numOr(F.roroDrv, rd.drv) : 0;
     const rLash = isRoroK ? numOr(F.roroLash, rd.lash) : 0;
     const o = {
@@ -2195,6 +2380,8 @@
       mu: Number(F.mu) || 0,
       mb: Number(F.mb) || 0,
       roroSig: rSig,
+      roroSigU: isRoroK ? rSigU : -1,
+      roroSigB: isRoroK ? rSigB : -1,
       roroU: Number(F.roroU),
       roroB: Number(F.roroB),
       roroMode: isRoroK ? String(F.roroMode || "") : "",
@@ -2302,7 +2489,7 @@
       b.addEventListener("click", async () => {
         const m = b.dataset.mode === "night" ? "night" : "day";
         if (m === S.mode) return;
-        await saveNow();
+        await persistLocal();
         document.querySelectorAll("#modeBar button").forEach((x) => x.classList.toggle("on", x === b));
         S.mode = m;
         S.editingId = null;
@@ -2459,6 +2646,15 @@
         HOST.saveConfig(S.config).then((c) => { if (c) S.config = c; renderConfig(); renderAll(); });
         return;
       }
+      const rexd = ev.target.closest("[data-roroexdel]");
+      if (rexd) {
+        const [k, ns] = rexd.dataset.roroexdel.split(":");
+        const n = Number(ns);
+        const key = k === "u" ? "roroExclU" : "roroExclB";
+        S.config[key] = (S.config[key] || []).filter((x) => x !== n);
+        HOST.saveConfig(S.config).then((c) => { if (c) S.config = c; renderConfig(); renderPicker(k === "u" ? "exu" : "exb"); renderAll(); });
+        return;
+      }
 
       const bc = ev.target.closest("[data-berth]");
       if (bc) {
@@ -2503,7 +2699,9 @@
       const pk = ev.target.closest("[data-picker]");
       if (pk) {
         const kind = pk.dataset.picker;
-        const boxId = kind === "u" ? "pickerU" : kind === "b" ? "pickerB" : (kind === "cfgu" ? "pickerCfgU" : "pickerCfgB");
+        const boxId = kind === "u" ? "pickerU" : kind === "b" ? "pickerB"
+          : kind === "cfgu" ? "pickerCfgU" : kind === "cfgb" ? "pickerCfgB"
+            : kind === "exu" ? "pickerExU" : "pickerExB";
         const box = $(boxId);
         if (box) box.classList.toggle("open");
         renderPicker(kind);
@@ -2514,14 +2712,14 @@
         const grid = pn.closest(".pgrid");
         const kind = grid.dataset.grid;
         const n = Number(pn.dataset.n);
-        if (kind === "cfgu" || kind === "cfgb") {
-          const key = kind === "cfgu" ? "roroSigU" : "roroSigB";
+        if (kind === "cfgu" || kind === "cfgb" || kind === "exu" || kind === "exb") {
+          const key = kind === "cfgu" ? "roroSigU" : kind === "cfgb" ? "roroSigB" : kind === "exu" ? "roroExclU" : "roroExclB";
           const arr = (S.config[key] || []).slice();
           const i = arr.indexOf(n);
           if (i >= 0) arr.splice(i, 1); else arr.push(n);
           S.config[key] = arr;
           HOST.saveConfig(S.config).then((c) => { if (c) S.config = c; renderPicker(kind); renderConfig(); renderAll(); })
-            .catch(() => toast("신호수 명단을 저장하지 못했습니다"));
+            .catch(() => toast("명단을 저장하지 못했습니다"));
           return;
         }
         const key = kind === "u" ? "priorityU" : "priorityB";
@@ -2750,11 +2948,17 @@
       } catch (e) { toast("넘기지 못했습니다"); }
     });
 
-    $("saveState").addEventListener("click", () => { if (S.saveState === "err") saveNow(true); });
-    ["btnSave", "btnSave2", "btnSave3"].forEach((id) => {
+    $("saveState").addEventListener("click", () => { if (S.saveState === "err") (DRAFT ? saveDraft(true) : saveNow(true)); });
+    ["btnSave", "btnSave2", "btnSave3", "btnFinal3"].forEach((id) => {
       const b = $(id);
       if (b) b.addEventListener("click", () => saveNow(true));
     });
+    ["btnDraft", "btnDraft2", "btnDraft3"].forEach((id) => {
+      const b = $(id);
+      if (b) b.addEventListener("click", () => saveDraft(true));
+    });
+    const dpull = $("btnDraftPull");
+    if (dpull) dpull.addEventListener("click", () => loadDate(S.date, S.mode, true));
     const pullBtn = $("btnPullSheet");
     if (pullBtn) pullBtn.addEventListener("click", () => loadDate(S.date, S.mode, true));
 
@@ -2773,6 +2977,16 @@
   // ── 시작 ──────────────────────────────────────────────────
   async function boot() {
     $("app").innerHTML = template();
+    // 웹 버전만 '임시저장 → 최종저장' 두 단계를 쓴다(미니앱은 지금처럼 저장 하나).
+    const draftBtn = $("btnDraft"), draftBtn2 = $("btnDraft2"), draftCard = $("draftCard");
+    if (DRAFT) {
+      if (draftBtn) draftBtn.hidden = false;
+      if (draftBtn2) draftBtn2.hidden = false;
+      if (draftCard) draftCard.hidden = false;
+      const b1 = $("btnSave"); if (b1) { b1.textContent = "✅ 최종저장"; b1.classList.add("final"); }
+      const b2 = $("btnSave2"); if (b2) b2.textContent = "✅ 최종저장하고 확인";
+      const b3 = $("btnSave3"); if (b3) b3.textContent = "✅ 최종저장";
+    }
     bindEvents();
     renderTypeChips();
     selectType("discharge");
@@ -2810,6 +3024,7 @@
       <input type="date" id="dateInput" aria-label="작업 날짜" />
       <span class="top-badge" id="dbBadge">출결 확인 중</span>
       <span class="save-state" id="saveState"></span>
+      <button type="button" class="btn sm savebtn ghostw" id="btnDraft" hidden>💾 임시저장</button>
       <button type="button" class="btn sm savebtn" id="btnSave">💾 저장</button>
     </div>
   </div>
@@ -2833,6 +3048,18 @@
 
   <div class="layout">
     <section class="panel active" id="panel-order">
+      <div class="card" id="draftCard" hidden>
+        <div class="card-title">임시오더 <span class="hint">이 브라우저에만 저장 · 최종저장 전</span></div>
+        <div class="draftline" id="draftInfo"></div>
+        <div class="row" style="margin-top:8px">
+          <button type="button" class="btn sm grow" id="btnDraft3">💾 임시저장</button>
+          <button type="button" class="btn sm primary grow" id="btnFinal3">✅ 최종저장</button>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <button type="button" class="btn sm ghost grow" id="btnDraftPull">🔄 시트에서 불러오기</button>
+        </div>
+        <div class="note-mini">여러 사람이 같은 오더판을 열어도 서로 덮어쓰지 않도록, 고치는 동안은 <b>이 브라우저</b>에만 임시저장됩니다. <b>✅ 최종저장</b>을 누른 내용만 구글 시트로 가서 함께 보입니다.</div>
+      </div>
       <div class="card">
         <div class="card-title">오늘 조건 <span class="hint">시작번호·전일 미근무자 순위</span></div>
 
@@ -2902,6 +3129,7 @@
         </div>
 
         <div class="row" style="margin-top:10px">
+          <button type="button" class="btn grow" id="btnDraft2" hidden>💾 임시저장</button>
           <button type="button" class="btn primary grow" id="btnSave2">💾 저장하고 확인</button>
         </div>
         <div class="note-mini" id="saveHint">저장하면 폰(미니앱)과 웹이 같은 내용을 씁니다. 상단 <b>✔ 저장 완료</b> 표시로 확인하세요.</div>
@@ -3040,7 +3268,8 @@
             <li><b>산재·공상·질병·결근</b>(임금 빠지는 열외)은 배치 번호에서 완전히 빠집니다. 휴가·교육 등 유급 열외도 배치에서는 빠집니다.</li>
             <li>갱은 <b>갱마다 윈치(우)·반원(반) 수를 따로</b> 정합니다. 기본 갱당 우2·반6(아래 5명).</li>
             <li><b>윈치(우)는 갱 작업에 먼저</b> 배치됩니다 — 같은 시간대면 차배(RORO)는 갱·지 작업 다음에 채웁니다.</li>
-            <li>6부두 차배는 <b>초록색 신호수</b>가 먼저 서고, 남은 인원이 이송기사가 됩니다(투입 윈치·반원 수 조정 가능).</li>
+            <li>6부두 차배는 <b>초록색 신호수</b>가 먼저 서고, 남은 인원이 이송기사가 됩니다(투입 원치·반원 수 조정 가능). <b>신호수는 오더 순위에서 마지막으로 배치된 번호의 다음 번호부터</b> 차례로 서고(예: 우 8번까지 배치됨 → 우 9번 뒤 번호 신호수), 신호수도 <b>우(원치)·반(반원)을 따로</b> 정합니다.</li>
+            <li><b>차배열외자</b>(설정 탭)는 <b>선적·양하에는 서지 않고 라이싱에만</b> 섭니다. 그날 차배 작업이 마지막 순위면 이 사람들은 철야·익일 선번으로 넘깁니다.</li>
             <li><b>중기일용</b>은 <b>지게차 1대당 반원 2명</b>이 기본입니다(기본 반원 = 지게차 대수×2 + 추가일용). 본선중기(1대~6대)·야적중기(1+1~4+4)·펄프·BAG 등 세부를 <b>줄마다 따로 ＋</b>해 한 오더에 여러 줄을 담고, 줄별로 번호를 배정합니다. 줄마다 <b>윈치(우)·반원(반)을 직접</b> 고를 수 있어 다른 작업처럼 윈치를 넣을 수 있습니다.</li>
             <li><b>오늘 열외</b>는 출근부와 상관없이 번호를 직접 지정·수정·해제할 수 있습니다(내일 근무자도 가능).</li>
             <li><b>부족 시 자동 축소</b>를 켜면 가용인원 한도에 맞춰 인원을 줄여 배치하고, 어느 오더에서 몇 명 줄었는지 표시합니다.</li>
@@ -3104,6 +3333,18 @@
         </div>
         <div class="picker" id="pickerCfgU"><div class="pgrid" data-grid="cfgu"></div></div>
         <div class="picker" id="pickerCfgB"><div class="pgrid" data-grid="cfgb"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">차배열외자 <span class="hint">선적·양하 제외 · 라이싱 가능</span></div>
+        <div id="roroExCfg"></div>
+        <div class="note-mini" style="margin-top:8px">차배열외자는 <b>차배 선적·양하에는 서지 않고</b>, <b>차배 라이싱·소상·장비 라이싱에만</b> 섭니다. 그날 차배 RORO 작업이 마지막 순위면 이 사람들은 배치에서 빠져 <b>그날 철야나 다음날 선번</b>에서 작업합니다(공지문에 철야·익일 선번 대상으로 적힙니다).</div>
+        <div class="row" style="margin-top:8px">
+          <button type="button" class="btn sm" data-picker="exu">우 번호판</button>
+          <button type="button" class="btn sm" data-picker="exb">반 번호판</button>
+        </div>
+        <div class="picker" id="pickerExU"><div class="pgrid" data-grid="exu"></div></div>
+        <div class="picker" id="pickerExB"><div class="pgrid" data-grid="exb"></div></div>
       </div>
     </section>
   </div>
@@ -3368,6 +3609,11 @@
   details.rules b{color:var(--text)}
   .save-state{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
   .save-state.err{color:var(--red);cursor:pointer;text-decoration:underline}
+  .save-state.draft{color:var(--amber)}
+  .draftline{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700}
+  .draft-ok{color:var(--ok)}
+  .draft-warn{color:var(--amber);line-height:1.5}
+  .draft-sub{font-size:11px;font-weight:600;color:var(--muted)}
   .note-mini{font-size:11px;color:var(--muted);font-weight:600;margin-top:5px;line-height:1.6}
   .switch{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;cursor:pointer}
   .switch input{width:20px;height:20px;accent-color:#3B6EA5}
@@ -3412,6 +3658,8 @@
   .notefield{margin-bottom:10px}
   #workerNote{min-height:74px;resize:vertical;line-height:1.5;font-size:13px}
   .savebtn{white-space:nowrap;font-size:12px;padding:6px 11px;border-radius:9px;background:#fff;color:#1E3A5F;border-color:rgba(255,255,255,.55)}
+  .savebtn.final{background:#0F7A4D;border-color:#0F7A4D;color:#fff}
+  .savebtn.ghostw{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.5)}
   .excl-edit{margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
   .excl-edit summary{font-size:11.5px;font-weight:800;color:var(--muted);cursor:pointer}
   .seg.reasons{margin-top:6px}
@@ -3458,6 +3706,12 @@
     setOrders: function (list) { S.orders = (list || []).map(normalizeOrder); renderAll(); scheduleSave(); },
     setSettings: function (p) { Object.assign(S.settings, p || {}); renderAll(); scheduleSave(); },
     result: function () { return S.result; },
-    save: function () { return saveNow(); }
+    save: function () { return saveNow(); },
+    // 화면을 거치지 않는 검사용 — 오더·출결·설정을 넣고 배치·공지문을 바로 돌려준다
+    apply: function (list) { S.orders = (list || []).map(normalizeOrder); S.result = computeResult(); return S.result; },
+    setAtt: function (a) { S.att = a || S.att; S.result = computeResult(); return S.result; },
+    setConfig: function (c) { S.config = Object.assign({}, S.config, c || {}); S.result = computeResult(); return S.result; },
+    notice: function () { S.result = computeResult(); return buildNotice(); },
+    parts: function () { return roroParts; }
   };
 })();
