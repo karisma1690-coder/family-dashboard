@@ -200,7 +200,11 @@
       if (it.location && places.indexOf(it.location) < 0) places.push(it.location);
       if (it.vessel && vessels.indexOf(it.vessel) < 0) vessels.push(it.vessel);
     });
-    host.innerHTML = dl("stevList", stevNames()) + dl("itemList", prices().map(function (p) { return p.name; })) +
+    var itemNames = prices().map(function (p) { return p.name; });
+    (((S.report && S.report.items) || [])).forEach(function (it) {
+      if (it.item_name && itemNames.indexOf(it.item_name) < 0) itemNames.push(it.item_name);
+    });
+    host.innerHTML = dl("stevList", stevNames()) + dl("itemList", itemNames) +
       dl("placeList", places) + dl("vesselList", vessels) +
       dl("riceVendorList", (S.state && S.state.rice_vendors) || S.settings.rice_vendors || []);
   }
