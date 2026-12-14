@@ -725,7 +725,7 @@
       S.form = blankForm(S.form.work_mode);
       Object.keys(keep).forEach(function (k) { S.form[k] = keep[k]; });
       S.editingId = null; S.dirty = false;
-      await load(true);
+      await load(false);
     } catch (err) { toast("저장 실패: " + (err && err.message ? err.message : "")); }
   }
 
@@ -1033,14 +1033,14 @@
       toast(days.length + "일치를 저장했습니다.");
       S.sel.bulkDay = {};
       closeModal();
-      await load(true);
+      await load(false);
     } catch (e) { toast("저장 실패"); }
   }
 
   /* ── 삭제 · 모달 ─────────────────────────────────────────── */
   async function delItem(id) {
     if (!(await askConfirm("이 작업을 삭제할까요?", "삭제"))) return;
-    try { await S.adapter.deleteItem(id); toast("삭제했습니다."); await load(true); } catch (e) { toast("삭제 실패"); }
+    try { await S.adapter.deleteItem(id); toast("삭제했습니다."); await load(false); } catch (e) { toast("삭제 실패"); }
   }
   function openModal(html) {
     $("#modalHost").innerHTML = '<div class="overlay" onclick="if(event.target===this)WUI.closeModal()">' + html + "</div>";
