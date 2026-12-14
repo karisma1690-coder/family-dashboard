@@ -325,7 +325,7 @@
      8. 출근·공수 (명세 5장 · 13.2)
      ══════════════════════════════════════════════════════════ */
   function attPending() {
-    if (!S._att) S._att = { reason: "출근", ban: "전체", map: {}, gongsu: {} };
+    if (!S._att) S._att = { reason: "", ban: "전체", map: {}, gongsu: {} };
     return S._att;
   }
   function renderAtt() {
@@ -338,7 +338,7 @@
     var pay = W.payMembersOf(S.date).length;
     var out = [];
     out.push('<div class="card"><div class="card-title">🗂 출근·공수 <span class="sub">' + S.date + "</span></div>");
-    out.push('<label class="fld">1) 사유를 먼저 고르세요</label><div class="chips">' +
+    out.push('<label class="fld">1) 사유를 먼저 고르세요 ' + (A.reason ? '' : '<span class="badge warn">사유 미선택 — 이름을 누르면 경고</span>') + '</label><div class="chips">' +
       W.REASONS.map(function (r) {
         var cls = r === A.reason ? "on" + (W.ABSENT_STATUS.indexOf(r) >= 0 ? " red" : "") : "";
         return '<button class="chip ' + cls + '" onclick="WUI.setReason(\'' + r + '\')">' + r + "</button>";
@@ -584,7 +584,7 @@
     setReason: function (r) { attPending().reason = r; renderTab(); },
     setAttBan: function (b) { attPending().ban = b; renderTab(); },
     applyReason: applyReason, saveAtt: saveAtt,
-    resetAtt: function () { S._att = { reason: "출근", ban: attPending().ban, map: {}, gongsu: {} }; renderTab(); },
+    resetAtt: function () { S._att = { reason: "", ban: attPending().ban, map: {}, gongsu: {} }; renderTab(); },
     toggleGongsu: function (m, k) {
       var A = attPending();
       var g = A.gongsu[m] || (A.gongsu[m] = Object.assign({ day: 0, night: 0 }, gongsuOf(m)));
@@ -594,7 +594,7 @@
     resetDayAtt: async function () {
       if (!(await W.askConfirm(S.date + " 출근 기록을 모두 지울까요?", "지우기"))) return;
       await S.adapter.resetAttendance(S.date);
-      S._att = { reason: "출근", ban: attPending().ban, map: {}, gongsu: {} };
+      S._att = { reason: "", ban: attPending().ban, map: {}, gongsu: {} };
       await W.load(true);
     },
     addPeriod: async function () {
