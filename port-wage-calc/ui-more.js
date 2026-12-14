@@ -32,32 +32,31 @@
     people.forEach(function (p) { (byBan[p.ban || "-"] = byBan[p.ban || "-"] || []).push(p); });
 
     Object.keys(byBan).forEach(function (ban) {
-      out.push('<div class="card"><div class="card-title">' + esc(ban) + " <span class=\"sub\">" + byBan[ban].length + "명</span></div>");
+      var rows = [];
       byBan[ban].forEach(function (p) {
         var stevs = Object.keys(p.per_stev || {});
-        var rows = stevs.map(function (s) {
-          var d = p.per_stev[s];
-          return "<tr><td>" + esc(s || "(하역사 없음)") + "</td><td class='n'>" + won(d.gross) + "</td><td class='n'>" + (d.saved ? won(d.deduction) : "-") +
-            "</td><td class='n'>" + won(d.net) + "</td></tr>";
-        }).join("");
-        var det = p.legacy_detail;
-        out.push('<div class="subpanel"><div class="card-title" style="margin:0 0 6px">' +
-          esc(p.name || p.member_id) + ' <span class="sub">' + esc(p.member_id) + "</span>" +
-          (p.remainder ? ' <span class="badge warn">나머지 ' + won(p.remainder) + "원 · " + esc(p.rem_reason || "") + "</span>" : "") +
-          (p.deducted ? ' <span class="badge ok">공제 저장됨</span>' : ' <span class="badge unk">공제 미입력</span>') +
-          '<button class="btn sm ghost no-print" onclick="WUI.editDeduction(\'' + esc(p.member_id) + '\')">공제 입력</button></div>');
-        out.push('<div class="tblwrap"><table><thead><tr><th>하역사</th><th class="n">금액</th><th class="n">공제</th><th class="n">실지급</th></tr></thead><tbody>' +
-          (rows || '<tr><td colspan="4" class="empty">금액 없음</td></tr>') +
-          "</tbody><tfoot><tr class='total'><td>합계</td><td class='n'>" + won(p.amount) + "</td><td class='n'>" + won(p.deduction) +
-          "</td><td class='n'>" + won(p.net) + "</td></tr></tfoot></table></div>");
-        if (det) {
-          out.push('<div class="note">하역사 구분 없는 예전 공제 기록을 적용했습니다 — 갑근세 ' + won(det.tax) + " · 주민세 " + won(det.local_tax) +
-            " · 조합비 " + won(det.union_fee) + " · 건강 " + won(det.health) + " · 장기요양 " + won(det.care) + " · 연금 " + won(det.pension) +
-            " · 반기금 " + won(det.fund) + "</div>");
-        }
-        out.push("</div>");
+        if (!stevs.length) stevs = [""];
+        stevs.forEach(function (s, si) {
+          var d = p.per_stev[s] || { gross: 0, deduction: 0, net: 0 };
+          var first = si === 0;
+          var span = stevs.length;
+          rows.push("<tr>" +
+            (first
+              ? '<td' + (span > 1 ? ' rowspan="' + span + '"' : "") + ">" + esc(p.name || p.member_id) +
+                (p.remainder ? '<br><span class="badge warn" title="' + esc(p.rem_reason || "") + '">나머지 ' + won(p.remainder) + "</span>" : "") +
+                (first ? '<br><button class="btn sm ghost no-print" onclick="WUI.editDeduction(\'' + esc(p.member_id) + '\')">공제</button>' : "") + "</td>"
+              : "") +
+            "<td>" + esc(s || "(하역사 없음)") + "</td><td class='n'>" + won(d.gross) + "</td><td class='n'>" + (d.saved ? won(d.deduction) : "-") +
+            "</td><td class='n'>" + won(d.net) + "</td></tr>");
+        });
       });
-      out.push("</div>");
+      var sum = byBan[ban].reduce(function (s, p) { return s + p.amount; }, 0);
+      var ded = byBan[ban].reduce(function (s, p) { return s + p.deduction; }, 0);
+      out.push('<div class="card"><div class="card-title">' + esc(ban) + ' <span class="sub">' + byBan[ban].length + "명</span></div>" +
+        '<div class="tblwrap"><table><thead><tr><th>조합원</th><th>하역사</th><th class="n">금액</th><th class="n">공제</th><th class="n">실지급</th></tr></thead><tbody>' +
+        rows.join("") +
+        "</tbody><tfoot><tr class='total'><td colspan='2'>" + esc(ban) + " 합계</td><td class='n'>" + won(sum) + "</td><td class='n'>" + won(ded) +
+        "</td><td class='n'>" + won(sum - ded) + "</td></tr></tfoot></table></div></div>");
     });
     return out.join("");
   }
@@ -360,12 +359,14 @@
       return '<button class="chip' + (absent ? " red" : paid ? " orange" : "") + on + '" style="min-height:40px" onclick="WUI.applyReason(\'' + m.id + '\')">' +
         esc(m.name) + ' <span style="font-weight:700;opacity:.75">' + (s === "출근" ? "" : "·" + s) + "</span></button>";
     }).join("") + "</div>");
-    out.push('<label class="fld">공수 (주간 / 철야) <span class="unit">임금 계산에는 쓰지 않고 작업량 기록만 합니다</span></label><div class="chips">' +
+    out.push('<label class="fld">공수 (주간 / 철야) <span class="unit">임금 계산에는 쓰지 않고 작업량 기록만 합니다</span></label>');
+    out.push('<div class="tblwrap"><table><thead><tr><th>조합원</th><th class="n">주간</th><th class="n">철야</th></tr></thead><tbody>' +
       members.map(function (m) {
         var g = A.gongsu[m.id] || gongsuOf(m.id);
-        return '<button class="chip' + (g.day ? " on" : "") + '" onclick="WUI.toggleGongsu(\'' + m.id + "','day')\">" + esc(m.name) + " 주</button>" +
-          '<button class="chip' + (g.night ? " on" : "") + '" onclick="WUI.toggleGongsu(\'' + m.id + "','night')\">" + esc(m.name) + " 야</button>";
-      }).join("") + "</div>");
+        return "<tr><td>" + esc(m.name) + "</td>" +
+          '<td class="n"><button class="chip ' + (g.day ? "on" : "") + '" onclick="WUI.toggleGongsu(\'' + m.id + "','day')">" + (g.day ? "○" : "-") + "</button></td>" +
+          '<td class="n"><button class="chip ' + (g.night ? "on" : "") + '" onclick="WUI.toggleGongsu(\'' + m.id + "','night')">" + (g.night ? "○" : "-") + "</button></td></tr>";
+      }).join("") + "</tbody></table></div>");
     out.push('<div class="btnrow"><button class="btn pri" onclick="WUI.saveAtt()">💾 저장</button>' +
       '<button class="btn ghost" onclick="WUI.resetAtt()">고친 것 되돌리기</button>' +
       '<button class="btn danger" onclick="WUI.resetDayAtt()">그날 출근 기록 지우기</button></div>');
