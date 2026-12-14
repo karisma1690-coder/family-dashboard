@@ -732,9 +732,9 @@
       return "<tr><td>" + esc(it.stevedore || "-") + "</td><td>" + esc(it.item_name) + extra + "</td>" +
         "<td>" + (it.vessel ? esc(it.vessel) + " " + badge : badge) + "</td>" +
         "<td class='n'>" + won(it.amount) + "</td>" +
-        '<td class="no-print"><button class="btn sm ghost" onclick="WUI.editItem(' + it.id + ')">수정</button> ' +
-        '<button class="btn sm ghost" onclick="WUI.addExtra(' + it.id + ')" title="같은 모선·같은 날짜에 추가작업 줄">＋추가줄</button> ' +
-        '<button class="btn sm danger" onclick="WUI.delItem(' + it.id + ')">삭제</button></td></tr>';
+        '<td class="no-print"><button class="btn sm ghost" onclick="WUI.editItem(&quot;' + esc(it.id) + '&quot;)">수정</button> ' +
+        '<button class="btn sm ghost" onclick="WUI.addExtra(&quot;' + esc(it.id) + '&quot;)" title="같은 모선·같은 날짜에 추가작업 줄">＋추가줄</button> ' +
+        '<button class="btn sm danger" onclick="WUI.delItem(&quot;' + esc(it.id) + '&quot;)">삭제</button></td></tr>';
     }).join("");
     return '<div class="tblwrap"><table><thead><tr><th>하역사</th><th>품목</th><th>모선</th><th class="n">금액</th><th class="no-print"></th></tr></thead><tbody>' +
       rows + "</tbody></table></div>";
@@ -771,7 +771,7 @@
   }
 
   function editItem(id) {
-    var it = ((S.report && S.report.items) || []).filter(function (x) { return x.id === id; })[0];
+    var it = ((S.report && S.report.items) || []).filter(function (x) { return String(x.id) === String(id); })[0];
     if (!it) return;
     S.form = formFromItem(it);
     S.editingId = id;
@@ -872,7 +872,7 @@
       return "<tr><td>" + it.work_date.slice(5) + "</td><td>" + esc(it.stevedore || "-") + "</td><td>" + esc(it.item_name) +
         (m.extra_of ? ' <span class="badge warn">추가</span>' : "") + "</td><td>" + qtyTxt + "</td><td class='n'>" + won(it.amount) + "</td>" +
         "<td class='n'>" + (r.excluded ? won(r.excluded) : "-") + "</td><td>" + (it.vessel ? esc(it.vessel) : "-") + " " + vbadge + "</td>" +
-        '<td class="no-print"><button class="btn sm ghost" onclick="WUI.editItem(' + it.id + ')">수정</button> <button class="btn sm danger" onclick="WUI.delItem(' + it.id + ')">삭제</button></td></tr>';
+        '<td class="no-print"><button class="btn sm ghost" onclick="WUI.editItem(&quot;' + esc(it.id) + '&quot;)">수정</button> <button class="btn sm danger" onclick="WUI.delItem(&quot;' + esc(it.id) + '&quot;)">삭제</button></td></tr>';
     }).join("");
     return '<div class="card"><div class="card-title">📄 입력내역·수정 <span class="sub">' + S.ym + " · " + list.length + "건</span></div>" +
       '<div class="grid2 no-print"><div><label class="fld">하역사 필터</label><select onchange="WUI.setEF(\'stev\',this.value)"><option value="">전체</option>' +
@@ -1195,7 +1195,7 @@
     cancelEdit: function () { S.editingId = null; S.form = blankForm(S.form.work_mode); rerenderDay(); },
     editItem: editItem,
     addExtra: function (id) {
-      var it = ((S.report && S.report.items) || []).filter(function (x) { return x.id === id; })[0];
+      var it = ((S.report && S.report.items) || []).filter(function (x) { return String(x.id) === String(id); })[0];
       if (!it) return;
       S.form = blankForm(it.work_mode);
       S.form.date = it.work_date;

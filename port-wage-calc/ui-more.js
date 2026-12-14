@@ -384,7 +384,7 @@
       '<div class="tblwrap"><table><thead><tr><th>조합원</th><th>사유</th><th>기간</th><th></th></tr></thead><tbody>' +
       (periods.map(function (p) {
         return "<tr><td>" + esc(W.memberLabel(p.member_id)) + "</td><td>" + esc(p.status) + "</td><td>" + p.start_date + " ~ " + p.end_date +
-          '</td><td class="no-print"><button class="btn sm danger" onclick="WUI.delPeriod(' + p.id + ')">삭제</button></td></tr>';
+          '</td><td class="no-print"><button class="btn sm danger" onclick="WUI.delPeriod(&quot;' + esc(p.id) + '&quot;)">삭제</button></td></tr>';
       }).join("") || '<tr><td colspan="4" class="empty">등록된 기간이 없습니다.</td></tr>') + "</tbody></table></div></div>");
     return out.join("");
   }
