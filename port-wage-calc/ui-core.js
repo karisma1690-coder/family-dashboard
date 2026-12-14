@@ -167,7 +167,7 @@
     renderTabs(); renderTab();
     try { window.scrollTo(0, 0); } catch (e) {}
   }
-  /* 확인창 — 미니앱 화면에는 confirm() 대화상자가 없어서 페이지 안에 만든다 */
+  /* 확인창 — 미니앱 화면에는 브라우저 확인 대화상자가 없어서 페이지 안에 만든다 */
   function askConfirm(message, okLabel) {
     return new Promise(function (resolve) {
       openModal('<div class="sheet"><h3>확인</h3><p class="note" style="white-space:pre-line;font-size:15px">' + esc(message) + '</p>' +
