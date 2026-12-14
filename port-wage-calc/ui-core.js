@@ -154,15 +154,32 @@
     }).join("");
   }
   function setTab(id) {
-    if (S.dirty && !confirmLeave()) return;
+    if (S.dirty) {
+      askConfirm("저장하지 않은 입력이 있습니다. 이동할까요?", "이동").then(function (ok) { if (ok) doTab(id); });
+      return;
+    }
+    doTab(id);
+  }
+  function doTab(id) {
     S.tab = id; S.dirty = false;
     $$(".tabpane").forEach(function (p) { p.classList.add("hide"); });
     var el = $("#tab-" + id); if (el) el.classList.remove("hide");
     renderTabs(); renderTab();
     try { window.scrollTo(0, 0); } catch (e) {}
   }
-  function confirmLeave() {
-    return window.confirm("저장하지 않은 입력이 있습니다. 이동할까요?");
+  /* 확인창 — 미니앱 화면에는 confirm() 대화상자가 없어서 페이지 안에 만든다 */
+  function askConfirm(message, okLabel) {
+    return new Promise(function (resolve) {
+      openModal('<div class="sheet"><h3>확인</h3><p class="note" style="white-space:pre-line;font-size:15px">' + esc(message) + '</p>' +
+        '<div class="btnrow" style="justify-content:flex-end"><button class="btn pri" id="cfmOk">' + esc(okLabel || "확인") + '</button>' +
+        '<button class="btn ghost" id="cfmNo">취소</button></div></div>');
+      var ok = document.getElementById("cfmOk"), no = document.getElementById("cfmNo");
+      function done(v) { closeModal(); resolve(v); }
+      if (ok) ok.onclick = function () { done(true); };
+      if (no) no.onclick = function () { done(false); };
+      var ov = document.querySelector(".overlay");
+      if (ov) ov.addEventListener("click", function (e) { if (e.target === ov) done(false); });
+    });
   }
   function renderTab() {
     renderTabs(); renderKpis(); renderDataLists();
@@ -682,7 +699,10 @@
     var it = itemFromForm();
     var r = E.calcItem(it);
     if (r.errors.length) { toast(r.errors[0]); return; }
-    if (r.warnings.length && !window.confirm(r.warnings.join("\n") + "\n\n이대로 저장할까요?")) return;
+    if (r.warnings.length) {
+      var okw = await askConfirm(r.warnings.join("\n") + "\n\n이대로 저장할까요?", "저장");
+      if (!okw) return;
+    }
     if (!it.item_name) { toast("품목을 입력해 주세요."); return; }
     it.date = S.form.date || S.date;
     it.stevedore = S.form.stevedore;
@@ -889,10 +909,14 @@
       '<button class="btn ghost" onclick="WUI.closeModal()">닫기</button></div></div>';
     openModal(html);
     renderBulkGrid();
-    ["bmYm", "bmName", "bmRate", "bmStev", "bmKind"].forEach(function (id) {
+    S.sel.bmFilter = { ym: document.getElementById("bmYm").value, name: "", stev: "", kind: "load" };
+    ["bmYm", "bmName", "bmStev", "bmKind"].forEach(function (id) {
       var el = document.getElementById(id);
-      el.addEventListener("change", renderBulkGrid);
-      el.addEventListener("input", function () { if (id === "bmRate") renderBulkGrid(); });
+      el.addEventListener("change", function () { WUI.bulkFilterChanged(); });
+    });
+    ["bmRate"].forEach(function (id) {
+      var el = document.getElementById(id);
+      el.addEventListener("input", renderBulkSum);
     });
   }
   function bulkState() { return S.sel.bulkDay || (S.sel.bulkDay = {}); }
@@ -934,6 +958,30 @@
       '<div class="row"><span>물량 합계</span><b>' + qty(ton) + "톤</b></div>" +
       '<div class="row sum"><span>금액 합계</span><span class="v">' + fmtWon(amt) + "</span></div>";
   }
+  async function bulkFilterChanged() {
+    var st = bulkState();
+    var has = Object.keys(st).some(function (d) { return num(st[d].ton) > 0 || num(st[d].amount) > 0; });
+    var f = S.sel.bmFilter || {};
+    if (has) {
+      var ok = await askConfirm("월·품목·하역사를 바꾸면 지금 입력한 값이 사라집니다. 바꿀까요?", "바꾸기");
+      if (!ok) {
+        document.getElementById("bmYm").value = f.ym || S.ym;
+        document.getElementById("bmName").value = f.name || "";
+        document.getElementById("bmStev").value = f.stev || "";
+        document.getElementById("bmKind").value = f.kind || "load";
+        return;
+      }
+      S.sel.bulkDay = {};
+    }
+    S.sel.bmFilter = {
+      ym: document.getElementById("bmYm").value,
+      name: document.getElementById("bmName").value,
+      stev: document.getElementById("bmStev").value,
+      kind: document.getElementById("bmKind").value
+    };
+    renderBulkGrid();
+  }
+
   async function saveBulkMonth() {
     var ym = document.getElementById("bmYm").value;
     var name = document.getElementById("bmName").value.trim();
@@ -954,8 +1002,25 @@
     });
     if (bad) { toast("단가가 없는 날이 있습니다. 단가를 입력해 주세요."); return; }
     if (!days.length) { toast("입력한 날이 없습니다."); return; }
+    /* 이미 그 날 그 품목·하역사에 선측·상차·입고·모선이 붙은 항목이 있으면
+       일괄 입력이 그것을 조용히 덮어쓴다 — 먼저 확인을 받는다(명세 7.1) */
+    var risky = [];
+    days.forEach(function (d) {
+      ((S.report && S.report.items) || []).forEach(function (it) {
+        if (it.work_date !== d.date || it.item_name !== name || (it.stevedore || "") !== stev) return;
+        var m = it.meta || {};
+        if (m.shore_on || m.load_on || m.in_on || num(m.dust_ton) || num(m.hard_ton) || it.vessel ||
+            num(it.night_ton) || num(it.midnight_ton) || num(it.holiday_ton)) risky.push(d.date);
+      });
+    });
+    if (risky.length) {
+      var okr = await askConfirm(risky.length + "일(" + risky.slice(0, 5).join(", ") + (risky.length > 5 ? " 외" : "") +
+        ")에 선측·상차·입고·모선·할증이 붙은 기존 항목이 있습니다.\n일괄 입력으로 저장하면 그 구성이 사라집니다.", "덮어쓰기");
+      if (!okr) return;
+    }
     var total = days.reduce(function (s, d) { return s + d.amount; }, 0);
-    if (!window.confirm(days.length + "일치를 저장합니다.\n합계 " + won(total) + "원\n\n한 번에 저장하고, 하나라도 실패하면 아무것도 저장하지 않습니다. 진행할까요?")) return;
+    var go = await askConfirm(days.length + "일치를 저장합니다.\n합계 " + won(total) + "원\n\n한 번에 저장하고, 하나라도 실패하면 아무것도 저장하지 않습니다.", "저장");
+    if (!go) return;
     try {
       var res = await S.adapter.bulkMonth({ ym: ym, item_name: name, stevedore: stev, location: loc, work_kind: kind, unit_price: rate, days: days, view_date: S.date });
       if (res && res.ok === false) { toast(res.message || res.error || "저장하지 못했습니다."); return; }
@@ -968,7 +1033,7 @@
 
   /* ── 삭제 · 모달 ─────────────────────────────────────────── */
   async function delItem(id) {
-    if (!window.confirm("이 작업을 삭제할까요?")) return;
+    if (!(await askConfirm("이 작업을 삭제할까요?", "삭제"))) return;
     try { await S.adapter.deleteItem(id); toast("삭제했습니다."); await load(true); } catch (e) { toast("삭제 실패"); }
   }
   function openModal(html) {
@@ -1152,7 +1217,7 @@
       var inp = $("#tab-entries input[placeholder*='품목']");
       if (inp && k === "q") { inp.focus(); inp.setSelectionRange(q.length, q.length); }
     },
-    openBulkMonth: openBulkMonth,
+    openBulkMonth: openBulkMonth, bulkFilterChanged: bulkFilterChanged,
     saveBulkMonth: saveBulkMonth,
     closeModal: closeModal,
     printCalc: printCalc, csvCalc: csvCalc, printEntries: printEntries, csvEntries: csvEntries,
@@ -1163,7 +1228,7 @@
     monthItems: monthItems, itemsOf: itemsOf, stevNames: stevNames, prices: prices, priceOf: priceOf, rateFor: rateFor,
     payMembersOf: payMembersOf, statusMapFor: statusMapFor, orderMap: orderMap, REASONS: REASONS,
     PAY_STATUS: PAY_STATUS, ABSENT_STATUS: ABSENT_STATUS, KIND_ORDER: KIND_ORDER, SURCH: SURCH, TABS: TABS,
-    openModal: openModal, printDoc: printDoc, load: load, loadReport: loadReport, renderTab: renderTab,
+    openModal: openModal, askConfirm: askConfirm, printDoc: printDoc, load: load, loadReport: loadReport, renderTab: renderTab,
     renderers: S.renderers, dayTotals: dayTotals, setSync: setSync, blankForm: blankForm, rerenderDay: rerenderDay,
     getPath: getPath, setPath: setPath, renderDataLists: renderDataLists
   };

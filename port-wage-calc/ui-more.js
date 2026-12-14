@@ -75,7 +75,7 @@
       '<div class="note">하역사마다 따로 저장합니다. 주민세·조합비를 비우면 갑근세의 10%, 총임금의 2%로 자동 계산합니다.</div>' +
       stevs.map(function (s, i) {
         var key = memberId + "|" + s;
-        var d = (S.report.stew_deductions || {})[key] || {};
+        var d = (((S.report || {}).stew_deductions) || {})[key] || {};
         var g = (p.per_stev[s] || {}).gross || 0;
         return '<div class="subpanel"><div class="card-title" style="margin:0 0 4px">' + esc(s || "(하역사 없음)") + ' <span class="sub">금액 ' + won(g) + "</span></div>" +
           '<div class="grid3">' +
@@ -363,17 +363,17 @@
     out.push('<div class="tblwrap"><table><thead><tr><th>조합원</th><th class="n">주간</th><th class="n">철야</th></tr></thead><tbody>' +
       members.map(function (m) {
         var g = A.gongsu[m.id] || gongsuOf(m.id);
-        return "<tr><td>" + esc(m.name) + "</td>" +
-          '<td class="n"><button class="chip ' + (g.day ? "on" : "") + '" onclick="WUI.toggleGongsu(\'' + m.id + "','day')">" + (g.day ? "○" : "-") + "</button></td>" +
-          '<td class="n"><button class="chip ' + (g.night ? "on" : "") + '" onclick="WUI.toggleGongsu(\'' + m.id + "','night')">" + (g.night ? "○" : "-") + "</button></td></tr>";
-      }).join("") + "</tbody></table></div>");
+        return '<tr><td>' + esc(m.name) + '</td>' +
+          '<td class="n">' + gongsuBtn(m.id, "day", g.day) + '</td>' +
+          '<td class="n">' + gongsuBtn(m.id, "night", g.night) + '</td></tr>';
+      }).join("") + '</tbody></table></div>');
     out.push('<div class="btnrow"><button class="btn pri" onclick="WUI.saveAtt()">💾 저장</button>' +
       '<button class="btn ghost" onclick="WUI.resetAtt()">고친 것 되돌리기</button>' +
       '<button class="btn danger" onclick="WUI.resetDayAtt()">그날 출근 기록 지우기</button></div>');
     out.push("</div>");
 
     /* 기간 등록 */
-    var periods = (S.report.periods || []).filter(function (p) { return p.end_date >= S.ym + "-01" && p.start_date <= S.ym + "-31"; });
+    var periods = (((S.report || {}).periods) || []).filter(function (p) { return p.end_date >= S.ym + "-01" && p.start_date <= S.ym + "-31"; });
     out.push('<div class="card"><div class="card-title">📌 기간 등록 (휴가·산재 등)</div>' +
       '<div class="grid2"><div><label class="fld">조합원</label><select id="pdMem">' +
       W.MEMBERS.map(function (m) { return '<option value="' + m.id + '">' + esc(m.ban + " " + m.label + " " + m.name) + "</option>"; }).join("") + "</select></div>" +
@@ -388,8 +388,12 @@
       }).join("") || '<tr><td colspan="4" class="empty">등록된 기간이 없습니다.</td></tr>') + "</tbody></table></div></div>");
     return out.join("");
   }
+  function gongsuBtn(id, kind, val) {
+    return '<button class="chip' + (val ? ' on' : '') + '" onclick="WUI.toggleGongsu(&quot;' + id + '&quot;,&quot;' + kind + '&quot;)">' +
+      (val ? '\u25cb' : '-') + '</button>';
+  }
   function gongsuOf(memberId) {
-    var g = ((S.report.gongsu || [])).filter(function (x) { return x.work_date === S.date && x.member_id === memberId; })[0];
+    var g = (((S.report || {}).gongsu || [])).filter(function (x) { return x.work_date === S.date && x.member_id === memberId; })[0];
     return { day: g ? g.day : 0, night: g ? g.night : 0 };
   }
   function applyReason(memberId) {
@@ -588,7 +592,7 @@
       renderTab();
     },
     resetDayAtt: async function () {
-      if (!window.confirm(S.date + " 출근 기록을 모두 지울까요?")) return;
+      if (!(await W.askConfirm(S.date + " 출근 기록을 모두 지울까요?", "지우기"))) return;
       await S.adapter.resetAttendance(S.date);
       S._att = { reason: "출근", ban: attPending().ban, map: {}, gongsu: {} };
       await W.load(true);
@@ -601,7 +605,7 @@
       toast("기간을 등록했습니다."); await W.load(true);
     },
     delPeriod: async function (id) {
-      if (!window.confirm("이 기간 등록을 삭제할까요?")) return;
+      if (!(await W.askConfirm("이 기간 등록을 삭제할까요?", "삭제"))) return;
       await S.adapter.deletePeriod(id); await W.load(true);
     },
     savePrices: savePrices, savePipe: savePipe, saveDaeju: saveDaeju, saveMisc: saveMisc,
