@@ -690,7 +690,13 @@
     $$("[data-f]", host).forEach(function (el) {
       if (el._b) return;
       el._b = true;
-      el.addEventListener("input", function () { setPath(S.form, el.dataset.f, el.value); S.dirty = true; updatePreview(); });
+      el.addEventListener("input", function () {
+        setPath(S.form, el.dataset.f, el.value);
+        if (el.dataset.f === "load_rate") S.form.load_rate_manual = true;
+        if (el.dataset.f === "in_rate") S.form.in_rate_manual = true;
+        if (el.dataset.f === "unit_price") S.form.rate_manual = true;
+        S.dirty = true; updatePreview();
+      });
       el.addEventListener("change", function () { setPath(S.form, el.dataset.f, el.value); updatePreview(); });
     });
   }
@@ -1114,7 +1120,20 @@
     setMonth: function (v) { if (!v) return; S.ym = v; loadReport(true).then(function () { renderTab(); }); },
     goToday: function () { S.datePinned = false; S.date = today(); S.ym = S.date.slice(0, 7); load(true); },
     reload: function (force) { load(!!force); },
-    setMode: function (m) { S.form = blankForm(m); S.editingId = null; rerenderDay(); },
+    setMode: function (m) {
+      if (S.form && S.form.work_mode === m) return;
+      var F = S.form || {};
+      var touched = num(F.tonnage) || num(F.unit_price) || num(F.manual_amount) ||
+        (F.pipe && num(F.pipe.bd_rate)) || (F.daeju && num(F.daeju.ship_rate)) ||
+        (F.midi && (F.midi.rows || []).some(function (r) { return num(r.qty) || num(r.rate); })) ||
+        (F.vehicle && num(F.vehicle.rate)) || (F.grade && num(F.grade.rate));
+      if (touched) {
+        askConfirm("작업방식을 바꾸면 지금 입력한 값(상차·입고 칸 포함)이 사라집니다. 바꿀까요?", "바꾸기")
+          .then(function (ok) { if (ok) { S.form = blankForm(m); S.editingId = null; rerenderDay(); } });
+        return;
+      }
+      S.form = blankForm(m); S.editingId = null; rerenderDay();
+    },
     setKind: function (k) {
       S.form.work_kind = k;
       var p = priceOf(S.form.item_name);
@@ -1155,11 +1174,17 @@
         F.price_note = "개별협상 단가 적용 (" + F.stevedore + " · 대표단가보다 우선)";
         F.rate_manual = false;
       } else if (p) {
-        F.unit_price = rateFor(p, F.work_kind) || F.unit_price;
+        if (!F.rate_manual) F.unit_price = rateFor(p, F.work_kind) || F.unit_price;
         F.price_note = "2026 단가표 · " + (E.KIND_TXT[F.work_kind] || "") + " " + won(rateFor(p, F.work_kind)) + "원";
-        F.rate_manual = false;
       } else {
         F.price_note = "단가표에 없는 품목입니다 — 단가를 직접 넣어 주세요.";
+      }
+      /* 칩을 먼저 켠 뒤 품목을 바꾸면 상차·입고 단가도 새 품목 기준으로 (직접 고친 단가는 유지) */
+      if (F.load_on && !F.load_rate_manual) {
+        F.load_rate = p ? (num((p.etc || {}).out) || num(p.load) || "") : F.load_rate;
+      }
+      if (F.in_on && !F.in_rate_manual) {
+        F.in_rate = p ? (num(p.inbound) || "") : F.in_rate;
       }
       rerenderDay();
     },
